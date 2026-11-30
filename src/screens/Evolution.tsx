@@ -262,9 +262,9 @@ export function Evolution({ openReport, go }: { openReport: () => void; go?: (t:
 
       <section className="card">
         <h2>Conquistas</h2>
-        <div className="badges">
+        <div className="ach-grid">
           {bs.map(([icon, t, on]) => (
-            <div className={`badge ${on ? 'on' : ''}`} key={t}>
+            <div className={`ach ${on ? 'on' : ''}`} key={t}>
               <div className="b"><Icon name={icon} color={on ? '#1a1406' : 'currentColor'} width={2} /></div>
               {t}
             </div>
