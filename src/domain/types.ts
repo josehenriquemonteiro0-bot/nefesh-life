@@ -235,6 +235,9 @@ export interface AppState {
   trainLevel?: 'iniciante' | 'intermedio';
   /** participa na comunidade (pontos, ligas, amigos) */
   community?: { nick: string; since: string };
+  /** última semana do ranking cujo resultado já foi mostrado, e as medalhas (para as Conquistas) */
+  weekSeen?: string;
+  rankMedals?: { ouro: number; prata: number; bronze: number; top10: number; best: number | null; at: string };
   /** foto de perfil (JPEG pequeno em data URL) */
   avatar?: string;
   /** última alteração (ISO), para sincronizar com a conta */

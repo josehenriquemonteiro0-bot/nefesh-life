@@ -1,5 +1,5 @@
 // Service worker NEFESH Life: app shell em cache para funcionar offline.
-const CACHE = 'nefesh-life-v4';
+const CACHE = 'nefesh-life-v5';
 // serviço que guarda as mensagens das notificações
 const API = new URL(self.location).searchParams.get('api') || 'https://nefesh-foto.josehenriquemonteiro0.workers.dev';
 // caminhos relativos ao âmbito do service worker (funciona na raiz ou numa subpasta)
@@ -87,7 +87,7 @@ self.addEventListener('push', (e) => {
       } catch (err) {
         /* sem rede: mostra a mensagem geral */
       }
-      await self.registration.showNotification(m.title, { body: m.body, tag: m.tag, icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', data: { url: m.url || BASE } });
+      await self.registration.showNotification(m.title, { body: m.body, tag: m.tag, icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', data: { url: m.url ? (m.url.startsWith('?') ? BASE + m.url : m.url) : BASE } });
     })(),
   );
 });
@@ -95,6 +95,14 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(
-    self.clients.matchAll({ type: 'window' }).then((list) => (list[0] ? list[0].focus() : self.clients.openWindow((e.notification.data && e.notification.data.url) || BASE))),
+    self.clients.matchAll({ type: 'window' }).then((list) => {
+      const url = (e.notification.data && e.notification.data.url) || BASE;
+      // app já aberta: leva-a ao destino da notificação (ex.: o resultado da semana); senão, abre-a lá
+      if (list[0]) {
+        if (url !== BASE) list[0].postMessage({ type: 'abrir', url });
+        return list[0].focus();
+      }
+      return self.clients.openWindow(url);
+    }),
   );
 });

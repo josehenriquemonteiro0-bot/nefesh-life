@@ -42,6 +42,8 @@ import { bodySnapshot } from './domain/progress';
 import { sendDailyPing } from './domain/analytics';
 import { AccountScreen, ConflictSheet } from './components/Account';
 import { getAuth, logout, saveConsents } from './domain/account';
+import { lastClosedWeek, weekResult } from './domain/social';
+import { WeekResultSheet, requestHistory } from './components/WeekResult';
 import { LocalePicker } from './components/LocalePicker';
 import { useNativeSync } from './native/useNativeSync';
 import { usePremiumSync } from './native/usePremiumSync';
@@ -124,6 +126,33 @@ export function App() {
   };
   // código de frasco recebido por link (?frasco=NEF-XXXX-XXXX): regista logo, ou depois de entrar na conta
   const redeemBottle = useRedeemBottle();
+  // resultado da semana do ranking: pela notificação (?resultado=AAAA-MM-DD), pela mensagem do service worker
+  // (app já aberta) ou, uma vez por semana, ao abrir a app depois de a semana fechar
+  const [weekOpen, setWeekOpen] = useState<string | null>(null);
+  const openFromUrl = (search: string) => {
+    const p = new URLSearchParams(search);
+    const w = p.get('resultado');
+    // vem da notificação: abre direto no resultado, sem o ecrã de boas-vindas
+    if (w && /^\d{4}-\d{2}-\d{2}$/.test(w)) { setWeekOpen(w); setIntro(null); return true; }
+    return false;
+  };
+  useEffect(() => {
+    if (openFromUrl(location.search)) {
+      const p = new URLSearchParams(location.search);
+      p.delete('resultado');
+      history.replaceState(null, '', `${location.pathname}${p.toString() ? `?${p}` : ''}`);
+    }
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'abrir' && typeof e.data.url === 'string') openFromUrl(e.data.url.slice(e.data.url.indexOf('?'))); };
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+  }, []);
+  useEffect(() => {
+    const last = lastClosedWeek();
+    if (!getAuth() || !S.community || S.sample || S.weekSeen === last || weekOpen) return;
+    weekResult(last)
+      .then((r) => { if (r.me) setWeekOpen(last); else update((d) => { d.weekSeen = last; }); })
+      .catch(() => undefined);
+  }, [getAuth()?.token, !!S.community, S.weekSeen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // convite para a comunidade ou para o 21 Day Reset (?amigo=…&reset=…)
     saveInviteFromUrl();
@@ -439,6 +468,13 @@ export function App() {
       {cloud.conflict && <ConflictSheet cloudAt={cloud.conflict.cloudAt} localAt={S.updatedAt} onPick={cloud.resolve} />}
       {scienceOpen && <ScienceSheet onClose={() => setScienceOpen(false)} />}
       {bottleOpen && <BottleSheet onClose={() => setBottleOpen(false)} doseGrams={S.ans ? planFor(S).g : undefined} />}
+      {weekOpen && (
+        <WeekResultSheet
+          week={weekOpen}
+          onClose={() => { update((d) => { if (!d.weekSeen || d.weekSeen < weekOpen) d.weekSeen = weekOpen; }); setWeekOpen(null); }}
+          onHistory={() => { update((d) => { if (!d.weekSeen || d.weekSeen < weekOpen) d.weekSeen = weekOpen; }); setWeekOpen(null); requestHistory(); go('social'); window.setTimeout(() => document.getElementById('as-minhas-semanas')?.scrollIntoView({ behavior: 'smooth' }), 600); }}
+        />
+      )}
       <div className={`toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">{toastMsg}</div>
     </>
   );

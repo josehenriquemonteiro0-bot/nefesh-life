@@ -209,6 +209,33 @@ async function call<T = Record<string, unknown>>(action: string, body: Record<st
   return out;
 }
 
+/* ---------- resultado da semana e histórico ---------- */
+
+export interface WeekResult {
+  week: string;
+  n: number;
+  podium: { rank: number; nick: string; avatar: string | null; points: number; me: boolean }[];
+  me: { rank: number; points: number; gap: number; prev: { rank: number; points: number } | null; habits: { checkin: number; agua: number; refeicoes: number; treino: number; passos: number; spirulina: number } } | null;
+}
+export interface WeekHistory {
+  weeks: { week: string; rank: number; n: number; points: number; league: number }[];
+  best: { rank: number; points: number } | null;
+  medals: { ouro: number; prata: number; bronze: number; top10: number };
+  top10Streak: number;
+  leagueUps: number;
+}
+/** Resultado de uma semana fechada (por omissão, a última). */
+export const weekResult = (week?: string) => call<WeekResult>('semana', week ? { week } : {});
+export const weekHistory = () => call<WeekHistory>('historico');
+/** Segunda-feira da semana anterior à atual (a última fechada). */
+export function lastClosedWeek(now = new Date()) {
+  const d = new Date(now);
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+export const medalOf = (rank: number) => (rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank <= 10 ? '🏅' : '🌿');
+
 /* ---------- estado partilhado entre ecrãs ---------- */
 
 let cache: { at: number; state: SocialState | null; error: string | null; loading: boolean } = { at: 0, state: null, error: null, loading: false };

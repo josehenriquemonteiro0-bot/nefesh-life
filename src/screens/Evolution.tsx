@@ -269,6 +269,13 @@ export function Evolution({ openReport, go }: { openReport: () => void; go?: (t:
               {t}
             </div>
           ))}
+          {/* medalhas do ranking da semana (vêm do histórico na Comunidade) */}
+          {([['🥇', 'Ouro', S.rankMedals?.ouro], ['🥈', 'Prata', S.rankMedals?.prata], ['🥉', 'Bronze', S.rankMedals?.bronze], ['🏅', 'Top 10', S.rankMedals?.top10]] as const).filter(([, , n]) => (n ?? 0) > 0).map(([e, t, n]) => (
+            <div className="ach on medal" key={t}>
+              <div className="b"><span aria-hidden>{e}</span></div>
+              {t} ×{n}
+            </div>
+          ))}
         </div>
       </section>
 

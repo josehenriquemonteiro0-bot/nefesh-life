@@ -1,3 +1,4 @@
+import { WeekHistoryCard, takeHistoryRequest } from '../components/WeekResult';
 import { useEffect, useMemo, useState } from 'react';
 import { Bar } from '../components/Charts';
 import { useAuth } from '../domain/account';
@@ -761,7 +762,7 @@ export function Community({ openAccount }: { openAccount: () => void }) {
   const auth = useAuth();
   const { S, update, toast } = useStore();
   const { state: st, error, loading } = useSocial(20_000);
-  const [view, setView] = useState<View>(() => (new URLSearchParams(location.search).get('amigo') ? 'amigos' : 'mural'));
+  const [view, setView] = useState<View>(() => (takeHistoryRequest() ? 'liga' : new URLSearchParams(location.search).get('amigo') ? 'amigos' : 'mural'));
   const lvl = useMemo(() => levelOf(totalPoints(S)), [S]);
   const streak = useMemo(() => activityStreak(S), [S]);
   const week = useMemo(() => weekTotal(weekPayload(S)), [S]);
@@ -859,7 +860,7 @@ export function Community({ openAccount }: { openAccount: () => void }) {
       </div>
 
       {view === 'mural' && <><Moments st={st} /><FeedView st={st} /></>}
-      {view === 'liga' && <>{st.prize && <PrizeRanking p={st.prize} />}<LeagueView st={st} /><EvolutionView /></>}
+      {view === 'liga' && <>{st.prize && <PrizeRanking p={st.prize} />}<WeekHistoryCard /><LeagueView st={st} /><EvolutionView /></>}
       {view === 'equipa' && <TeamView st={st} />}
       {view === 'amigos' && <FriendsView st={st} />}
       {view === 'desafios' && <ChallengesView st={st} />}

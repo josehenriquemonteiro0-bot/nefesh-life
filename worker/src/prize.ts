@@ -181,3 +181,74 @@ Obrigado por fazer parte da comunidade NEFESH.
 Viva a sua melhor versão.`,
   };
 }
+
+/* ───────── resultado da semana e histórico (só reconhecimento, sem prémios) ───────── */
+
+/** Ranking leve de uma semana (sem verificar elegibilidade): id, apelido, avatar, pontos e dias. */
+async function rankOf(db: DB, week: string) {
+  const { results } = await db
+    .prepare('SELECT w.id, p.nick, p.avatar, w.days, w.updated, w.league FROM weeks w JOIN profiles p ON p.id = w.id WHERE w.week = ?')
+    .bind(week)
+    .all<{ id: string; nick: string; avatar: string | null; days: string; updated: string; league: number }>();
+  return results
+    .map((r) => ({ ...r, points: prizePoints(r.days, week), checkins: checkinDays(r.days, week) }))
+    .filter((r) => r.points > 0)
+    .sort((a, b) => b.points - a.points || b.checkins - a.checkins || a.updated.localeCompare(b.updated));
+}
+
+/** Dias da semana com cada hábito (pelas letras do registo diário). */
+function habitDays(days: string, week: string) {
+  const d = parse(days);
+  const n = (f: string) => Object.entries(d).filter(([k, x]) => k >= week && k <= addDays(week, 6) && (x.f ?? '').includes(f)).length;
+  return { checkin: n('c'), agua: n('a'), refeicoes: n('m'), treino: n('t'), passos: n('p'), spirulina: n('s') };
+}
+
+/** O resultado de uma semana para uma pessoa: pódio, lugar, pontos, comparação com a anterior e o que deu pontos. */
+export async function weekResult(db: DB, uid: string, week: string) {
+  const ranked = await rankOf(db, week);
+  const i = ranked.findIndex((r) => r.id === uid);
+  const podium = ranked.slice(0, 3).map((r, j) => ({ rank: j + 1, nick: r.nick, avatar: r.avatar, points: r.points, me: r.id === uid }));
+  if (i < 0) return { week, podium, n: ranked.length, me: null };
+  const me = ranked[i];
+  const prev = await rankOf(db, addDays(week, -7));
+  const pi = prev.findIndex((r) => r.id === uid);
+  return {
+    week,
+    podium,
+    n: ranked.length,
+    me: {
+      rank: i + 1,
+      points: me.points,
+      gap: i > 0 ? ranked[i - 1].points - me.points : 0,
+      prev: pi >= 0 ? { rank: pi + 1, points: prev[pi].points } : null,
+      habits: habitDays(me.days, week),
+    },
+  };
+}
+
+/** Histórico das últimas semanas fechadas, recordes e medalhas. */
+export async function weekHistory(db: DB, uid: string, today: string, weeks = 12) {
+  const { results: mine } = await db.prepare('SELECT week FROM weeks WHERE id = ? AND week < ? ORDER BY week DESC LIMIT ?').bind(uid, weekOfKey(today), weeks).all<{ week: string }>();
+  const list: { week: string; rank: number; n: number; points: number; league: number }[] = [];
+  for (const { week } of mine) {
+    const ranked = await rankOf(db, week);
+    const i = ranked.findIndex((r) => r.id === uid);
+    if (i >= 0) list.push({ week, rank: i + 1, n: ranked.length, points: ranked[i].points, league: ranked[i].league });
+  }
+  const medals = { ouro: list.filter((x) => x.rank === 1).length, prata: list.filter((x) => x.rank === 2).length, bronze: list.filter((x) => x.rank === 3).length, top10: list.filter((x) => x.rank <= 10).length };
+  // semanas seguidas no top 10 (a contar da mais recente)
+  let streak = 0;
+  for (const [j, x] of list.entries()) {
+    if (x.rank > 10 || (j > 0 && list[j - 1].week !== addDays(x.week, 7))) break;
+    streak++;
+  }
+  const ups = list.filter((x, j) => j + 1 < list.length && x.league > list[j + 1].league).length;
+  return {
+    weeks: list,
+    best: list.length ? { rank: Math.min(...list.map((x) => x.rank)), points: Math.max(...list.map((x) => x.points)) } : null,
+    medals,
+    top10Streak: streak,
+    leagueUps: ups,
+  };
+}
+const weekOfKey = (key: string) => { const d = new Date(`${key}T12:00:00Z`); return addDays(key, -((d.getUTCDay() + 6) % 7)); };

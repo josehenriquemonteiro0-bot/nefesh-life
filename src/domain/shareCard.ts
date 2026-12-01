@@ -255,3 +255,55 @@ export async function drawChaveCard(c: { texto: string; referencia: string }): P
   ctx.fillText('NEFESH Life', SW / 2, SH - 240);
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('sem imagem'))), 'image/png'));
 }
+
+/** Imagem do resultado da semana (histórias, 1080×1920): medalha, lugar, pontos e a semana. Sem dados de saúde. */
+export async function drawResultCard(c: { rank: number; points: number; n: number; week: string; nick: string; medal: string }): Promise<Blob> {
+  try { await document.fonts?.ready; } catch { /* fontes do sistema */ }
+  const SW = 1080;
+  const SH = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = SW;
+  canvas.height = SH;
+  const ctx = canvas.getContext('2d')!;
+  const font = (w: number, size: number) => `${w} ${size}px Sora, "Segoe UI", system-ui, sans-serif`;
+  const g = ctx.createLinearGradient(0, 0, SW, SH);
+  g.addColorStop(0, '#003a40');
+  g.addColorStop(0.55, '#06181a');
+  g.addColorStop(1, '#060d0e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, SW, SH);
+  const glow = ctx.createRadialGradient(SW / 2, 820, 40, SW / 2, 820, 700);
+  glow.addColorStop(0, c.rank <= 3 ? 'rgba(201,168,92,.35)' : 'rgba(0,254,138,.18)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = NEON;
+  ctx.font = font(700, 60);
+  ctx.fillText('nefesh', SW / 2 - 70, 300);
+  ctx.fillStyle = GOLD;
+  ctx.font = font(600, 32);
+  ctx.fillText('L I F E', SW / 2 + 120, 296);
+  ctx.fillStyle = GOLD;
+  ctx.font = font(700, 40);
+  ctx.fillText('R A N K I N G   D A   S E M A N A', SW / 2, 520);
+  ctx.font = `260px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.fillText(c.medal, SW / 2, 900);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = font(800, 150);
+  ctx.fillText(`${c.rank}.º lugar`, SW / 2, 1130);
+  ctx.fillStyle = 'rgba(238,243,240,.85)';
+  ctx.font = font(600, 52);
+  ctx.fillText(`${c.points} pontos · entre ${c.n} pessoas`, SW / 2, 1230);
+  ctx.fillStyle = 'rgba(238,243,240,.6)';
+  ctx.font = font(500, 40);
+  ctx.fillText(c.week, SW / 2, 1300);
+  if (c.nick) { ctx.fillStyle = NEON; ctx.font = font(700, 48); ctx.fillText(c.nick, SW / 2, 1420); }
+  ctx.fillStyle = 'rgba(238,243,240,.9)';
+  ctx.font = font(600, 38);
+  ctx.fillText('Hábitos que contam, todos os dias, na', SW / 2, SH - 300);
+  ctx.fillStyle = NEON;
+  ctx.font = font(700, 44);
+  ctx.fillText('NEFESH Life', SW / 2, SH - 240);
+  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('sem imagem'))), 'image/png'));
+}

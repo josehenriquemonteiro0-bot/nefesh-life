@@ -65,12 +65,12 @@ describe('fase 2: check-in semanal, consultas e IA', () => {
   const keys = { get: async () => null, put: async () => undefined } as never;
   it('check-in: em falta ao início, respondido some, pedido volta a aparecer; alerta no painel', async () => {
     const { db, code } = await setup();
-    expect((await pro.studentPlan(db, 'd:telemovel-123', { code })).body.checkinDue).toBe(true);
+    expect((await pro.studentPlan(db, 'd:telemovel-123', { code }, NOW)).body.checkinDue).toBe(true);
     expect((await pro.studentCheckin(db, keys, 'd:telemovel-123', { code, checkin: { fome: 5, saciedade: 2, intestino: 3, energia: 3, adesao: 4, nota: 'muita fome à tarde' } }, NOW, (async () => new Response('')) as never)).status).toBe(200);
-    const due = (await pro.studentPlan(db, 'd:telemovel-123', { code })).body.checkinDue;
+    const due = (await pro.studentPlan(db, 'd:telemovel-123', { code }, NOW)).body.checkinDue;
     expect(due).toBe(false);
     await pro.requestCheckin(db, 'ana', { code }, new Date(NOW.getTime() + 1000));
-    expect((await pro.studentPlan(db, 'd:telemovel-123', { code })).body.checkinDue).toBe(true);
+    expect((await pro.studentPlan(db, 'd:telemovel-123', { code }, NOW)).body.checkinDue).toBe(true);
     const list = (await pro.listCheckins(db, 'ana', { code })).body.list as { adesao?: number; request?: boolean }[];
     expect(list.find((c) => !c.request)).toMatchObject({ adesao: 4 });
     const st = ((await pro.proState(db, 'ana', NOW)).body.students as { alerts: { kind: string; text: string }[] }[])[0];

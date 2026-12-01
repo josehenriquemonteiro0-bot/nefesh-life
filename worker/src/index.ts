@@ -96,7 +96,7 @@ export async function closePrizeWeek(db: social.DB, store: KVNamespace, now = ne
   const winners = await prize.closeWeek(db, prev, now);
   for (const w of winners ?? []) {
     await push
-      .notifyUser(db, store as never, w.uid, { title: `🏆 Ficou em ${w.rank}.º lugar no ranking da semana!`, body: 'Parabéns pela consistência. Continue assim com a comunidade NEFESH.', tag: 'nefesh-ranking' }, fetch, now)
+      .notifyUser(db, store as never, w.uid, { title: `🏆 Ficou em ${w.rank}.º lugar no ranking da semana!`, body: 'Toque para ver o seu resultado. Parabéns pela consistência!', tag: 'nefesh-ranking', url: `?resultado=${prev}` }, fetch, now)
       .catch(() => 0);
   }
   return winners;
@@ -524,6 +524,14 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
           return r;
         },
         'cupao-visto': () => prize.couponSeen(db, uid),
+        semana: async () => {
+          // por omissão, a última semana fechada (a anterior à atual, no fuso de Lisboa)
+          const cur = social.weekOf(social.lisbonDay());
+          const prevWeek = new Date(Date.parse(`${cur}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+          const week = /^\d{4}-\d{2}-\d{2}$/.test(String(b.week ?? '')) && String(b.week) < cur ? social.weekOf(String(b.week)) : prevWeek;
+          return { status: 200, body: await prize.weekResult(db, uid, week) };
+        },
+        historico: async () => ({ status: 200, body: await prize.weekHistory(db, uid, social.lisbonDay()) }),
         perfil: () => social.upsertProfile(db, uid, b),
         'perfil-foto': () => social.updateAvatar(db, uid, b.avatar),
         'notificacoes-comunidade': () => notify.setCommunityPush(db, uid, b.on),

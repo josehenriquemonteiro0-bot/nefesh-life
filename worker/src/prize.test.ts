@@ -102,3 +102,37 @@ describe('ranking semanal (cupões desligados; o mecanismo fica testado)', () =>
     expect(row.sent_at).toBeTruthy();
   });
 });
+
+describe('resultado da semana e histórico', () => {
+  const wk = (w: string, pts: number, flags = 'acm') => JSON.stringify(Object.fromEntries(Array.from({ length: 7 }, (_, i) => { const d = new Date(`${w}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return [d.toISOString().slice(0, 10), { p: i ? 0 : pts, f: i < 5 ? flags : '' }]; })));
+  async function seed(db: so.DB) {
+    for (const id of ['ana', 'bia', 'caio', 'duda']) await db.prepare('INSERT INTO profiles (id, nick, code, created, updated) VALUES (?, ?, ?, ?, ?)').bind(id, id.toUpperCase(), `C${id}`, '2026-10-01', '2026-10-01').run();
+    const put = (id: string, w: string, pts: number, league = 0) => db.prepare('INSERT INTO weeks (id, week, league, grp, points, days, updated) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(id, w, league, pts, wk(w, pts), `${w}T10:00:00Z`).run();
+    // semana 1: ana 1.ª; semana 2: ana 2.ª; semana 3 (a anterior à atual): ana 2.ª atrás da bia
+    await put('ana', '2026-11-09', 300); await put('bia', '2026-11-09', 200); await put('caio', '2026-11-09', 100);
+    await put('ana', '2026-11-16', 250, 1); await put('bia', '2026-11-16', 260); await put('duda', '2026-11-16', 90);
+    await put('ana', '2026-11-23', 280, 1); await put('bia', '2026-11-23', 310); await put('caio', '2026-11-23', 120); await put('duda', '2026-11-23', 50);
+  }
+
+  it('pódio, lugar, distância ao lugar acima, semana anterior e hábitos', async () => {
+    const db = memoryDB();
+    await seed(db);
+    const r = await pz.weekResult(db, 'ana', '2026-11-23');
+    expect(r.podium.map((x) => x.nick)).toEqual(['BIA', 'ANA', 'CAIO']);
+    expect(r.podium[1].me).toBe(true);
+    expect(r.me).toMatchObject({ rank: 2, points: 280, gap: 30, prev: { rank: 2, points: 250 } });
+    expect(r.me!.habits).toMatchObject({ checkin: 5, agua: 5, refeicoes: 5, treino: 0 });
+    expect((await pz.weekResult(db, 'ninguem', '2026-11-23')).me).toBeNull();
+  });
+
+  it('histórico com recordes, medalhas e semanas seguidas no top 10', async () => {
+    const db = memoryDB();
+    await seed(db);
+    const h = await pz.weekHistory(db, 'ana', '2026-12-01');
+    expect(h.weeks.map((x) => [x.week, x.rank])).toEqual([['2026-11-23', 2], ['2026-11-16', 2], ['2026-11-09', 1]]);
+    expect(h.medals).toEqual({ ouro: 1, prata: 2, bronze: 0, top10: 3 });
+    expect(h.best).toEqual({ rank: 1, points: 300 });
+    expect(h.top10Streak).toBe(3);
+    expect(h.leagueUps).toBe(1);
+  });
+});
