@@ -151,9 +151,10 @@ export function skipRoutine(S: AppState, k: HabitEv, now = new Date()) {
 
 /* ───────── atalhos ───────── */
 
-export type ShortcutId = 'agua' | 'dose' | 'foto' | 'rotulo' | 'respirar' | 'meditar' | 'treino' | 'checkin' | 'diario' | 'jejum' | 'med' | 'pros' | 'coach' | 'ciclo' | 'evolucao' | 'receitas' | 'corpo' | 'comunidade';
+export type ShortcutId = 'refeicao' | 'agua' | 'dose' | 'foto' | 'rotulo' | 'respirar' | 'meditar' | 'treino' | 'checkin' | 'diario' | 'jejum' | 'med' | 'pros' | 'coach' | 'ciclo' | 'evolucao' | 'receitas' | 'corpo' | 'comunidade';
 export interface Shortcut { id: ShortcutId; label: string; icon: string; /** de que horas a que horas faz mais sentido (para a ordem automática) */ hours?: [number, number] }
 export const SHORTCUTS: Shortcut[] = [
+  { id: 'refeicao', label: 'Próxima refeição', icon: '🍽️' },
   { id: 'agua', label: '+1 copo', icon: '💧', hours: [7, 21] },
   { id: 'dose', label: 'Tomei a Spirulina', icon: '🌿', hours: [6, 14] },
   { id: 'foto', label: 'Foto do prato', icon: '📷', hours: [11.5, 22] },
@@ -189,13 +190,16 @@ export function smartShortcuts(S: AppState, now = new Date(), n = 6): { id: Shor
   const m = minuteOf(now);
   const h = m / 60;
   const fav = (S.smart?.fav ?? []).filter((id) => shortcutOf(id)) as ShortcutId[];
-  const avail = (s: Shortcut) => (s.id !== 'ciclo' || S.ans?.sexo === 'f') && (s.id !== 'jejum' || !!S.fasting?.on);
+  const avail = (s: Shortcut) => (s.id !== 'ciclo' || S.ans?.sexo === 'f') && (s.id !== 'jejum' || !!S.fasting?.on) && (s.id !== 'refeicao' || !!S.nutriPlan?.meals?.length);
+  const meal = nextPlanMeal(S, S.logs[dayKey(now)] ?? {}, now);
   const score = (s: Shortcut) => {
     const uses = S.smart?.use?.[s.id] ?? [];
     const near = uses.filter((x) => Math.min(Math.abs(x - m), 1440 - Math.abs(x - m)) <= 120).length;
     const inHours = s.hours ? (h >= s.hours[0] && h < s.hours[1] ? 1 : -2) : 0;
     const base = ['agua', 'foto', 'respirar', 'treino'].includes(s.id) ? 0.5 : 0; // para quem ainda não usou nada
-    return near * 2 + uses.length * 0.1 + inHours + base;
+    // a próxima refeição do plano vai à frente quando falta 1 hora ou menos (ou já passou da hora)
+    const mealNear = s.id === 'refeicao' && meal ? (meal.minutes <= 60 ? 6 : 1.5) : 0;
+    return near * 2 + uses.length * 0.1 + inHours + base + mealNear;
   };
   const auto = SHORTCUTS.filter((s) => avail(s) && !fav.includes(s.id)).map((s) => ({ s, v: score(s) })).sort((a, b) => b.v - a.v).map((x) => x.s.id);
   return [...fav.map((id) => ({ id, fav: true })), ...auto.map((id) => ({ id, fav: false }))].slice(0, Math.max(n, fav.length));
@@ -376,4 +380,27 @@ export function collapsedCards(S: AppState, now = new Date()): Set<HomeCardId> {
     if (!seen || seen < cut) out.add(id);
   }
   return out;
+}
+
+/* ───────── plano alimentar: a próxima refeição ───────── */
+
+const toMin = (t: string) => { const m = /^(\d{1,2})[:h](\d{2})/.exec(t.trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+
+/**
+ * A próxima refeição do plano ainda por marcar: a que está na hora (até 90 min depois) ou a seguinte.
+ * `minutes`: quanto falta (negativo = já passou da hora). Sem horas no plano, segue a ordem das refeições.
+ */
+export function nextPlanMeal(S: Pick<AppState, 'nutriPlan'>, l: DayLog, now = new Date()): { idx: number; label: string; time: string; minutes: number; option: string } | null {
+  const meals = S.nutriPlan?.meals ?? [];
+  if (!meals.length) return null;
+  const m = minuteOf(now);
+  const done = l.planLog ?? {};
+  const list = meals.map((x, idx) => ({ x, idx, t: toMin(x.time ?? '') })).filter((y) => !done[String(y.idx)]);
+  if (!list.length) return null;
+  const timed = list.filter((y) => y.t !== null);
+  const pick = timed.length ? timed.find((y) => (y.t as number) >= m - 90) ?? null : list[0];
+  if (!pick) return null;
+  const items = pick.x.options[0]?.items ?? [];
+  const option = items.slice(0, 4).map((i) => i.name.split(',')[0]).join(' + ') + (items.length > 4 ? '…' : '');
+  return { idx: pick.idx, label: pick.x.label, time: pick.x.time ?? '', minutes: pick.t === null ? 0 : (pick.t as number) - m, option };
 }

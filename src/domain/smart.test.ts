@@ -3,7 +3,7 @@ import { dayKey } from './dates';
 import { localReminders } from './localReminders';
 import {
   collapsedCards, detectEvents, discoverOfWeek, insightOfDay, insights, learnedNext, markDiscover, noteCard, noteUse, rateInsight, recordEvents,
-  routines, skipRoutine, smartShortcuts, toggleFav, moveFav, markInsightShown,
+  routines, skipRoutine, smartShortcuts, toggleFav, moveFav, markInsightShown, nextPlanMeal,
 } from './smart';
 import type { AppState } from './types';
 
@@ -119,5 +119,23 @@ describe('Início inteligente', () => {
     expect(localReminders(S, now).some((r) => r.body.includes('treino'))).toBe(false);
     S.smart!.remind = true;
     expect(localReminders(S, now).find((r) => r.body.includes('treino'))?.daily).toBe('17:45');
+  });
+});
+
+describe('plano alimentar no Início', () => {
+  const plan = { is_plan: true, daily_kcal: 1800, daily_protein_g: 100, professional: 'Ana', notes: '', meals: [
+    { meal: 'pa', label: 'Pequeno-almoço', time: '08:00', options: [{ name: 'A', items: [{ name: 'Iogurte natural', quantity: '1', grams: 170, kcal: 100, protein_g: 6, carbs_g: 8, fat_g: 5 }] }] },
+    { meal: 'almoco', label: 'Almoço', time: '12:30', options: [{ name: 'A', items: [{ name: 'Arroz, integral, cozido', quantity: '4 col', grams: 100, kcal: 124, protein_g: 3, carbs_g: 26, fat_g: 1 }, { name: 'Frango, peito, grelhado', quantity: '1 filé', grams: 120, kcal: 190, protein_g: 38, carbs_g: 0, fat_g: 4 }] }] },
+    { meal: 'lanche', label: 'Lanche', time: '16:00', options: [{ name: 'A', items: [{ name: 'Banana', quantity: '1', grams: 90, kcal: 80, protein_g: 1, carbs_g: 20, fat_g: 0 }] }] },
+  ] };
+  it('a próxima refeição por marcar: a da hora ou a seguinte; o atalho vai à frente perto da hora', () => {
+    const S = { ...base(), nutriPlan: { ...plan, at: '2026-12-01', name: 'Plano' } } as unknown as AppState;
+    expect(nextPlanMeal(S, {}, at('2026-12-01', '12:10'))).toMatchObject({ idx: 1, label: 'Almoço', minutes: 20, option: 'Arroz + Frango' });
+    expect(nextPlanMeal(S, {}, at('2026-12-01', '13:40'))).toMatchObject({ idx: 1, minutes: -70 });
+    expect(nextPlanMeal(S, {}, at('2026-12-01', '14:30'))).toMatchObject({ idx: 2 });
+    expect(nextPlanMeal(S, { planLog: { '1': { status: 'seguido', option: 0 } } }, at('2026-12-01', '12:10'))).toMatchObject({ idx: 2 });
+    expect(nextPlanMeal(S, {}, at('2026-12-01', '22:00'))).toBeNull();
+    expect(smartShortcuts(S, at('2026-12-01', '12:10'))[0].id).toBe('refeicao');
+    expect(smartShortcuts(base(), at('2026-12-01', '12:10')).map((x) => x.id)).not.toContain('refeicao');
   });
 });

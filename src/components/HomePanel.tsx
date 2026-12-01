@@ -2,7 +2,7 @@ import { bestStreak, reorderText, stock, streakBreak } from '../domain/stats';
 import { requestRitual } from './sleep/SleepRitual';
 import { whatsappLink } from '../domain/content';
 import { indexTrend } from '../domain/liveIndex';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AREAS, TIPS } from '../domain/content';
 import { daysSince, keyDaysAgo, todayKey } from '../domain/dates';
 import { CARD_LABEL, challengeState, homeVisibility, insightProgress, journeyCard, markChallenge, newChallenge } from '../domain/firstWeek';
@@ -16,7 +16,10 @@ import { nextReassessment } from '../domain/progress';
 import { weeklyReport } from '../domain/weekReport';
 import { useStore } from '../state/store';
 import { useDoseToggle } from '../state/doses';
-import { learnedNext, skipRoutine } from '../domain/smart';
+import { learnedNext, nextPlanMeal, skipRoutine } from '../domain/smart';
+import { PlanMealSheet } from './PlanMealSheet';
+import { savePlanMeal } from '../domain/planMeal';
+import { planEntries } from '../domain/planRead';
 import { isNative } from '../domain/platform';
 import { usePractice } from './sleep/usePractice';
 import { ChallengeCard, JourneyDayCard } from './FirstWeek';
@@ -96,6 +99,10 @@ export function NextActionCard({ go }: { go: Nav }) {
   const na = nextAction(S, l);
   // rotina aprendida (ex.: costuma treinar às 18h): passa à frente, exceto a Spirulina e a medicação da hora
   const learned = na.kind !== 'dose' && na.kind !== 'med' ? learnedNext(S, l) : null;
+  // plano alimentar: a refeição da hora (de 30 min antes a 90 min depois) passa à frente do resto, exceto a Spirulina e a medicação
+  const pm = na.kind !== 'dose' && na.kind !== 'med' ? nextPlanMeal(S, l) : null;
+  const planMeal = pm && pm.minutes <= 30 && pm.minutes >= -90 ? pm : null;
+  const [mealSheet, setMealSheet] = useState<number | null>(null);
   const goalW = planFor(S).water;
   const run = () => {
     if (na.kind === 'dose' && na.slot !== undefined) toggle(na.slot);
@@ -118,6 +125,28 @@ export function NextActionCard({ go }: { go: Nav }) {
     else if (learned.k === 'diario') go('sono');
     else if (learned.k === 'ritual') { requestRitual(); go('sono'); }
   };
+  if (planMeal) {
+    const followed = () => {
+      const meal = S.nutriPlan!.meals[planMeal.idx];
+      updateToday((d) => { savePlanMeal(S, d, planMeal.idx, 0, 'seguido', planEntries(meal.options[0]?.items ?? [])); });
+      toast(`${meal.label}: segui o plano. ✓`);
+    };
+    return (
+      <section className="card next-action na-big" data-tour="proxima">
+        {mealSheet !== null && <PlanMealSheet idx={mealSheet} onClose={() => setMealSheet(null)} />}
+        <div className="row">
+          <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>A seguir · o seu plano</p>
+          {planMeal.time && <span className="na-when">🕐 {planMeal.time}</span>}
+        </div>
+        <h2 style={{ margin: '4px 0 2px' }}>{planMeal.label}</h2>
+        {planMeal.option && <p className="small mute" style={{ margin: 0 }}>Opção A: {planMeal.option}</p>}
+        <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: 'nowrap' }}>
+          <button className="btn big" style={{ flex: 1 }} onClick={followed}>Segui o plano</button>
+          <button className="btn ghost big" onClick={() => setMealSheet(planMeal.idx)}>Alterei</button>
+        </div>
+      </section>
+    );
+  }
   if (learned) {
     const btn = { treino: 'Treinar', meditacao: 'Meditar', respiracao: 'Respirar 5 min', checkin: 'Fazer o check-in', diario: 'Preencher', ritual: 'Começar' }[learned.k as 'treino'] ?? 'Abrir';
     return (

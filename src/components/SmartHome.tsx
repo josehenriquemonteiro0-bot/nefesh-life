@@ -10,16 +10,26 @@ import { useStore } from '../state/store';
 import { premiumGate } from './Paywall';
 import { requestPhoto } from './PhotoMeal';
 import { usePractice } from './sleep/usePractice';
+import { PlanMealSheet } from './PlanMealSheet';
+import { nextPlanMeal } from '../domain/smart';
 
 /** Executa um atalho: as ações simples fazem-se aqui mesmo; as outras abrem o ecrã certo. */
 function useRunShortcut(go: Nav) {
   const { S, todayLog: l, update, updateToday, toast } = useStore();
   const { slots, doses, toggle } = useDoseToggle();
-  const { start, node } = usePractice((m) => m >= 1 && toast(`Feito: ${Math.round(m)} min de respiração. 😮‍💨`));
+  const { start, node: practiceNode } = usePractice((m) => m >= 1 && toast(`Feito: ${Math.round(m)} min de respiração. 😮‍💨`));
+  const [mealIdx, setMealIdx] = useState<number | null>(null);
+  const node = <>{practiceNode}{mealIdx !== null && S.nutriPlan?.meals[mealIdx] && <PlanMealSheet idx={mealIdx} onClose={() => setMealIdx(null)} />}</>;
   const run = (id: ShortcutId) => {
     update((d) => noteUse(d, id));
     const goal = planFor(S).water;
     switch (id) {
+      case 'refeicao': {
+        const m = nextPlanMeal(S, l);
+        if (m) setMealIdx(m.idx);
+        else { toast('As refeições de hoje do plano já estão todas marcadas. 🍽️'); go('nutri'); }
+        return;
+      }
       case 'agua':
         updateToday((t) => { t.water = (t.water ?? 0) + 1; });
         toast((l.water ?? 0) + 1 >= goal ? `Meta de água cumprida. 💧 (${(l.water ?? 0) + 1} copos)` : `+1 copo · ${(l.water ?? 0) + 1} de ${goal} 💧`);
@@ -52,10 +62,11 @@ function useRunShortcut(go: Nav) {
 
 /** Atalhos do Início: os favoritos e os que a pessoa mais usa a esta hora, com ações diretas. */
 export function SmartShortcuts({ go }: { go: Nav }) {
-  const { S } = useStore();
+  const { S, todayLog } = useStore();
   const { run, node } = useRunShortcut(go);
   const [edit, setEdit] = useState(false);
   const list = smartShortcuts(S);
+  const meal = nextPlanMeal(S, todayLog);
   return (
     <section className="card smart-sc" aria-label="Atalhos">
       {node}
@@ -67,7 +78,7 @@ export function SmartShortcuts({ go }: { go: Nav }) {
         {list.map(({ id, fav }) => { const s = shortcutOf(id)!; return (
           <button key={id} className="sc-btn" onClick={() => run(id)}>
             <span className="sc-emo" aria-hidden>{s.icon}</span>
-            <span className="small">{s.label}</span>
+            <span className="small">{id === 'refeicao' && meal ? `${meal.label}${meal.time ? ` · ${meal.time}` : ''}` : s.label}</span>
             {fav && <span className="sc-fav" aria-label="favorito">★</span>}
           </button>
         ); })}
