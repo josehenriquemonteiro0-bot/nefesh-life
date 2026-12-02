@@ -348,7 +348,7 @@ export function App() {
       sono: <Sleep go={go} />,
       ciclo: <Women go={go} />,
       mente: <Mind go={go} />,
-      corpo: <Body />,
+      corpo: <Body go={go} />,
       cuidados: <Care go={go} />,
       coach: <Coach go={go} />,
       saude: null,

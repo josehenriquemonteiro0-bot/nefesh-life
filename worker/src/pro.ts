@@ -655,6 +655,7 @@ export function cleanShare(x: unknown) {
         hunger: n1(y.hunger, 5) ?? null, fastAvg: n1(y.fastAvg, 48) ?? null, fastDays: n1(y.fastDays, 14) ?? 0,
       };
     })() } : {}),
+    ...(Array.isArray(o.meta) ? { meta: o.meta.slice(-2).map((x) => { const y = (x ?? {}) as Record<string, unknown>; return { date: iso(y.date), age: n1(y.age, 110) ?? 0, metaAge: n1(y.metaAge, 110) ?? 0 }; }).filter((m) => m.date && m.age && m.metaAge) } : {}),
     ...(o.sleep && typeof o.sleep === 'object' ? { sleep: (() => {
       const y = o.sleep as Record<string, unknown>;
       const hm = (z: unknown) => (typeof z === 'string' && /^\d{2}:\d{2}$/.test(z) ? z : null);

@@ -151,7 +151,7 @@ export function skipRoutine(S: AppState, k: HabitEv, now = new Date()) {
 
 /* ───────── atalhos ───────── */
 
-export type ShortcutId = 'refeicao' | 'agua' | 'dose' | 'foto' | 'rotulo' | 'respirar' | 'meditar' | 'treino' | 'checkin' | 'diario' | 'jejum' | 'med' | 'pros' | 'coach' | 'ciclo' | 'evolucao' | 'receitas' | 'corpo' | 'comunidade';
+export type ShortcutId = 'idade' | 'refeicao' | 'agua' | 'dose' | 'foto' | 'rotulo' | 'respirar' | 'meditar' | 'treino' | 'checkin' | 'diario' | 'jejum' | 'med' | 'pros' | 'coach' | 'ciclo' | 'evolucao' | 'receitas' | 'corpo' | 'comunidade';
 export interface Shortcut { id: ShortcutId; label: string; icon: string; /** de que horas a que horas faz mais sentido (para a ordem automática) */ hours?: [number, number] }
 export const SHORTCUTS: Shortcut[] = [
   { id: 'refeicao', label: 'Próxima refeição', icon: '🍽️' },
@@ -170,6 +170,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'rotulo', label: 'Ler um rótulo', icon: '🏷️' },
   { id: 'receitas', label: 'Receitas', icon: '🥗' },
   { id: 'corpo', label: 'Peso e medidas', icon: '📏' },
+  { id: 'idade', label: 'Idade metabólica', icon: '🧬' },
   { id: 'ciclo', label: 'Ciclo', icon: '🌸' },
   { id: 'evolucao', label: 'Evolução', icon: '📈' },
   { id: 'comunidade', label: 'Comunidade', icon: '🏆' },
@@ -332,6 +333,7 @@ const DISCOVER: (Discover & { used: (S: AppState) => boolean; fits?: (S: AppStat
   { id: 'coach', icon: '🎙️', title: 'Fale com o assistente', text: '"Almocei arroz e frango", "exame na sexta às 9h": ele regista por si.', go: 'coach', used: (S) => !!S.smart?.use?.coach?.length || !!S.memory?.facts?.length || !!S.reminders?.length },
   { id: 'med', icon: '💊', title: 'Lembretes da medicação', text: 'Registe a medicação e os suplementos (até pela foto da receita) e a app lembra-o à hora certa.', go: 'med', used: (S) => !!S.care?.meds?.length },
   { id: 'pros', icon: '🩺', title: 'Traga o seu profissional', text: 'Se o seu nutricionista, médico, terapeuta ou personal usa a NEFESH, use o código que ele lhe enviar.', go: 'pros', used: (S) => !!(S.nutriLink || S.wellLink || S.proLink) },
+  { id: 'idade', icon: '🧬', title: 'Idade metabólica', text: '2 minutos: cintura, batimentos e exercício. Descubra a idade do seu corpo e o que mais a faria baixar.', go: 'idade', used: (S) => !!S.metaAge?.length },
   { id: 'corpo', icon: '📏', title: 'Peso e medidas', text: 'Registe o peso e as medidas, ou carregue o relatório de bioimpedância: a IA lê os números.', go: 'corpo', used: (S) => !!S.bodyLog?.length },
 ];
 

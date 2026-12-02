@@ -62,6 +62,13 @@ export function ShareReport({ student, onClose, who = 'aluno' }: { student: ProS
               )}
             </section>
           )}
+          {x.meta && x.meta.length > 0 && (
+            <section className="card" style={{ marginTop: 10 }}>
+              <p className="small mute" style={{ marginTop: 0 }}>🧬 Idade metabólica (estimativa pelo modelo HUNT)</p>
+              <b className="big">{x.meta[x.meta.length - 1].metaAge}<small> anos</small></b>
+              <p className="small" style={{ margin: '4px 0 0' }}>Idade real {x.meta[x.meta.length - 1].age} · teste de {dmy(x.meta[x.meta.length - 1].date)}{x.meta.length > 1 ? ` · antes: ${x.meta[0].metaAge} (${dmy(x.meta[0].date)})` : ''}</p>
+            </section>
+          )}
           {x.sleep && x.sleep.nights > 0 && (
             <section className="card" style={{ marginTop: 10 }}>
               <p className="small mute" style={{ marginTop: 0 }}>🌙 Diário do sono · {x.sleep.nights} {x.sleep.nights === 1 ? 'noite' : 'noites'}</p>

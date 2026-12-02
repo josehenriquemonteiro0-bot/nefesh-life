@@ -9,6 +9,7 @@ import { useDoseToggle } from '../state/doses';
 import { useStore } from '../state/store';
 import { premiumGate } from './Paywall';
 import { requestPhoto } from './PhotoMeal';
+import { requestMetaTest } from './MetabolicAge';
 import { usePractice } from './sleep/usePractice';
 import { PlanMealSheet } from './PlanMealSheet';
 import { nextPlanMeal } from '../domain/smart';
@@ -52,6 +53,7 @@ function useRunShortcut(go: Nav) {
       case 'coach': go('coach'); return;
       case 'receitas': go('recipes'); return;
       case 'corpo': go('corpo'); return;
+      case 'idade': requestMetaTest(); go('corpo'); return;
       case 'ciclo': go('ciclo'); return;
       case 'evolucao': go('evo'); return;
       case 'comunidade': go('social'); return;

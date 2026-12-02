@@ -1,3 +1,5 @@
+import { MetabolicAgeCard } from '../components/MetabolicAge';
+import type { Nav } from '../App';
 import { useEffect, useRef, useState } from 'react';
 import { DecimalInput } from '../components/DecimalInput';
 import { bodyOf } from '../domain/body';
@@ -122,7 +124,7 @@ function Photos() {
   );
 }
 
-export function Body() {
+export function Body({ go }: { go?: Nav } = {}) {
   const { S, update, toast } = useStore();
   const series = bodySeries(S);
   const [m, setM] = useState<ChartKey>('peso');
@@ -138,6 +140,7 @@ export function Body() {
   return (
     <>
       <h1>Corpo</h1>
+      <MetabolicAgeCard go={go} />
       <section className="card hero">
         {w ? (
           <>

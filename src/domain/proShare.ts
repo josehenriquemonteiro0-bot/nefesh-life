@@ -28,6 +28,8 @@ export interface ShareSummary {
   nutri?: ShareNutri;
   /** diário do sono, só números (só com autorização própria) */
   sleep?: ShareSleep;
+  /** idade metabólica (vai com as medidas do corpo): os dois últimos testes */
+  meta?: { date: string; age: number; metaAge: number }[];
 }
 /** Médias do diário do sono (14 noites): eficiência, horas dormidas, minutos até adormecer, despertares, qualidade e horários. */
 export interface ShareSleep { nights: number; eff: number | null; asleepH: number | null; lat: number | null; wakes: number | null; q: number | null; bedAvg: string | null; upAvg: string | null }
@@ -87,6 +89,7 @@ export function shareSummary(S: AppState, now = new Date(), opts: { body?: boole
     trainMin: days.reduce((s, x) => s + (x.train ?? 0), 0),
     train: tr ? { done: tr.done, planned: tr.planned } : null,
     weight: bl.length ? { first: bl[0].peso!, last: bl[bl.length - 1].peso!, from: bl[0].date, to: bl[bl.length - 1].date } : null,
+    ...(opts.body && S.metaAge?.length ? { meta: S.metaAge.slice(-2).map((m) => ({ date: m.date, age: m.age, metaAge: m.metaAge })) } : {}),
     ...(opts.body ? { body: bodyEvolution(bodySeries(S)).slice(0, 40).map((r) => ({ label: r.label, unit: r.unit, first: r.first, last: r.last, from: r.firstDate, to: r.lastDate, diff: r.diff })) } : {}),
     ...(opts.labs ? { labs: labSeries(S).slice(0, 30).map((x) => ({ name: x.name, unit: x.unit, value: x.last.value, date: x.last.date, prev: x.change !== null ? Math.round((x.last.value - x.change) * 100) / 100 : null, lo: x.last.lo ?? null, hi: x.last.hi ?? null })) } : {}),
     ...(opts.nutri ? { nutri: nutriBlock(S, keys) } : {}),
