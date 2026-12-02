@@ -954,3 +954,6 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .meta-big small{font-size:22px;color:var(--ink);font-weight:600}
 .meta-gains{width:100%;max-width:420px;text-align:left}
 .meta-gain{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;color:var(--ink);cursor:pointer;text-align:left}
+.meta-study{width:100%;max-width:440px;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.meta-study summary{cursor:pointer;font-weight:700}
+.meta-study p{margin:8px 0 0;opacity:.9}

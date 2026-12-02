@@ -81,6 +81,8 @@ export function ageForVo2(sex: Sex, vo2: number) {
 export interface MetaResult {
   vo2: number;
   metaAge: number;
+  /** faixa de 5 anos à volta da estimativa (o modelo tem margem de erro) */
+  range: [number, number];
   /** anos acima (+) ou abaixo (−) da idade real */
   diff: number;
   /** forma física comparada com a média saudável da mesma idade (pela diferença de anos) */
@@ -96,7 +98,9 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export function metabolicAge(x: MetaInput): MetaResult {
   const vo2 = estimateVo2(x);
-  const metaAge = Math.round(ageForVo2(x.sex, vo2));
+  const exact = ageForVo2(x.sex, vo2);
+  const metaAge = Math.round(exact);
+
   const d = metaAge - x.age;
   const level: MetaResult['level'] = d <= -10 ? 'muito acima' : d <= -2 ? 'acima' : d < 2 ? 'na média' : d < 10 ? 'abaixo' : 'muito abaixo';
   const at = (y: MetaInput) => ageForVo2(y.sex, estimateVo2(y));
@@ -111,8 +115,11 @@ export function metabolicAge(x: MetaInput): MetaResult {
   // frequência cardíaca em repouso: menos 5 bpm (efeito típico do treino aeróbico regular)
   if (x.rhr > 55) gains.push({ id: 'fc', years: r1(now - at({ ...x, rhr: x.rhr - 5 })), text: 'Baixar 5 batimentos em repouso (treino aeróbico, sono e respiração)' });
   gains.sort((a, b) => b.years - a.years);
-  return { vo2: r1(vo2), metaAge, diff: metaAge - x.age, level, pa: r1(activityIndex(x)), whtr: x.height ? Math.round((x.waist / x.height) * 100) / 100 : null, gains: gains.filter((g) => g.years >= 0.5) };
+  return { vo2: r1(vo2), metaAge, range: rangeOf(metaAge), diff: metaAge - x.age, level, pa: r1(activityIndex(x)), whtr: x.height ? Math.round((x.waist / x.height) * 100) / 100 : null, gains: gains.filter((g) => g.years >= 0.5) };
 }
+
+/** Faixa de 5 anos à volta de uma idade metabólica guardada (para resultados antigos). */
+export const rangeOf = (metaAge: number): [number, number] => { const low = Math.max(18, Math.min(85, metaAge - 2)); return [low, low + 5]; };
 
 /** Limpa e valida as respostas (devolve uma mensagem se faltar algo). */
 export function checkInput(x: Partial<MetaInput>): string | null {

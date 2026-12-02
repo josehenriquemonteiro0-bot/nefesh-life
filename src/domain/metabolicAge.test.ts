@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityIndex, ageForVo2, checkInput, estimateVo2, metabolicAge, referenceAt } from './metabolicAge';
+import { activityIndex, ageForVo2, checkInput, estimateVo2, metabolicAge, rangeOf, referenceAt } from './metabolicAge';
 
 describe('idade metabólica (modelo HUNT)', () => {
   it('índice de atividade como no questionário HUNT (0 a 15)', () => {
@@ -41,5 +41,15 @@ describe('idade metabólica (modelo HUNT)', () => {
     expect(checkInput({})).toMatch(/sexo/);
     expect(checkInput({ sex: 'f', age: 40, waist: 80, rhr: 200, freq: 1, intensity: 1, duration: 1 })).toMatch(/frequência cardíaca/);
     expect(checkInput({ sex: 'f', age: 40, waist: 80, rhr: 66, freq: 1, intensity: 1, duration: 1 })).toBeNull();
+  });
+});
+
+describe('faixa de 5 anos', () => {
+  it('à volta da estimativa e dentro dos limites', () => {
+    const r = metabolicAge({ sex: 'm', age: 44, waist: 98, rhr: 66, freq: 3, intensity: 2, duration: 2, height: 178 });
+    expect(r.range[1] - r.range[0]).toBe(5);
+    expect(r.metaAge).toBeGreaterThanOrEqual(r.range[0]);
+    expect(r.metaAge).toBeLessThanOrEqual(r.range[1]);
+    expect(rangeOf(20)).toEqual([18, 23]);
   });
 });

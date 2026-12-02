@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Nav } from '../App';
 import { shortDate, todayKey } from '../domain/dates';
-import { checkInput, metabolicAge, type MetaInput, type MetaResult } from '../domain/metabolicAge';
+import { checkInput, metabolicAge, rangeOf, type MetaInput, type MetaResult } from '../domain/metabolicAge';
 import { useStore } from '../state/store';
 
 /** Pedido de outro ecrã (atalho no Início, Descobrir): abre o teste assim que o Corpo abrir. */
@@ -31,7 +31,7 @@ export function MetabolicAgeCard({ go }: { go?: Nav }) {
         <>
           <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>🧬 Idade metabólica</p>
           <div className="row" style={{ alignItems: 'baseline', justifyContent: 'flex-start', gap: 10 }}>
-            <b className="meta-num">{last.metaAge}</b>
+            <b className="meta-num">{rangeOf(last.metaAge)[0]}–{rangeOf(last.metaAge)[1]}</b>
             <span className="small">anos · tem {last.age}</span>
           </div>
           <p className="small mute" style={{ margin: 0 }}>
@@ -130,9 +130,9 @@ export function MetabolicAgeSheet({ onClose, go }: { onClose: () => void; go?: N
       ) : (
         <>
           <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>A sua idade metabólica estimada</p>
-          <div className="meta-big">{res.metaAge}<small> anos</small></div>
-          <p style={{ margin: 0 }}>Tem <b>{x.age}</b> anos · {res.diff === 0 ? 'igual à sua idade' : res.diff < 0 ? <b className="neon">{-res.diff} {res.diff === -1 ? 'ano' : 'anos'} mais novo(a)</b> : <b>{res.diff} {res.diff === 1 ? 'ano' : 'anos'} acima</b>}</p>
-          {prevRes && <p className="small" style={{ margin: 0 }}>No teste de {shortDate(prevRes.date)}: {prevRes.metaAge} anos ({res.metaAge - prevRes.metaAge <= 0 ? `${res.metaAge - prevRes.metaAge}` : `+${res.metaAge - prevRes.metaAge}`})</p>}
+          <div className="meta-big">{res.range[0]}<small> a </small>{res.range[1]}<small> anos</small></div>
+          <p style={{ margin: 0 }}>Tem <b>{x.age}</b> anos · {res.diff === 0 ? 'igual à sua idade' : res.diff < 0 ? <b className="neon">cerca de {-res.diff} {res.diff === -1 ? 'ano' : 'anos'} mais novo(a)</b> : <b>cerca de {res.diff} {res.diff === 1 ? 'ano' : 'anos'} acima</b>}</p>
+          {prevRes && <p className="small" style={{ margin: 0 }}>No teste de {shortDate(prevRes.date)}: {rangeOf(prevRes.metaAge)[0]} a {rangeOf(prevRes.metaAge)[1]} anos ({res.metaAge - prevRes.metaAge <= 0 ? `${res.metaAge - prevRes.metaAge}` : `+${res.metaAge - prevRes.metaAge}`})</p>}
           <p className="small" style={{ margin: 0, opacity: 0.9 }}>{LEVEL_TEXT[res.level]}</p>
           <div className="month-grid">
             <div><b>{String(res.vo2).replace('.', ',')}</b><span>capacidade aeróbica estimada (mL/kg/min)</span></div>
@@ -150,7 +150,14 @@ export function MetabolicAgeSheet({ onClose, go }: { onClose: () => void; go?: N
             </div>
           )}
           {beta && <p className="small warn-t" style={{ margin: 0 }}>Como toma medicação que baixa os batimentos, este resultado é menos fiável: fale com o seu médico antes de mudar o exercício.</p>}
-          <p className="small" style={{ margin: 0, opacity: 0.75 }}>Estimativa com margem de erro de alguns anos, a partir de pessoas saudáveis da Noruega. Não é um diagnóstico. O mais útil é comparar consigo: refaça o teste daqui a um mês.</p>
+          <p className="small" style={{ margin: 0, opacity: 0.75 }}>Uma estimativa, não um diagnóstico: por isso mostramos uma faixa de 5 anos. O mais útil é comparar com o seu próprio resultado: refaça o teste daqui a um mês.</p>
+          <details className="small meta-study">
+            <summary>Em que estudo se baseia</summary>
+            <p>Método do <b>estudo HUNT</b> (Universidade Norueguesa de Ciência e Tecnologia, NTNU), um dos maiores estudos de saúde da população do mundo.</p>
+            <p>1. A capacidade aeróbica é estimada sem teste de esforço, a partir da idade, do sexo, da cintura, dos batimentos em repouso e da atividade física. A equação foi criada e validada com medições diretas em cerca de 4.600 adultos: Nes BM et al., <i>Medicine &amp; Science in Sports &amp; Exercise</i>, 2011.</p>
+            <p>2. A idade metabólica é a idade em que a média das pessoas saudáveis do mesmo sexo tem essa capacidade, segundo as medições do HUNT 3 em 3.816 adultos dos 20 aos 90 anos: Loe H et al., <i>PLoS ONE</i>, 2013.</p>
+            <p>A capacidade aeróbica é um dos indicadores mais fortes de saúde do coração e de longevidade. A referência são pessoas saudáveis da Noruega; o resultado é menos fiável abaixo dos 20 e acima dos 80 anos, em atletas de alto rendimento e em quem toma medicação que baixa os batimentos.</p>
+          </details>
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
             <button className="btn" onClick={() => { toast('Resultado guardado no Corpo. Refaça daqui a um mês. 🧬'); onClose(); }}>Guardar</button>
             <button className="btn ghost" onClick={() => setRes(null)}>Mudar respostas</button>
