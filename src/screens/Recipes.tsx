@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { daysSince, fmtNum } from '../domain/dates';
 import { slotsFor } from '../domain/plan';
-import { GOLDEN_RULES, RECIPES, recipeOfDay, type Recipe } from '../domain/recipes';
+import { GOLDEN_RULES, RECIPES, RECIPES_BOOK, SECTIONS, recipeOfDay, type Recipe, type RecipeSection } from '../domain/recipes';
 import { useStore } from '../state/store';
 import { shareMoment } from '../domain/social';
-import { RecipeArt } from '../components/RecipeArt';
+import { RecipeImg } from '../components/RecipeArt';
 
-const FILTERS = ['Todas', 'Smoothie', 'Pequeno-almoço', 'Refeição', 'Snack', 'Bebida'] as const;
 
 function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
   const { S, todayLog: l, updateToday, toast } = useStore();
@@ -19,11 +18,14 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
     <>
       <button className="btn ghost sm" onClick={onBack}>← Receitas</button>
       <div className="rhero" style={{ marginTop: 14 }}>
-        <RecipeArt r={r} height={210} />
+        <RecipeImg r={r} height={210} hero />
         <div style={{ padding: '14px 4px 0' }}>
-          <span className="rtag solid">{r.kind} · Spirulina {r.form}</span>
-          <h1 style={{ margin: '8px 0 6px' }}>{r.title}</h1>
-          <p className="small mute" style={{ margin: 0 }}>{r.minutes} min · {r.serves}</p>
+          <span className="rtag solid"><span data-raw>{SECTIONS.find(([s]) => s === r.kind)?.[1]}</span> · Spirulina {r.form}</span>
+          <h1 style={{ margin: '8px 0 6px' }} data-raw={r.raw || undefined}>{r.title}</h1>
+          <p className="small mute" style={{ margin: 0 }}>
+            ⏱ {r.minutes} min{r.rest && <span data-raw={r.raw || undefined}> + {r.rest}</span>} · <span data-raw={r.raw || undefined}>{r.serves}</span>
+          </p>
+          {!!r.diet?.length && <div className="chips" style={{ marginTop: 8 }}>{r.diet.map((d) => <span key={d} className="rtag" data-raw={r.raw || undefined}>{d}</span>)}</div>}
         </div>
       </div>
       {S.community && (
@@ -75,7 +77,7 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
 
       <section className="card">
         <h2>Ingredientes</h2>
-        <ul className="list">
+        <ul className="list" data-raw={r.raw || undefined}>
           {r.ingredients.map((i) => (
             <li key={i}><span className="neon">•</span><span>{i}</span></li>
           ))}
@@ -84,7 +86,7 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
 
       <section className="card">
         <h2>Preparação</h2>
-        <ol className="steps">
+        <ol className="steps" data-raw={r.raw || undefined}>
           {r.steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
       </section>
@@ -92,7 +94,7 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
       {r.tip && (
         <section className="card tip">
           <p className="small gold" style={{ margin: '0 0 4px', fontWeight: 700 }}>Dica</p>
-          <p style={{ margin: 0 }}>{r.tip}</p>
+          <p style={{ margin: 0 }} data-raw={r.raw || undefined}>{r.tip}</p>
         </section>
       )}
       <p className="small mute">As quantidades de Spirulina indicadas são por porção. Ajuste-as à dose do seu plano.</p>
@@ -103,49 +105,50 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
 export function Recipes() {
   const { S } = useStore();
   const [open, setOpen] = useState<Recipe | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('Todas');
+  const [filter, setFilter] = useState<RecipeSection | 'todas'>('todas');
 
   if (open) return <RecipeDetail r={open} onBack={() => { setOpen(null); window.scrollTo(0, 0); }} />;
 
   const goal = S.ans?.goal;
-  const list = RECIPES.filter((r) => filter === 'Todas' || r.kind === filter).sort(
+  const list = RECIPES_BOOK.filter((r) => filter === 'todas' || r.kind === filter).sort(
     (a, b) => Number(!!goal && b.goals.includes(goal)) - Number(!!goal && a.goals.includes(goal)),
   );
 
   return (
     <>
       <h1>Receitas com Spirulina</h1>
-      <p className="mute">Smoothies com Spirulina em pó e pratos com Nibs, sempre frios para preservar os nutrientes.</p>
+      <p className="mute">{RECIPES.length} receitas, do livro Nefesh na Cozinha e com Nibs. A Spirulina entra sempre no fim, fora do calor.</p>
       {(() => {
         const rd = recipeOfDay(goal, daysSince('2026-01-01'));
         return (
           <button className="card recipe-day" onClick={() => { setOpen(rd); window.scrollTo(0, 0); }}>
-            <RecipeArt r={rd} height={120} />
+            <RecipeImg r={rd} height={150} />
             <div style={{ padding: '12px 16px 14px' }}>
               <span className="rtag solid">Receita do dia · Spirulina {rd.form}</span>
-              <h2 style={{ margin: '8px 0 4px' }}>{rd.title}</h2>
+              <h2 style={{ margin: '8px 0 4px' }} data-raw={rd.raw || undefined}>{rd.title}</h2>
               <span className="small mute">{fmtNum(rd.grams)} g por porção · {rd.minutes} min</span>
             </div>
           </button>
         );
       })()}
       <div className="chips" style={{ margin: '4px 0 16px' }}>
-        {FILTERS.map((f) => (
-          <button key={f} className={`chip ${filter === f ? 'on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>
+        <button className={`chip ${filter === 'todas' ? 'on' : ''}`} aria-pressed={filter === 'todas'} onClick={() => setFilter('todas')}>Todas</button>
+        {SECTIONS.map(([id, name]) => (
+          <button key={id} className={`chip ${filter === id ? 'on' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)} data-raw>{name}</button>
         ))}
       </div>
       <div className="rgrid">
         {list.map((r) => (
           <button key={r.id} className="rcard" onClick={() => { setOpen(r); window.scrollTo(0, 0); }}>
             <div className="rimg">
-              <RecipeArt r={r} height={104} />
+              <RecipeImg r={r} height={104} />
               <div className="rtags">
                 <span className="rtag">{r.form}</span>
                 {goal && r.goals.includes(goal) && <span className="rtag gold-t">Para si</span>}
               </div>
             </div>
             <div style={{ padding: '10px 12px 12px' }}>
-              <h3 style={{ margin: '0 0 4px' }}>{r.title}</h3>
+              <h3 style={{ margin: '0 0 4px' }} data-raw={r.raw || undefined}>{r.title}</h3>
               <p className="small mute" style={{ margin: 0 }}>{fmtNum(r.grams)} g por porção · {r.minutes} min</p>
             </div>
           </button>

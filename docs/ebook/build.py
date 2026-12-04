@@ -494,8 +494,28 @@ def main():
     br_html = os.path.join(tmp, 'nefesh-na-cozinha-br.html')
     build(TXT, R, SECTIONS, pt_html)
     build(dbr['T'], dbr['R'], [tuple(s) for s in dbr['S']], br_html)
+    export_app(data, dbr)
     print(pt_html)
     print(br_html)
+
+APP_KEYS = ('id', 's', 't', 'g', 'serves', 'min', 'rest', 'diet', 'ing', 'steps', 'tip', 'hue', 'art')
+
+def export_app(pt, br):
+    """Receitas para a app (src/domain/recipeBook.json), com o texto das duas edições, e as fotos em public/receitas."""
+    from PIL import Image
+    pick = lambda rs: [{k: r[k] for k in APP_KEYS if k in r} for r in rs]
+    book = {'sections': {'pt': [s[:2] for s in pt['S']], 'br': [s[:2] for s in br['S']]}, 'pt': pick(pt['R']), 'br': pick(br['R'])}
+    with open(os.path.join(ROOT, 'src', 'domain', 'recipeBook.json'), 'w', encoding='utf-8') as f:
+        json.dump(book, f, ensure_ascii=False, indent=1)
+    out = os.path.join(ROOT, 'public', 'receitas')
+    os.makedirs(out, exist_ok=True)
+    for r in pt['R']:
+        src = os.path.join(FOTOS, r['id'] + '.jpg')
+        dst = os.path.join(out, r['id'] + '.jpg')
+        if os.path.exists(src) and not os.path.exists(dst):
+            im = Image.open(src).convert('RGB')
+            im.thumbnail((900, 900))
+            im.save(dst, quality=76, optimize=True, progressive=True)
 
 if __name__ == '__main__':
     main()

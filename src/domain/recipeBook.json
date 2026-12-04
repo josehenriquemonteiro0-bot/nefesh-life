@@ -1,0 +1,3054 @@
+{
+ "sections": {
+  "pt": [
+   [
+    "bebidas",
+    "Bebidas e smoothies"
+   ],
+   [
+    "manha",
+    "Pequenos-almoços"
+   ],
+   [
+    "snacks",
+    "Snacks e lanches"
+   ],
+   [
+    "refeicoes",
+    "Refeições, molhos e saladas"
+   ],
+   [
+    "doces",
+    "Doces sem forno"
+   ]
+  ],
+  "br": [
+   [
+    "bebidas",
+    "Bebidas e smoothies"
+   ],
+   [
+    "manha",
+    "Cafés da manhã"
+   ],
+   [
+    "snacks",
+    "Snacks e lanches"
+   ],
+   [
+    "refeicoes",
+    "Refeições, molhos e saladas"
+   ],
+   [
+    "doces",
+    "Doces sem forno"
+   ]
+  ]
+ },
+ "pt": [
+  {
+   "id": "verde-tropical",
+   "s": "bebidas",
+   "t": "Smoothie verde tropical",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó (1 colher de chá rasa)",
+    "1 banana congelada",
+    "150 g de ananás",
+    "1 punhado de espinafres baby",
+    "200 ml de água de coco",
+    "Sumo de ½ lima"
+   ],
+   "steps": [
+    "Coloque a fruta, os espinafres e a água de coco na liquidificadora.",
+    "Junte a Spirulina por último e triture 40 a 60 segundos, até ficar cremoso.",
+    "Sirva logo, para aproveitar a cor viva."
+   ],
+   "tip": "O ananás e a lima disfarçam o sabor a mar da Spirulina: é a receita ideal para começar.",
+   "hue": [
+    "#0b5560",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#3fae4f",
+    "top": "#7fd36a",
+    "accent": "#f2c94c",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "cacau-banana",
+   "s": "bebidas",
+   "t": "Batido de cacau, banana e amendoim",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 banana madura congelada",
+    "250 ml de leite ou bebida vegetal",
+    "1 colher de sopa de cacau em pó sem açúcar",
+    "1 colher de sopa de manteiga de amendoim",
+    "2 tâmaras sem caroço",
+    "Gelo a gosto"
+   ],
+   "steps": [
+    "Triture todos os ingredientes durante 40 segundos, até ficar homogéneo.",
+    "Prove e ajuste a doçura com mais uma tâmara, se quiser."
+   ],
+   "tip": "O cacau esconde quase por completo a cor verde. É uma boa porta de entrada para quem estranha o sabor.",
+   "hue": [
+    "#3b2a1d",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#6b4a2f",
+    "top": "#8a6343",
+    "accent": "#f2d27a",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "manga-gengibre",
+   "s": "bebidas",
+   "t": "Smoothie de manga e gengibre",
+   "g": 2,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "1 manga madura em cubos (ou 150 g congelada)",
+    "1 cm de gengibre fresco descascado",
+    "200 ml de sumo de laranja natural",
+    "4 cubos de gelo"
+   ],
+   "steps": [
+    "Triture a manga, o gengibre e o sumo de laranja durante 30 segundos.",
+    "Junte a Spirulina e o gelo e triture mais 20 segundos."
+   ],
+   "tip": "A manga madura dá doçura natural e combina muito bem com o toque picante do gengibre.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#8fb83a",
+    "top": "#f2b33d",
+    "accent": "#f2b33d",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "limonada-hortela",
+   "s": "bebidas",
+   "t": "Limonada verde de hortelã",
+   "g": 1.5,
+   "serves": "4 copos",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó (2 colheres de chá rasas)",
+    "Sumo de 4 limões",
+    "1 litro de água fresca",
+    "1 molho pequeno de hortelã",
+    "2 a 3 colheres de sopa de mel ou xarope de agave",
+    "Gelo e rodelas de limão"
+   ],
+   "steps": [
+    "Num copo, dissolva a Spirulina em 100 ml da água, mexendo bem com um garfo, até não ter grumos.",
+    "Num jarro, junte o sumo de limão, o mel, o resto da água e a Spirulina dissolvida.",
+    "Esmague ligeiramente as folhas de hortelã com as mãos e junte ao jarro.",
+    "Mexa e sirva com gelo e rodelas de limão."
+   ],
+   "tip": "Fica com um verde-esmeralda que faz sucesso em festas. Prepare até 2 horas antes e guarde no frigorífico.",
+   "hue": [
+    "#0b5560",
+    "#3fbf6a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#2e9e6e",
+    "top": "#7fe0a6",
+    "accent": "#f2e86d",
+    "garnish": "mint"
+   }
+  },
+  {
+   "id": "abacate-cacau",
+   "s": "bebidas",
+   "t": "Batido cremoso de abacate e baunilha",
+   "g": 2,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "½ abacate maduro",
+    "250 ml de leite frio",
+    "1 colher de sopa de mel",
+    "½ colher de chá de extrato de baunilha",
+    "3 cubos de gelo"
+   ],
+   "steps": [
+    "Triture tudo durante 40 segundos, até ficar muito cremoso.",
+    "Se ficar espesso demais, junte um pouco mais de leite."
+   ],
+   "tip": "O abacate batido com leite e mel é um clássico do Brasil: a Spirulina dá-lhe um verde ainda mais bonito.",
+   "hue": [
+    "#2a4a1a",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#9cc45a",
+    "top": "#c9e08a",
+    "accent": "#f3f0e6",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "agua-coco-limao",
+   "s": "bebidas",
+   "t": "Água de coco com lima e Spirulina",
+   "g": 1,
+   "serves": "1 copo",
+   "min": 2,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "1 g de Spirulina em pó (⅓ de colher de chá)",
+    "300 ml de água de coco gelada",
+    "Sumo de ½ lima",
+    "Folhas de hortelã"
+   ],
+   "steps": [
+    "Agite tudo num frasco com tampa durante 15 segundos.",
+    "Sirva bem fresco."
+   ],
+   "tip": "Uma forma leve de começar: com 1 g quase não se sente o sabor.",
+   "hue": [
+    "#0b5560",
+    "#5ec8f2"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#5bbf9a",
+    "top": "#bfeedd",
+    "accent": "#9ccc4a",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "frutos-vermelhos",
+   "s": "bebidas",
+   "t": "Smoothie de frutos vermelhos e iogurte",
+   "g": 2,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "150 g de frutos vermelhos congelados",
+    "1 iogurte natural",
+    "150 ml de leite",
+    "1 colher de chá de mel"
+   ],
+   "steps": [
+    "Triture todos os ingredientes durante 40 segundos, até ficar liso.",
+    "Sirva logo, num copo alto."
+   ],
+   "tip": "Os frutos vermelhos dão um tom roxo-escuro: ninguém adivinha que leva Spirulina.",
+   "hue": [
+    "#5a1a3a",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#8a3a6a",
+    "top": "#c25a8a",
+    "accent": "#e84a5f",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "latte-verde",
+   "s": "bebidas",
+   "t": "Latte verde gelado",
+   "g": 1.5,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "1,5 g de Spirulina em pó (½ colher de chá)",
+    "250 ml de leite ou bebida de aveia fria",
+    "1 colher de chá de mel ou xarope de ácer",
+    "¼ de colher de chá de canela",
+    "Gelo"
+   ],
+   "steps": [
+    "Bata o leite com a Spirulina, o mel e a canela, com uma vara de arames ou um batedor de leite, até fazer espuma.",
+    "Deite num copo com gelo e polvilhe com uma pitada extra de canela."
+   ],
+   "tip": "Com bebida de aveia fica mais cremoso. Não use leite quente: o calor tira a cor à Spirulina.",
+   "hue": [
+    "#0b5560",
+    "#8fd3a6"
+   ],
+   "art": {
+    "type": "mug",
+    "main": "#7fcf9a",
+    "top": "#eef7ea",
+    "accent": "#c9a85c"
+   }
+  },
+  {
+   "id": "ananas-pepino",
+   "s": "bebidas",
+   "t": "Sumo verde de ananás e pepino",
+   "g": 2,
+   "serves": "2 copos",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "300 g de ananás",
+    "½ pepino",
+    "1 maçã verde",
+    "250 ml de água fria",
+    "Sumo de ½ limão"
+   ],
+   "steps": [
+    "Triture o ananás, o pepino com casca, a maçã sem caroço e a água durante 1 minuto.",
+    "Coe, se preferir um sumo mais leve.",
+    "Junte a Spirulina e o sumo de limão e mexa bem até dissolver."
+   ],
+   "tip": "Coar é opcional: sem coar fica com mais fibra.",
+   "hue": [
+    "#2a5a1a",
+    "#c9d84a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#9ccc4a",
+    "top": "#d9ef8a",
+    "accent": "#f2c94c",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "pos-treino",
+   "s": "bebidas",
+   "t": "Batido pós-treino de aveia e banana",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 banana",
+    "3 colheres de sopa de flocos de aveia",
+    "250 ml de leite",
+    "1 colher de sopa de manteiga de amêndoa",
+    "1 pitada de canela"
+   ],
+   "steps": [
+    "Triture a aveia primeiro, sozinha, até ficar em pó fino.",
+    "Junte o resto dos ingredientes e triture até ficar cremoso."
+   ],
+   "tip": "Pode juntar uma dose de proteína em pó, se for o seu caso.",
+   "hue": [
+    "#3b2a1d",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#b89a6a",
+    "top": "#e3d3b0",
+    "accent": "#c9a85c",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "smoothie-bowl",
+   "s": "manha",
+   "t": "Smoothie bowl verde-azulado",
+   "g": 3,
+   "serves": "1 taça",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 bananas congeladas",
+    "100 ml de bebida de coco ou amêndoa",
+    "Por cima: kiwi, morangos, coco ralado, sementes de chia e granola sem glúten"
+   ],
+   "steps": [
+    "Triture as bananas, a bebida vegetal e a Spirulina até obter um creme espesso (use o mínimo de líquido).",
+    "Deite numa taça, decore com a fruta, o coco e as sementes e sirva logo."
+   ],
+   "tip": "Quanto menos líquido, mais espessa fica a taça: a fruta por cima não afunda.",
+   "hue": [
+    "#0b5560",
+    "#1f8a8a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#2fa3a0",
+    "bowl": "#f3efe6",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#9ccc4a",
+     "#f3f0e6",
+     "#2b2b2b",
+     "#c9a85c"
+    ]
+   }
+  },
+  {
+   "id": "papas-aveia",
+   "s": "manha",
+   "t": "Papas de aveia de véspera",
+   "g": 2,
+   "serves": "1 frasco",
+   "min": 5,
+   "rest": "1 noite no frigorífico",
+   "diet": [],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "50 g de flocos de aveia",
+    "1 colher de sopa de sementes de chia",
+    "150 ml de leite",
+    "1 iogurte natural",
+    "1 colher de chá de mel",
+    "Fruta da época para servir"
+   ],
+   "steps": [
+    "Misture a Spirulina com o leite, até dissolver.",
+    "Junte a aveia, a chia, o iogurte e o mel e mexa.",
+    "Feche o frasco e deixe no frigorífico durante a noite (pelo menos 6 horas).",
+    "De manhã, sirva com fruta."
+   ],
+   "tip": "Faça três frascos de uma vez: duram até 3 dias no frigorífico.",
+   "hue": [
+    "#3b4a1d",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "jar",
+    "main": "#7fb03a",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "tosta-abacate",
+   "s": "manha",
+   "t": "Torrada de abacate com ovo e limão",
+   "g": 1.5,
+   "serves": "2 torradas",
+   "min": 15,
+   "diet": [],
+   "ing": [
+    "1,5 g de Spirulina em pó",
+    "1 abacate maduro",
+    "Sumo de ½ limão",
+    "Sal e pimenta",
+    "2 fatias de pão de fermentação lenta",
+    "2 ovos cozidos (10 minutos) ou escalfados",
+    "Flocos de malagueta (opcional)"
+   ],
+   "steps": [
+    "Esmague o abacate com o limão, o sal, a pimenta e a Spirulina.",
+    "Torre o pão e barre com o creme de abacate.",
+    "Coloque por cima o ovo cortado ao meio e, se gostar, polvilhe com flocos de malagueta."
+   ],
+   "tip": "A Spirulina vai no creme frio, nunca no pão quente ou no ovo a cozinhar.",
+   "hue": [
+    "#2a4a1a",
+    "#c98a45"
+   ],
+   "art": {
+    "type": "toast",
+    "main": "#8fbf4a"
+   }
+  },
+  {
+   "id": "iogurte-granola",
+   "s": "manha",
+   "t": "Taça de iogurte, granola e mel verde",
+   "g": 1.5,
+   "serves": "1 taça",
+   "min": 5,
+   "diet": [],
+   "ing": [
+    "1,5 g de Spirulina em pó",
+    "1 colher de sopa de mel",
+    "200 g de iogurte grego natural",
+    "3 colheres de sopa de granola",
+    "Frutos vermelhos ou banana"
+   ],
+   "steps": [
+    "Misture a Spirulina com o mel até ficar um mel verde e brilhante.",
+    "Coloque o iogurte na taça e, por cima, a granola e a fruta.",
+    "Regue com o mel verde."
+   ],
+   "tip": "O \"mel verde\" guarda-se num frasquinho no frigorífico durante uma semana.",
+   "hue": [
+    "#0b5560",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3f0e6",
+    "bowl": "#2fa36b",
+    "accent": "#c9a85c",
+    "toppings": [
+     "#c9a85c",
+     "#e84a5f",
+     "#2fa36b",
+     "#c98a45"
+    ]
+   }
+  },
+  {
+   "id": "chia-coco",
+   "s": "manha",
+   "t": "Pudim de chia com coco e manga",
+   "g": 2,
+   "serves": "2 copos",
+   "min": 10,
+   "rest": "3 h no frigorífico",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "4 colheres de sopa de sementes de chia",
+    "400 ml de leite de coco (de pacote, para beber)",
+    "1 colher de sopa de xarope de agave",
+    "1 manga em cubos"
+   ],
+   "steps": [
+    "Misture o leite de coco com a Spirulina e o agave.",
+    "Junte a chia, mexa bem e espere 5 minutos; volte a mexer.",
+    "Guarde no frigorífico pelo menos 3 horas.",
+    "Sirva com a manga por cima."
+   ],
+   "tip": "Mexer duas vezes nos primeiros minutos evita que a chia faça grumos.",
+   "hue": [
+    "#0b5560",
+    "#f2b33d"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#3fa38a",
+    "top": "#f2b33d",
+    "accent": "#f2b33d"
+   }
+  },
+  {
+   "id": "queijo-fresco-ervas",
+   "s": "manha",
+   "t": "Creme de queijo fresco com ervas",
+   "g": 2,
+   "serves": "4 pessoas",
+   "min": 8,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de queijo fresco ou requeijão cremoso",
+    "1 colher de sopa de azeite",
+    "1 colher de sopa de cebolinho picado",
+    "1 colher de sopa de salsa picada",
+    "Sumo de ¼ de limão",
+    "Sal e pimenta"
+   ],
+   "steps": [
+    "Misture o queijo com o azeite, o limão e a Spirulina até ficar liso.",
+    "Junte as ervas, tempere com sal e pimenta e guarde no frigorífico até servir.",
+    "Sirva com pão, torradas ou palitos de legumes."
+   ],
+   "tip": "Fica com um verde suave e um sabor fresco: ótimo para o pequeno-almoço ou o lanche.",
+   "hue": [
+    "#2a4a1a",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#b7d98a",
+    "bowl": "#efe9dc",
+    "accent": "#2fa36b",
+    "toppings": [
+     "#2fa36b",
+     "#3fbf6a",
+     "#f3f0e6"
+    ]
+   }
+  },
+  {
+   "id": "panquecas-cobertura",
+   "s": "manha",
+   "t": "Panquecas com creme verde de iogurte",
+   "g": 2,
+   "serves": "2 pessoas",
+   "min": 20,
+   "diet": [],
+   "ing": [
+    "Para as panquecas: 1 banana, 2 ovos, 4 colheres de sopa de flocos de aveia, 1 colher de chá de fermento",
+    "Para o creme: 2 g de Spirulina em pó, 150 g de iogurte grego, 1 colher de sopa de mel",
+    "Fruta fresca para servir"
+   ],
+   "steps": [
+    "Triture a banana, os ovos, a aveia e o fermento até obter uma massa lisa.",
+    "Aqueça uma frigideira antiaderente em lume médio, com um fio de óleo. Deite 2 colheres de sopa de massa por panqueca e cozinhe 1 a 2 minutos de cada lado, até dourar.",
+    "À parte, misture o iogurte, o mel e a Spirulina.",
+    "Sirva as panquecas mornas com o creme verde por cima e fruta."
+   ],
+   "tip": "A Spirulina vai só no creme frio: assim as panquecas mantêm o sabor e o creme a cor.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "stack",
+    "main": "#e0b46a",
+    "top": "#8fd3a6",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "acai-verde",
+   "s": "manha",
+   "t": "Taça de açaí com Spirulina",
+   "g": 2,
+   "serves": "1 taça",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de polpa de açaí congelada sem açúcar",
+    "1 banana congelada",
+    "50 ml de sumo de maçã ou água",
+    "Por cima: banana, granola, coco ralado"
+   ],
+   "steps": [
+    "Triture a polpa ainda congelada, a banana, o sumo e a Spirulina até ficar espesso.",
+    "Sirva logo numa taça e decore com banana, granola e coco."
+   ],
+   "tip": "O roxo do açaí esconde o verde e o sabor fica igual ao de sempre.",
+   "hue": [
+    "#3a1a4a",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#5a2a6a",
+    "bowl": "#f3efe6",
+    "accent": "#f3f0e6",
+    "toppings": [
+     "#f2d27a",
+     "#f3f0e6",
+     "#c98a45",
+     "#f2d27a"
+    ]
+   }
+  },
+  {
+   "id": "bolinhas-tamara",
+   "s": "snacks",
+   "t": "Bolinhas energéticas de tâmara e caju",
+   "g": 1,
+   "serves": "12 bolinhas",
+   "min": 15,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "150 g de tâmaras sem caroço",
+    "100 g de cajus",
+    "2 colheres de sopa de coco ralado, e mais para envolver",
+    "1 colher de sopa de cacau em pó",
+    "1 pitada de sal"
+   ],
+   "steps": [
+    "Triture os cajus até ficarem em migalhas.",
+    "Junte as tâmaras, o coco, o cacau, o sal e a Spirulina e triture até a massa colar.",
+    "Com as mãos húmidas, faça 12 bolinhas e passe-as pelo coco ralado.",
+    "Guarde no frigorífico, num recipiente fechado."
+   ],
+   "tip": "Cada bolinha tem cerca de ⅓ de grama de Spirulina: duram uma semana no frigorífico.",
+   "hue": [
+    "#3b2a1d",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "balls",
+    "main": "#4a6a3a",
+    "accent": "#f3f0e6"
+   }
+  },
+  {
+   "id": "guacamole",
+   "s": "snacks",
+   "t": "Guacamole verde intenso",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 abacates maduros",
+    "Sumo de 1 lima",
+    "½ cebola roxa picada",
+    "1 tomate sem sementes picado",
+    "Coentros picados",
+    "Sal"
+   ],
+   "steps": [
+    "Num prato, esmague os abacates com um garfo, com o sumo de lima e a Spirulina.",
+    "Junte a cebola, o tomate e os coentros e tempere com sal.",
+    "Sirva com tortilhas, palitos de legumes ou tostas."
+   ],
+   "tip": "A lima ajuda o abacate a não escurecer. Para guardar, cubra com película encostada ao creme.",
+   "hue": [
+    "#2a4a1a",
+    "#e8c46a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#5aa03a",
+    "bowl": "#c98a45",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#f3f0e6",
+     "#2fa36b"
+    ],
+    "chips": true
+   }
+  },
+  {
+   "id": "hummus-verde",
+   "s": "snacks",
+   "t": "Húmus verde de grão e limão",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "400 g de grão-de-bico cozido",
+    "2 colheres de sopa de tahini",
+    "Sumo de 1 limão",
+    "1 dente de alho pequeno",
+    "3 colheres de sopa de azeite",
+    "3 a 4 colheres de sopa de água fria",
+    "Sal e cominhos",
+    "Sementes de sésamo para servir"
+   ],
+   "steps": [
+    "Triture o grão, o tahini, o limão, o alho e a água até ficar muito liso.",
+    "Junte o azeite, os cominhos, o sal e a Spirulina e triture mais um pouco.",
+    "Sirva com um fio de azeite e sementes de sésamo."
+   ],
+   "tip": "A água bem fria deixa o húmus mais cremoso e claro.",
+   "hue": [
+    "#2a4a1a",
+    "#c9a85c"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#8fbf6a",
+    "accent": "#c9a85c",
+    "toppings": [
+     "#c9a85c",
+     "#f3f0e6",
+     "#2fa36b",
+     "#c9a85c",
+     "#f3f0e6",
+     "#2fa36b"
+    ]
+   }
+  },
+  {
+   "id": "pipocas",
+   "s": "snacks",
+   "t": "Pipocas com azeite, sal e Spirulina",
+   "g": 1,
+   "serves": "2 taças",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "60 g de milho para pipocas",
+    "2 colheres de sopa de azeite",
+    "½ colher de chá de sal fino",
+    "1 colher de chá de levedura nutricional (opcional)"
+   ],
+   "steps": [
+    "Faça as pipocas como de costume e deixe-as arrefecer 2 minutos numa taça grande.",
+    "Numa tigela pequena, misture a Spirulina, o sal e a levedura.",
+    "Regue as pipocas com o azeite, polvilhe a mistura e envolva bem."
+   ],
+   "tip": "Espere que as pipocas arrefeçam um pouco: assim a Spirulina não aquece.",
+   "hue": [
+    "#0b5560",
+    "#f2d27a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3e6b0",
+    "bowl": "#2fa36b",
+    "accent": "#f2d27a",
+    "toppings": [
+     "#f3e6b0",
+     "#f3f0e6",
+     "#e3d3b0",
+     "#f3e6b0",
+     "#f3f0e6",
+     "#e3d3b0"
+    ]
+   }
+  },
+  {
+   "id": "barrinhas",
+   "s": "snacks",
+   "t": "Barrinhas de aveia sem forno",
+   "g": 1,
+   "serves": "10 barrinhas",
+   "min": 20,
+   "rest": "2 h no frigorífico",
+   "diet": [],
+   "ing": [
+    "5 g de Spirulina em pó",
+    "150 g de flocos de aveia",
+    "100 g de manteiga de amendoim",
+    "80 g de mel",
+    "50 g de sementes de abóbora",
+    "50 g de chocolate negro picado"
+   ],
+   "steps": [
+    "Misture a manteiga de amendoim com o mel até ficar homogéneo. Se estiver dura, aqueça 20 segundos no micro-ondas e deixe arrefecer 5 minutos.",
+    "Junte a Spirulina, a aveia e as sementes e misture bem.",
+    "Forre um tabuleiro de cerca de 20 x 20 cm com papel vegetal e pressione bem a massa com as costas de uma colher.",
+    "Espalhe o chocolate por cima, carregue ligeiramente e leve ao frigorífico 2 horas.",
+    "Corte em 10 barrinhas."
+   ],
+   "tip": "Embrulhe cada barrinha em papel vegetal: perfeitas para levar na mala.",
+   "hue": [
+    "#3b2a1d",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "slice",
+    "main": "#b89a6a",
+    "top": "#4a6a3a",
+    "accent": "#3b2a1d"
+   }
+  },
+  {
+   "id": "palitos-iogurte",
+   "s": "snacks",
+   "t": "Palitos de legumes com molho de iogurte e hortelã",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 12,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de iogurte grego",
+    "1 pepino pequeno ralado e espremido",
+    "Folhas de hortelã picadas",
+    "1 colher de sopa de azeite",
+    "Sal",
+    "Cenoura, pepino, pimento e aipo em palitos"
+   ],
+   "steps": [
+    "Numa taça, misture o iogurte, o pepino, a hortelã, o azeite, o sal e a Spirulina.",
+    "Corte os legumes em palitos de 8 a 10 cm e sirva com o molho."
+   ],
+   "tip": "Espremer o pepino ralado evita que o molho fique aguado.",
+   "hue": [
+    "#0b5560",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#cfe8c0",
+    "top": "#9ccc4a",
+    "accent": "#f28a3a"
+   }
+  },
+  {
+   "id": "rolinhos",
+   "s": "snacks",
+   "t": "Rolinhos de tortilha com creme verde",
+   "g": 1,
+   "serves": "16 rolinhos",
+   "min": 15,
+   "rest": "30 min no frigorífico",
+   "diet": [],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "150 g de queijo creme",
+    "2 tortilhas de trigo grandes",
+    "1 cenoura ralada",
+    "Folhas de espinafre baby",
+    "100 g de peito de peru ou frango desfiado (opcional)"
+   ],
+   "steps": [
+    "Misture o queijo creme com a Spirulina.",
+    "Barre as tortilhas com o creme até às bordas e distribua a cenoura, os espinafres e o peru.",
+    "Enrole bem apertado, embrulhe em película e guarde 30 minutos no frigorífico.",
+    "Corte em rodelas de 2 cm."
+   ],
+   "tip": "As crianças adoram as espirais verdes: ótimas para lancheiras.",
+   "hue": [
+    "#c98a45",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "roll",
+    "main": "#e9c58f",
+    "top": "#7fcf9a",
+    "accent": "#f28a3a"
+   }
+  },
+  {
+   "id": "pesto",
+   "s": "refeicoes",
+   "t": "Pesto verde de manjericão",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 molho grande de manjericão (cerca de 40 g de folhas)",
+    "40 g de queijo parmesão ralado",
+    "30 g de pinhões ou cajus",
+    "1 dente de alho",
+    "100 ml de azeite",
+    "Sal"
+   ],
+   "steps": [
+    "Triture o manjericão, os pinhões, o alho e o parmesão com metade do azeite.",
+    "Junte o resto do azeite, o sal e a Spirulina e triture mais um pouco.",
+    "Para servir, envolva na massa já escorrida, no prato e fora do lume."
+   ],
+   "tip": "Junte o pesto à massa no prato, não na panela: o calor tiraria a cor à Spirulina.",
+   "hue": [
+    "#1d4a2a",
+    "#c9a85c"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#e3c27a",
+    "accent": "#2fa36b",
+    "toppings": [
+     "#2f8a3a",
+     "#3fa34a",
+     "#2f8a3a",
+     "#f3f0e6",
+     "#3fa34a",
+     "#2f8a3a"
+    ]
+   }
+  },
+  {
+   "id": "quinoa-abacate",
+   "s": "refeicoes",
+   "t": "Salada de quinoa, abacate e grão",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 20,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "Para a salada: 150 g de quinoa cozida e fria, 1 abacate em cubos, 150 g de grão-de-bico cozido, tomate-cereja, rúcula",
+    "Para o molho: 3 g de Spirulina em pó, 3 colheres de sopa de azeite, sumo de 1 limão, 1 colher de chá de mostarda, 1 colher de chá de mel, sal"
+   ],
+   "steps": [
+    "Misture os ingredientes da salada numa taça grande.",
+    "Num frasco com tampa, agite os ingredientes do molho até emulsionar.",
+    "Tempere a salada no momento de servir."
+   ],
+   "tip": "O molho verde dura 4 dias no frigorífico e dá para outras saladas.",
+   "hue": [
+    "#2a4a1a",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#e3d3b0",
+    "bowl": "#2fa36b",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#7fb03a",
+     "#c9a85c",
+     "#e84a5f",
+     "#7fb03a"
+    ]
+   }
+  },
+  {
+   "id": "vinagrete",
+   "s": "refeicoes",
+   "t": "Vinagrete verde para saladas",
+   "g": 1,
+   "serves": "6 porções",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "120 ml de azeite",
+    "40 ml de vinagre de maçã",
+    "1 colher de chá de mostarda",
+    "1 colher de chá de mel ou agave",
+    "Sal e pimenta"
+   ],
+   "steps": [
+    "Coloque tudo num frasco com tampa.",
+    "Agite com força 20 segundos, até ficar verde e cremoso."
+   ],
+   "tip": "Guarde no frigorífico até uma semana e agite antes de usar.",
+   "hue": [
+    "#1d4a2a",
+    "#9ccc4a"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#5a8a3a",
+    "top": "#9ccc4a",
+    "accent": "#f2d27a"
+   }
+  },
+  {
+   "id": "gazpacho",
+   "s": "refeicoes",
+   "t": "Gaspacho verde de pepino e abacate",
+   "g": 1.5,
+   "serves": "4 taças",
+   "min": 15,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó",
+    "2 pepinos",
+    "1 abacate",
+    "1 pimento verde",
+    "1 dente de alho",
+    "400 ml de água fria",
+    "3 colheres de sopa de azeite",
+    "2 colheres de sopa de vinagre",
+    "Sal e hortelã"
+   ],
+   "steps": [
+    "Descasque o abacate e o alho e corte os pepinos e o pimento em pedaços, sem sementes.",
+    "Triture os legumes com a água, o azeite e o vinagre durante 1 minuto.",
+    "Junte a Spirulina e o sal e triture de novo.",
+    "Sirva bem frio, com hortelã e um fio de azeite."
+   ],
+   "tip": "Uma sopa fria de verão em que a Spirulina não vai ao lume.",
+   "hue": [
+    "#0b5560",
+    "#9ccc4a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#8fbf4a",
+    "bowl": "#f3efe6",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#f3f0e6",
+     "#2fa36b"
+    ]
+   }
+  },
+  {
+   "id": "sopa-ervilha",
+   "s": "refeicoes",
+   "t": "Creme de ervilha com hortelã",
+   "g": 1.5,
+   "serves": "4 pratos",
+   "min": 25,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó",
+    "500 g de ervilhas",
+    "1 cebola",
+    "1 batata",
+    "800 ml de água ou caldo de legumes",
+    "Folhas de hortelã",
+    "Azeite, sal e pimenta"
+   ],
+   "steps": [
+    "Refogue a cebola em azeite, junte a batata, as ervilhas e a água e deixe cozer 15 minutos em lume médio.",
+    "Triture com a hortelã e tempere.",
+    "Deixe arrefecer até ficar morna (cerca de 10 minutos) e só depois junte a Spirulina, já no prato ou na terrina."
+   ],
+   "tip": "Regra de ouro: a Spirulina entra quando a sopa já não fumega.",
+   "hue": [
+    "#1d4a2a",
+    "#7fcf6a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#6abf4a",
+    "bowl": "#f3efe6",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#f3f0e6"
+    ]
+   }
+  },
+  {
+   "id": "poke",
+   "s": "refeicoes",
+   "t": "Taça poke com molho verde de sésamo",
+   "g": 1.5,
+   "serves": "2 taças",
+   "min": 25,
+   "diet": [
+    "Sem lactose"
+   ],
+   "ing": [
+    "Para a taça: 200 g de arroz cozido e frio, 200 g de salmão fresco ou tofu em cubos, edamame, manga, pepino, cenoura ralada",
+    "Para o molho: 3 g de Spirulina em pó, 2 colheres de sopa de molho de soja, 1 colher de sopa de óleo de sésamo, 1 colher de chá de mel, sumo de ½ lima, sementes de sésamo"
+   ],
+   "steps": [
+    "Misture os ingredientes do molho.",
+    "Monte as taças com o arroz na base e os outros ingredientes por cima.",
+    "Regue com o molho e polvilhe com sésamo."
+   ],
+   "tip": "Use salmão próprio para comer cru ou troque por tofu, camarão cozido ou frango.",
+   "hue": [
+    "#0b5560",
+    "#f28a3a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3efe6",
+    "bowl": "#2b3a3a",
+    "accent": "#f28a3a",
+    "toppings": [
+     "#f28a3a",
+     "#7fb03a",
+     "#f2b33d",
+     "#9ccc4a",
+     "#f28a3a"
+    ]
+   }
+  },
+  {
+   "id": "molho-iogurte-frango",
+   "s": "refeicoes",
+   "t": "Frango grelhado com molho verde de iogurte",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 25,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 peitos de frango",
+    "Sal, pimenta, limão e alho",
+    "Para o molho: 3 g de Spirulina em pó, 150 g de iogurte natural, 1 colher de sopa de azeite, coentros ou salsa picados, sumo de ½ limão, sal"
+   ],
+   "steps": [
+    "Tempere o frango com sal, pimenta, limão e alho e grelhe 6 a 7 minutos de cada lado, até estar bem cozinhado por dentro.",
+    "Misture os ingredientes do molho.",
+    "Sirva o frango com o molho frio por cima, com salada ou arroz."
+   ],
+   "tip": "O molho também fica ótimo com peixe grelhado ou legumes assados.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#d9a05a",
+    "accent": "#8fd3a6",
+    "toppings": [
+     "#8fd3a6",
+     "#8fd3a6",
+     "#9ccc4a",
+     "#e84a5f"
+    ]
+   }
+  },
+  {
+   "id": "arroz-verde",
+   "s": "refeicoes",
+   "t": "Arroz de coentros e lima (toque final verde)",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 25,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "250 g de arroz (cru)",
+    "1 molho de coentros picados",
+    "Raspa e sumo de 1 lima",
+    "2 colheres de sopa de azeite",
+    "3 g de Spirulina em pó",
+    "Sal"
+   ],
+   "steps": [
+    "Coza o arroz como de costume. Fora do lume, deixe-o descansar tapado 5 minutos, até ficar morno.",
+    "Misture o azeite, a lima e a Spirulina.",
+    "Envolva no arroz morno com os coentros e acerte o sal."
+   ],
+   "tip": "Fica um arroz verde-claro, perfumado, para acompanhar peixe ou feijão.",
+   "hue": [
+    "#2a4a1a",
+    "#f3f0e6"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#cfe8a0",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#9ccc4a",
+     "#3fbf6a",
+     "#9ccc4a"
+    ]
+   }
+  },
+  {
+   "id": "massa-fria",
+   "s": "refeicoes",
+   "t": "Salada fria de massa com pesto e tomate",
+   "g": 1.5,
+   "serves": "3 pessoas",
+   "min": 20,
+   "diet": [],
+   "ing": [
+    "250 g de massa curta cozida e fria",
+    "200 g de tomate-cereja",
+    "125 g de mozarela em bolinhas",
+    "Rúcula",
+    "4 colheres de sopa de pesto verde (receita 26)",
+    "Azeite e sal"
+   ],
+   "steps": [
+    "Misture a massa fria com o pesto.",
+    "Junte o tomate, a mozarela e a rúcula.",
+    "Tempere com azeite e sal e sirva fresca."
+   ],
+   "tip": "Ideal para levar para o trabalho num recipiente fechado.",
+   "hue": [
+    "#1d4a2a",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#e3c27a",
+    "bowl": "#f3efe6",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#f3f0e6",
+     "#2f8a3a",
+     "#e84a5f",
+     "#2f8a3a"
+    ]
+   }
+  },
+  {
+   "id": "tzatziki-salmao",
+   "s": "refeicoes",
+   "t": "Salmão com tzatziki verde",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 25,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 postas de salmão",
+    "Sal, pimenta e limão",
+    "Para o tzatziki: 3 g de Spirulina em pó, 200 g de iogurte grego, ½ pepino ralado e espremido, 1 dente de alho pequeno, endro ou hortelã, azeite"
+   ],
+   "steps": [
+    "Tempere o salmão com sal, pimenta e limão e asse 15 minutos no forno a 200 °C (ou grelhe 4 minutos de cada lado).",
+    "Misture os ingredientes do tzatziki e guarde no frigorífico enquanto o salmão assa.",
+    "Sirva o salmão com o tzatziki frio ao lado."
+   ],
+   "tip": "O contraste do salmão quente com o molho fresco é o segredo do prato.",
+   "hue": [
+    "#0b5560",
+    "#f28a3a"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#f2a07a",
+    "accent": "#cfe8c0",
+    "toppings": [
+     "#cfe8c0",
+     "#cfe8c0",
+     "#9ccc4a",
+     "#f2d27a"
+    ]
+   }
+  },
+  {
+   "id": "picole-manga",
+   "s": "doces",
+   "t": "Gelados de manga, coco e lima",
+   "g": 1,
+   "serves": "6 gelados",
+   "min": 15,
+   "rest": "6 h no congelador",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "2 mangas maduras",
+    "200 ml de leite de coco",
+    "Sumo de 1 lima",
+    "2 colheres de sopa de xarope de agave"
+   ],
+   "steps": [
+    "Triture a manga com o sumo de lima e metade do agave e encha as formas até meio.",
+    "Triture o leite de coco com a Spirulina e o resto do agave e complete as formas.",
+    "Coloque os pauzinhos e congele pelo menos 6 horas."
+   ],
+   "tip": "Fazer em duas camadas dá um efeito amarelo e verde muito bonito.",
+   "hue": [
+    "#0b5560",
+    "#f2b33d"
+   ],
+   "art": {
+    "type": "pop",
+    "main": "#f2b33d",
+    "top": "#3fa38a",
+    "accent": "#f3f0e6"
+   }
+  },
+  {
+   "id": "mousse-chocolate",
+   "s": "doces",
+   "t": "Mousse de chocolate e abacate",
+   "g": 1,
+   "serves": "4 taças",
+   "min": 15,
+   "rest": "1 h no frigorífico",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 abacates maduros",
+    "4 colheres de sopa de cacau em pó",
+    "4 colheres de sopa de xarope de ácer ou mel",
+    "1 colher de chá de baunilha",
+    "1 pitada de sal",
+    "Framboesas para decorar"
+   ],
+   "steps": [
+    "Triture todos os ingredientes até ficar muito liso.",
+    "Distribua por 4 taças e guarde 1 hora no frigorífico.",
+    "Decore com framboesas."
+   ],
+   "tip": "Ninguém adivinha que leva abacate nem Spirulina: o cacau domina.",
+   "hue": [
+    "#3b2a1d",
+    "#5a1a3a"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#5a3a2a",
+    "top": "#7a5a3a",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "cheesecake-copo",
+   "s": "doces",
+   "t": "Cheesecake de lima no copo",
+   "g": 1,
+   "serves": "4 copos",
+   "min": 20,
+   "rest": "2 h no frigorífico",
+   "diet": [],
+   "ing": [
+    "100 g de bolacha tipo Maria triturada",
+    "30 g de manteiga derretida e fria",
+    "250 g de queijo creme",
+    "150 g de iogurte grego",
+    "3 colheres de sopa de mel",
+    "Raspa e sumo de 2 limas",
+    "3 g de Spirulina em pó"
+   ],
+   "steps": [
+    "Misture a bolacha com a manteiga e distribua pelo fundo de 4 copos.",
+    "Bata o queijo, o iogurte, o mel, a lima e a Spirulina até ficar cremoso.",
+    "Deite sobre a base e guarde 2 horas no frigorífico.",
+    "Decore com raspa de lima."
+   ],
+   "tip": "O verde suave combina com o perfume da lima: uma sobremesa de festa sem forno.",
+   "hue": [
+    "#0b5560",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#bfe3b0",
+    "top": "#e3d3b0",
+    "accent": "#9ccc4a"
+   }
+  },
+  {
+   "id": "gelado-banana",
+   "s": "doces",
+   "t": "Gelado instantâneo de banana e menta",
+   "g": 1.5,
+   "serves": "2 taças",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "3 bananas maduras congeladas em rodelas",
+    "6 folhas de hortelã",
+    "2 colheres de sopa de pepitas de chocolate negro"
+   ],
+   "steps": [
+    "Triture as bananas congeladas com a hortelã e a Spirulina até ficar com textura de gelado. Se for preciso, pare e raspe as paredes do copo.",
+    "Envolva as pepitas de chocolate e sirva logo."
+   ],
+   "tip": "Um \"mint chip\" natural, sem açúcar adicionado, pronto em 5 minutos.",
+   "hue": [
+    "#0b5560",
+    "#8fd3a6"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#9fdcb5",
+    "bowl": "#f3efe6",
+    "accent": "#3b2a1d",
+    "toppings": [
+     "#3b2a1d",
+     "#3b2a1d",
+     "#3fbf6a",
+     "#3b2a1d"
+    ]
+   }
+  },
+  {
+   "id": "trufas-coco",
+   "s": "doces",
+   "t": "Trufas de coco e lima",
+   "g": 0.5,
+   "serves": "16 trufas",
+   "min": 20,
+   "rest": "1 h no frigorífico",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "150 g de coco ralado",
+    "4 colheres de sopa de leite de coco cremoso",
+    "3 colheres de sopa de xarope de agave",
+    "Raspa de 1 lima",
+    "Coco ralado para envolver"
+   ],
+   "steps": [
+    "Misture tudo até formar uma massa que cola.",
+    "Faça 16 bolinhas pequenas e passe-as por coco ralado.",
+    "Guarde no frigorífico pelo menos 1 hora."
+   ],
+   "tip": "Verdes por dentro e brancas por fora: perfeitas para oferecer.",
+   "hue": [
+    "#0b5560",
+    "#f3f0e6"
+   ],
+   "art": {
+    "type": "balls",
+    "main": "#7fcf9a",
+    "accent": "#f3f0e6"
+   }
+  }
+ ],
+ "br": [
+  {
+   "id": "verde-tropical",
+   "s": "bebidas",
+   "t": "Smoothie verde tropical",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó (1 colher de chá rasa)",
+    "1 banana congelada",
+    "150 g de abacaxi",
+    "1 punhado de espinafres baby",
+    "200 ml de água de coco",
+    "Suco de ½ limão"
+   ],
+   "steps": [
+    "Coloque a fruta, os espinafres e a água de coco no liquidificador.",
+    "Junte a Spirulina por último e triture 40 a 60 segundos, até ficar cremoso.",
+    "Sirva logo, para aproveitar a cor viva."
+   ],
+   "tip": "O abacaxi e o limão disfarçam o sabor a mar da Spirulina: é a receita ideal para começar.",
+   "hue": [
+    "#0b5560",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#3fae4f",
+    "top": "#7fd36a",
+    "accent": "#f2c94c",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "cacau-banana",
+   "s": "bebidas",
+   "t": "Vitamina de cacau, banana e amendoim",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 banana madura congelada",
+    "250 ml de leite ou bebida vegetal",
+    "1 colher de sopa de cacau em pó sem açúcar",
+    "1 colher de sopa de pasta de amendoim",
+    "2 tâmaras sem caroço",
+    "Gelo a gosto"
+   ],
+   "steps": [
+    "Triture todos os ingredientes durante 40 segundos, até ficar homogêneo.",
+    "Prove e ajuste a doçura com mais uma tâmara, se quiser."
+   ],
+   "tip": "O cacau esconde quase por completo a cor verde. É uma boa porta de entrada para quem estranha o sabor.",
+   "hue": [
+    "#3b2a1d",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#6b4a2f",
+    "top": "#8a6343",
+    "accent": "#f2d27a",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "manga-gengibre",
+   "s": "bebidas",
+   "t": "Smoothie de manga e gengibre",
+   "g": 2,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "1 manga madura em cubos (ou 150 g congelada)",
+    "1 cm de gengibre fresco descascado",
+    "200 ml de suco de laranja natural",
+    "4 cubos de gelo"
+   ],
+   "steps": [
+    "Triture a manga, o gengibre e o suco de laranja durante 30 segundos.",
+    "Junte a Spirulina e o gelo e triture mais 20 segundos."
+   ],
+   "tip": "A manga madura dá doçura natural e combina muito bem com o toque picante do gengibre.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#8fb83a",
+    "top": "#f2b33d",
+    "accent": "#f2b33d",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "limonada-hortela",
+   "s": "bebidas",
+   "t": "Limonada verde de hortelã",
+   "g": 1.5,
+   "serves": "4 copos",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó (2 colheres de chá rasas)",
+    "Suco de 4 limões",
+    "1 litro de água fresca",
+    "1 molho pequeno de hortelã",
+    "2 a 3 colheres de sopa de mel ou xarope de agave",
+    "Gelo e rodelas de limão"
+   ],
+   "steps": [
+    "Num copo, dissolva a Spirulina em 100 ml da água, mexendo bem com um garfo, até não ter grumos.",
+    "Num jarro, junte o suco de limão, o mel, o resto da água e a Spirulina dissolvida.",
+    "Esmague ligeiramente as folhas de hortelã com as mãos e junte ao jarro.",
+    "Mexa e sirva com gelo e rodelas de limão."
+   ],
+   "tip": "Fica com um verde-esmeralda que faz sucesso em festas. Prepare até 2 horas antes e guarde na geladeira.",
+   "hue": [
+    "#0b5560",
+    "#3fbf6a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#2e9e6e",
+    "top": "#7fe0a6",
+    "accent": "#f2e86d",
+    "garnish": "mint"
+   }
+  },
+  {
+   "id": "abacate-cacau",
+   "s": "bebidas",
+   "t": "Vitamina cremosa de abacate e baunilha",
+   "g": 2,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "½ abacate maduro",
+    "250 ml de leite frio",
+    "1 colher de sopa de mel",
+    "½ colher de chá de extrato de baunilha",
+    "3 cubos de gelo"
+   ],
+   "steps": [
+    "Triture tudo durante 40 segundos, até ficar muito cremoso.",
+    "Se ficar espesso demais, junte um pouco mais de leite."
+   ],
+   "tip": "O abacate batido com leite e mel é um clássico do Brasil: a Spirulina dá um verde ainda mais bonito.",
+   "hue": [
+    "#2a4a1a",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#9cc45a",
+    "top": "#c9e08a",
+    "accent": "#f3f0e6",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "agua-coco-limao",
+   "s": "bebidas",
+   "t": "Água de coco com limão e Spirulina",
+   "g": 1,
+   "serves": "1 copo",
+   "min": 2,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "1 g de Spirulina em pó (⅓ de colher de chá)",
+    "300 ml de água de coco gelada",
+    "Suco de ½ limão",
+    "Folhas de hortelã"
+   ],
+   "steps": [
+    "Agite tudo num frasco com tampa durante 15 segundos.",
+    "Sirva bem fresco."
+   ],
+   "tip": "Uma forma leve de começar: com 1 g quase não se sente o sabor.",
+   "hue": [
+    "#0b5560",
+    "#5ec8f2"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#5bbf9a",
+    "top": "#bfeedd",
+    "accent": "#9ccc4a",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "frutos-vermelhos",
+   "s": "bebidas",
+   "t": "Smoothie de frutas vermelhas e iogurte",
+   "g": 2,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "150 g de frutas vermelhas congeladas",
+    "1 iogurte natural",
+    "150 ml de leite",
+    "1 colher de chá de mel"
+   ],
+   "steps": [
+    "Triture todos os ingredientes durante 40 segundos, até ficar liso.",
+    "Sirva logo, num copo alto."
+   ],
+   "tip": "Os frutas vermelhas dão um tom roxo-escuro: ninguém adivinha que leva Spirulina.",
+   "hue": [
+    "#5a1a3a",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#8a3a6a",
+    "top": "#c25a8a",
+    "accent": "#e84a5f",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "latte-verde",
+   "s": "bebidas",
+   "t": "Latte verde gelado",
+   "g": 1.5,
+   "serves": "1 copo",
+   "min": 5,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "1,5 g de Spirulina em pó (½ colher de chá)",
+    "250 ml de leite ou bebida de aveia fria",
+    "1 colher de chá de mel ou xarope de bordo",
+    "¼ de colher de chá de canela",
+    "Gelo"
+   ],
+   "steps": [
+    "Bata o leite com a Spirulina, o mel e a canela, com um fouet ou um batedor de leite, até fazer espuma.",
+    "Despeje num copo com gelo e polvilhe com uma pitada extra de canela."
+   ],
+   "tip": "Com bebida de aveia fica mais cremoso. Não use leite quente: o calor tira a cor à Spirulina.",
+   "hue": [
+    "#0b5560",
+    "#8fd3a6"
+   ],
+   "art": {
+    "type": "mug",
+    "main": "#7fcf9a",
+    "top": "#eef7ea",
+    "accent": "#c9a85c"
+   }
+  },
+  {
+   "id": "ananas-pepino",
+   "s": "bebidas",
+   "t": "Suco verde de abacaxi e pepino",
+   "g": 2,
+   "serves": "2 copos",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "300 g de abacaxi",
+    "½ pepino",
+    "1 maçã verde",
+    "250 ml de água fria",
+    "Suco de ½ limão"
+   ],
+   "steps": [
+    "Triture o abacaxi, o pepino com casca, a maçã sem caroço e a água durante 1 minuto.",
+    "Coe, se preferir um suco mais leve.",
+    "Junte a Spirulina e o suco de limão e mexa bem até dissolver."
+   ],
+   "tip": "Coar é opcional: sem coar fica com mais fibra.",
+   "hue": [
+    "#2a5a1a",
+    "#c9d84a"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#9ccc4a",
+    "top": "#d9ef8a",
+    "accent": "#f2c94c",
+    "garnish": "lime"
+   }
+  },
+  {
+   "id": "pos-treino",
+   "s": "bebidas",
+   "t": "Vitamina pós-treino de aveia e banana",
+   "g": 3,
+   "serves": "1 copo grande",
+   "min": 5,
+   "diet": [],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 banana",
+    "3 colheres de sopa de flocos de aveia",
+    "250 ml de leite",
+    "1 colher de sopa de pasta de amêndoa",
+    "1 pitada de canela"
+   ],
+   "steps": [
+    "Triture a aveia primeiro, sozinha, até ficar em pó fino.",
+    "Junte o resto dos ingredientes e triture até ficar cremoso."
+   ],
+   "tip": "Pode juntar uma dose de proteína em pó, se for o seu caso.",
+   "hue": [
+    "#3b2a1d",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "glass",
+    "main": "#b89a6a",
+    "top": "#e3d3b0",
+    "accent": "#c9a85c",
+    "garnish": "fruit"
+   }
+  },
+  {
+   "id": "smoothie-bowl",
+   "s": "manha",
+   "t": "Smoothie bowl verde-azulado",
+   "g": 3,
+   "serves": "1 tigela",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 bananas congeladas",
+    "100 ml de bebida de coco ou amêndoa",
+    "Por cima: kiwi, morangos, coco ralado, sementes de chia e granola sem glúten"
+   ],
+   "steps": [
+    "Triture as bananas, a bebida vegetal e a Spirulina até obter um creme espesso (use o mínimo de líquido).",
+    "Despeje numa tigela, decore com a fruta, o coco e as sementes e sirva logo."
+   ],
+   "tip": "Quanto menos líquido, mais espessa fica a tigela: a fruta por cima não afunda.",
+   "hue": [
+    "#0b5560",
+    "#1f8a8a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#2fa3a0",
+    "bowl": "#f3efe6",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#9ccc4a",
+     "#f3f0e6",
+     "#2b2b2b",
+     "#c9a85c"
+    ]
+   }
+  },
+  {
+   "id": "papas-aveia",
+   "s": "manha",
+   "t": "Aveia dormida (overnight oats)",
+   "g": 2,
+   "serves": "1 frasco",
+   "min": 5,
+   "rest": "1 noite na geladeira",
+   "diet": [],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "50 g de flocos de aveia",
+    "1 colher de sopa de sementes de chia",
+    "150 ml de leite",
+    "1 iogurte natural",
+    "1 colher de chá de mel",
+    "Fruta da época para servir"
+   ],
+   "steps": [
+    "Misture a Spirulina com o leite, até dissolver.",
+    "Junte a aveia, a chia, o iogurte e o mel e mexa.",
+    "Feche o frasco e deixe na geladeira durante a noite (pelo menos 6 horas).",
+    "De manhã, sirva com fruta."
+   ],
+   "tip": "Faça três frascos de uma vez: duram até 3 dias na geladeira.",
+   "hue": [
+    "#3b4a1d",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "jar",
+    "main": "#7fb03a",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "tosta-abacate",
+   "s": "manha",
+   "t": "Torrada de abacate com ovo e limão",
+   "g": 1.5,
+   "serves": "2 torradas",
+   "min": 15,
+   "diet": [],
+   "ing": [
+    "1,5 g de Spirulina em pó",
+    "1 abacate maduro",
+    "Suco de ½ limão",
+    "Sal e pimenta",
+    "2 fatias de pão de fermentação natural",
+    "2 ovos cozidos (10 minutos) ou pochê",
+    "Pimenta calabresa (opcional)"
+   ],
+   "steps": [
+    "Esmague o abacate com o limão, o sal, a pimenta e a Spirulina.",
+    "Torre o pão e barre com o creme de abacate.",
+    "Coloque por cima o ovo cortado ao meio e, se gostar, polvilhe com pimenta calabresa."
+   ],
+   "tip": "A Spirulina vai no creme frio, nunca no pão quente ou no ovo a cozinhar.",
+   "hue": [
+    "#2a4a1a",
+    "#c98a45"
+   ],
+   "art": {
+    "type": "toast",
+    "main": "#8fbf4a"
+   }
+  },
+  {
+   "id": "iogurte-granola",
+   "s": "manha",
+   "t": "Tigela de iogurte, granola e mel verde",
+   "g": 1.5,
+   "serves": "1 tigela",
+   "min": 5,
+   "diet": [],
+   "ing": [
+    "1,5 g de Spirulina em pó",
+    "1 colher de sopa de mel",
+    "200 g de iogurte grego natural",
+    "3 colheres de sopa de granola",
+    "Frutas vermelhas ou banana"
+   ],
+   "steps": [
+    "Misture a Spirulina com o mel até ficar um mel verde e brilhante.",
+    "Coloque o iogurte na tigela e, por cima, a granola e a fruta.",
+    "Regue com o mel verde."
+   ],
+   "tip": "O \"mel verde\" guarda-se num frasquinho na geladeira durante uma semana.",
+   "hue": [
+    "#0b5560",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3f0e6",
+    "bowl": "#2fa36b",
+    "accent": "#c9a85c",
+    "toppings": [
+     "#c9a85c",
+     "#e84a5f",
+     "#2fa36b",
+     "#c98a45"
+    ]
+   }
+  },
+  {
+   "id": "chia-coco",
+   "s": "manha",
+   "t": "Pudim de chia com coco e manga",
+   "g": 2,
+   "serves": "2 copos",
+   "min": 10,
+   "rest": "3 h na geladeira",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "4 colheres de sopa de sementes de chia",
+    "400 ml de leite de coco (de pacote, para beber)",
+    "1 colher de sopa de xarope de agave",
+    "1 manga em cubos"
+   ],
+   "steps": [
+    "Misture o leite de coco com a Spirulina e o agave.",
+    "Junte a chia, mexa bem e espere 5 minutos; volte a mexer.",
+    "Guarde na geladeira pelo menos 3 horas.",
+    "Sirva com a manga por cima."
+   ],
+   "tip": "Mexer duas vezes nos primeiros minutos evita que a chia faça grumos.",
+   "hue": [
+    "#0b5560",
+    "#f2b33d"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#3fa38a",
+    "top": "#f2b33d",
+    "accent": "#f2b33d"
+   }
+  },
+  {
+   "id": "queijo-fresco-ervas",
+   "s": "manha",
+   "t": "Creme de queijo fresco com ervas",
+   "g": 2,
+   "serves": "4 pessoas",
+   "min": 8,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de queijo fresco ou requeijão cremoso",
+    "1 colher de sopa de azeite",
+    "1 colher de sopa de cebolinha picado",
+    "1 colher de sopa de salsa picada",
+    "Suco de ¼ de limão",
+    "Sal e pimenta"
+   ],
+   "steps": [
+    "Misture o queijo com o azeite, o limão e a Spirulina até ficar liso.",
+    "Junte as ervas, tempere com sal e pimenta e guarde na geladeira até servir.",
+    "Sirva com pão, torradas ou palitos de legumes."
+   ],
+   "tip": "Fica com um verde suave e um sabor fresco: ótimo para o café da manhã ou o lanche.",
+   "hue": [
+    "#2a4a1a",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#b7d98a",
+    "bowl": "#efe9dc",
+    "accent": "#2fa36b",
+    "toppings": [
+     "#2fa36b",
+     "#3fbf6a",
+     "#f3f0e6"
+    ]
+   }
+  },
+  {
+   "id": "panquecas-cobertura",
+   "s": "manha",
+   "t": "Panquecas com creme verde de iogurte",
+   "g": 2,
+   "serves": "2 pessoas",
+   "min": 20,
+   "diet": [],
+   "ing": [
+    "Para as panquecas: 1 banana, 2 ovos, 4 colheres de sopa de flocos de aveia, 1 colher de chá de fermento",
+    "Para o creme: 2 g de Spirulina em pó, 150 g de iogurte grego, 1 colher de sopa de mel",
+    "Fruta fresca para servir"
+   ],
+   "steps": [
+    "Triture a banana, os ovos, a aveia e o fermento até obter uma massa lisa.",
+    "Aqueça uma frigideira antiaderente em fogo médio, com um fio de óleo. Despeje 2 colheres de sopa de massa por panqueca e cozinhe 1 a 2 minutos de cada lado, até dourar.",
+    "À parte, misture o iogurte, o mel e a Spirulina.",
+    "Sirva as panquecas mornas com o creme verde por cima e fruta."
+   ],
+   "tip": "A Spirulina vai só no creme frio: assim as panquecas mantêm o sabor e o creme a cor.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "stack",
+    "main": "#e0b46a",
+    "top": "#8fd3a6",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "acai-verde",
+   "s": "manha",
+   "t": "Tigela de açaí com Spirulina",
+   "g": 2,
+   "serves": "1 tigela",
+   "min": 8,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de polpa de açaí congelada sem açúcar",
+    "1 banana congelada",
+    "50 ml de suco de maçã ou água",
+    "Por cima: banana, granola, coco ralado"
+   ],
+   "steps": [
+    "Triture a polpa ainda congelada, a banana, o suco e a Spirulina até ficar espesso.",
+    "Sirva logo numa tigela e decore com banana, granola e coco."
+   ],
+   "tip": "O roxo do açaí esconde o verde e o sabor fica igual ao de sempre.",
+   "hue": [
+    "#3a1a4a",
+    "#0b5560"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#5a2a6a",
+    "bowl": "#f3efe6",
+    "accent": "#f3f0e6",
+    "toppings": [
+     "#f2d27a",
+     "#f3f0e6",
+     "#c98a45",
+     "#f2d27a"
+    ]
+   }
+  },
+  {
+   "id": "bolinhas-tamara",
+   "s": "snacks",
+   "t": "Bolinhas energéticas de tâmara e caju",
+   "g": 1,
+   "serves": "12 bolinhas",
+   "min": 15,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "150 g de tâmaras sem caroço",
+    "100 g de cajus",
+    "2 colheres de sopa de coco ralado, e mais para envolver",
+    "1 colher de sopa de cacau em pó",
+    "1 pitada de sal"
+   ],
+   "steps": [
+    "Triture os cajus até ficarem em migalhas.",
+    "Junte as tâmaras, o coco, o cacau, o sal e a Spirulina e triture até a massa colar.",
+    "Com as mãos úmidas, faça 12 bolinhas e passe pelo coco ralado.",
+    "Guarde na geladeira, num recipiente fechado."
+   ],
+   "tip": "Cada bolinha tem cerca de ⅓ de grama de Spirulina: duram uma semana na geladeira.",
+   "hue": [
+    "#3b2a1d",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "balls",
+    "main": "#4a6a3a",
+    "accent": "#f3f0e6"
+   }
+  },
+  {
+   "id": "guacamole",
+   "s": "snacks",
+   "t": "Guacamole verde intenso",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 abacates maduros",
+    "Suco de 1 limão",
+    "½ cebola roxa picada",
+    "1 tomate sem sementes picado",
+    "Coentro picados",
+    "Sal"
+   ],
+   "steps": [
+    "Num prato, esmague os abacates com um garfo, com o suco de limão e a Spirulina.",
+    "Junte a cebola, o tomate e os coentro e tempere com sal.",
+    "Sirva com tortilhas, palitos de legumes ou torradas."
+   ],
+   "tip": "O limão ajuda o abacate a não escurecer. Para guardar, cubra com filme plástico encostada ao creme.",
+   "hue": [
+    "#2a4a1a",
+    "#e8c46a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#5aa03a",
+    "bowl": "#c98a45",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#f3f0e6",
+     "#2fa36b"
+    ],
+    "chips": true
+   }
+  },
+  {
+   "id": "hummus-verde",
+   "s": "snacks",
+   "t": "Homus verde de grão e limão",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "400 g de grão-de-bico cozido",
+    "2 colheres de sopa de tahini",
+    "Suco de 1 limão",
+    "1 dente de alho pequeno",
+    "3 colheres de sopa de azeite",
+    "3 a 4 colheres de sopa de água fria",
+    "Sal e cominhos",
+    "Sementes de gergelim para servir"
+   ],
+   "steps": [
+    "Triture o grão, o tahini, o limão, o alho e a água até ficar muito liso.",
+    "Junte o azeite, os cominhos, o sal e a Spirulina e triture mais um pouco.",
+    "Sirva com um fio de azeite e gergelim."
+   ],
+   "tip": "A água bem fria deixa o húmus mais cremoso e claro.",
+   "hue": [
+    "#2a4a1a",
+    "#c9a85c"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#8fbf6a",
+    "accent": "#c9a85c",
+    "toppings": [
+     "#c9a85c",
+     "#f3f0e6",
+     "#2fa36b",
+     "#c9a85c",
+     "#f3f0e6",
+     "#2fa36b"
+    ]
+   }
+  },
+  {
+   "id": "pipocas",
+   "s": "snacks",
+   "t": "Pipocas com azeite, sal e Spirulina",
+   "g": 1,
+   "serves": "2 tigelas",
+   "min": 10,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "60 g de milho para pipocas",
+    "2 colheres de sopa de azeite",
+    "½ colher de chá de sal fino",
+    "1 colher de chá de levedura nutricional (opcional)"
+   ],
+   "steps": [
+    "Faça as pipocas como de costume e deixe esfriar 2 minutos numa tigela grande.",
+    "Numa tigela pequena, misture a Spirulina, o sal e a levedura.",
+    "Regue as pipocas com o azeite, polvilhe a mistura e envolva bem."
+   ],
+   "tip": "Espere que as pipocas arrefeçam um pouco: assim a Spirulina não aquece.",
+   "hue": [
+    "#0b5560",
+    "#f2d27a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3e6b0",
+    "bowl": "#2fa36b",
+    "accent": "#f2d27a",
+    "toppings": [
+     "#f3e6b0",
+     "#f3f0e6",
+     "#e3d3b0",
+     "#f3e6b0",
+     "#f3f0e6",
+     "#e3d3b0"
+    ]
+   }
+  },
+  {
+   "id": "barrinhas",
+   "s": "snacks",
+   "t": "Barrinhas de aveia sem forno",
+   "g": 1,
+   "serves": "10 barrinhas",
+   "min": 20,
+   "rest": "2 h na geladeira",
+   "diet": [],
+   "ing": [
+    "5 g de Spirulina em pó",
+    "150 g de flocos de aveia",
+    "100 g de pasta de amendoim",
+    "80 g de mel",
+    "50 g de sementes de abóbora",
+    "50 g de chocolate amargo picado"
+   ],
+   "steps": [
+    "Misture a pasta de amendoim com o mel até ficar homogêneo. Se estiver dura, aqueça 20 segundos no micro-ondas e deixe esfriar 5 minutos.",
+    "Junte a Spirulina, a aveia e as sementes e misture bem.",
+    "Forre uma assadeira de cerca de 20 x 20 cm com papel vegetal e pressione bem a massa com as costas de uma colher.",
+    "Espalhe o chocolate por cima, envie ligeiramente e leve ao geladeira 2 horas.",
+    "Corte em 10 barrinhas."
+   ],
+   "tip": "Embrulhe cada barrinha em papel vegetal: perfeitas para levar na bolsa.",
+   "hue": [
+    "#3b2a1d",
+    "#7fb03a"
+   ],
+   "art": {
+    "type": "slice",
+    "main": "#b89a6a",
+    "top": "#4a6a3a",
+    "accent": "#3b2a1d"
+   }
+  },
+  {
+   "id": "palitos-iogurte",
+   "s": "snacks",
+   "t": "Palitos de legumes com molho de iogurte e hortelã",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 12,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 g de Spirulina em pó",
+    "200 g de iogurte grego",
+    "1 pepino pequeno ralado e espremido",
+    "Folhas de hortelã picadas",
+    "1 colher de sopa de azeite",
+    "Sal",
+    "Cenoura, pepino, pimentão e salsão em palitos"
+   ],
+   "steps": [
+    "Numa tigela, misture o iogurte, o pepino, a hortelã, o azeite, o sal e a Spirulina.",
+    "Corte os legumes em palitos de 8 a 10 cm e sirva com o molho."
+   ],
+   "tip": "Espremer bem o pepino ralado evita que o molho fique aguado.",
+   "hue": [
+    "#0b5560",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#cfe8c0",
+    "top": "#9ccc4a",
+    "accent": "#f28a3a"
+   }
+  },
+  {
+   "id": "rolinhos",
+   "s": "snacks",
+   "t": "Rolinhos de tortilha com creme verde",
+   "g": 1,
+   "serves": "16 rolinhos",
+   "min": 15,
+   "rest": "30 min na geladeira",
+   "diet": [],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "150 g de cream cheese",
+    "2 tortilhas de trigo grandes",
+    "1 cenoura ralada",
+    "Folhas de espinafre baby",
+    "100 g de peito de peru ou frango desfiado (opcional)"
+   ],
+   "steps": [
+    "Misture o cream cheese com a Spirulina.",
+    "Barre as tortilhas com o creme até as bordas e distribua a cenoura, os espinafres e o peru.",
+    "Enrole bem apertado, embrulhe em filme plástico e guarde 30 minutos na geladeira.",
+    "Corte em rodelas de 2 cm."
+   ],
+   "tip": "As crianças adoram as espirais verdes: ótimas para lancheiras.",
+   "hue": [
+    "#c98a45",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "roll",
+    "main": "#e9c58f",
+    "top": "#7fcf9a",
+    "accent": "#f28a3a"
+   }
+  },
+  {
+   "id": "pesto",
+   "s": "refeicoes",
+   "t": "Pesto verde de manjericão",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 10,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "1 molho grande de manjericão (cerca de 40 g de folhas)",
+    "40 g de queijo parmesão ralado",
+    "30 g de pinhões ou cajus",
+    "1 dente de alho",
+    "100 ml de azeite",
+    "Sal"
+   ],
+   "steps": [
+    "Triture o manjericão, os pinhões, o alho e o parmesão com metade do azeite.",
+    "Junte o resto do azeite, o sal e a Spirulina e triture mais um pouco.",
+    "Para servir, misture ao macarrão já escorrido, no prato e fora do fogo."
+   ],
+   "tip": "Junte o pesto ao macarrão no prato, não na panela: o calor tiraria a cor à Spirulina.",
+   "hue": [
+    "#1d4a2a",
+    "#c9a85c"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#e3c27a",
+    "accent": "#2fa36b",
+    "toppings": [
+     "#2f8a3a",
+     "#3fa34a",
+     "#2f8a3a",
+     "#f3f0e6",
+     "#3fa34a",
+     "#2f8a3a"
+    ]
+   }
+  },
+  {
+   "id": "quinoa-abacate",
+   "s": "refeicoes",
+   "t": "Salada de quinoa, abacate e grão",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 20,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "Para a salada: 150 g de quinoa cozida e fria, 1 abacate em cubos, 150 g de grão-de-bico cozido, tomate-cereja, rúcula",
+    "Para o molho: 3 g de Spirulina em pó, 3 colheres de sopa de azeite, suco de 1 limão, 1 colher de chá de mostarda, 1 colher de chá de mel, sal"
+   ],
+   "steps": [
+    "Misture os ingredientes da salada numa tigela grande.",
+    "Num frasco com tampa, agite os ingredientes do molho até emulsionar.",
+    "Tempere a salada no momento de servir."
+   ],
+   "tip": "O molho verde dura 4 dias na geladeira e dá para outras saladas.",
+   "hue": [
+    "#2a4a1a",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#e3d3b0",
+    "bowl": "#2fa36b",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#7fb03a",
+     "#c9a85c",
+     "#e84a5f",
+     "#7fb03a"
+    ]
+   }
+  },
+  {
+   "id": "vinagrete",
+   "s": "refeicoes",
+   "t": "Vinagrete verde para saladas",
+   "g": 1,
+   "serves": "6 porções",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "120 ml de azeite",
+    "40 ml de vinagre de maçã",
+    "1 colher de chá de mostarda",
+    "1 colher de chá de mel ou agave",
+    "Sal e pimenta"
+   ],
+   "steps": [
+    "Coloque tudo num frasco com tampa.",
+    "Agite com força 20 segundos, até ficar verde e cremoso."
+   ],
+   "tip": "Guarde na geladeira até uma semana e agite antes de usar.",
+   "hue": [
+    "#1d4a2a",
+    "#9ccc4a"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#5a8a3a",
+    "top": "#9ccc4a",
+    "accent": "#f2d27a"
+   }
+  },
+  {
+   "id": "gazpacho",
+   "s": "refeicoes",
+   "t": "Gaspacho verde de pepino e abacate",
+   "g": 1.5,
+   "serves": "4 tigelas",
+   "min": 15,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó",
+    "2 pepinos",
+    "1 abacate",
+    "1 pimentão verde",
+    "1 dente de alho",
+    "400 ml de água fria",
+    "3 colheres de sopa de azeite",
+    "2 colheres de sopa de vinagre",
+    "Sal e hortelã"
+   ],
+   "steps": [
+    "Descasque o abacate e o alho e corte os pepinos e o pimentão em pedaços, sem sementes.",
+    "Triture os legumes com a água, o azeite e o vinagre durante 1 minuto.",
+    "Junte a Spirulina e o sal e triture de novo.",
+    "Sirva bem frio, com hortelã e um fio de azeite."
+   ],
+   "tip": "Uma sopa fria de verão em que a Spirulina não vai ao fogo.",
+   "hue": [
+    "#0b5560",
+    "#9ccc4a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#8fbf4a",
+    "bowl": "#f3efe6",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#f3f0e6",
+     "#2fa36b"
+    ]
+   }
+  },
+  {
+   "id": "sopa-ervilha",
+   "s": "refeicoes",
+   "t": "Creme de ervilha com hortelã",
+   "g": 1.5,
+   "serves": "4 pratos",
+   "min": 25,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "6 g de Spirulina em pó",
+    "500 g de ervilhas",
+    "1 cebola",
+    "1 batata",
+    "800 ml de água ou caldo de legumes",
+    "Folhas de hortelã",
+    "Azeite, sal e pimenta"
+   ],
+   "steps": [
+    "Refogue a cebola em azeite, junte a batata, as ervilhas e a água e deixe cozer 15 minutos em fogo médio.",
+    "Triture com a hortelã e tempere.",
+    "Deixe esfriar até ficar morna (cerca de 10 minutos) e só depois junte a Spirulina, já no prato ou na terrina."
+   ],
+   "tip": "Regra de ouro: a Spirulina entra quando a sopa já não fumega.",
+   "hue": [
+    "#1d4a2a",
+    "#7fcf6a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#6abf4a",
+    "bowl": "#f3efe6",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#f3f0e6"
+    ]
+   }
+  },
+  {
+   "id": "poke",
+   "s": "refeicoes",
+   "t": "Tigela poke com molho verde de gergelim",
+   "g": 1.5,
+   "serves": "2 tigelas",
+   "min": 25,
+   "diet": [
+    "Sem lactose"
+   ],
+   "ing": [
+    "Para a tigela: 200 g de arroz cozido e frio, 200 g de salmão fresco ou tofu em cubos, edamame, manga, pepino, cenoura ralada",
+    "Para o molho: 3 g de Spirulina em pó, 2 colheres de sopa de shoyu, 1 colher de sopa de óleo de gergelim, 1 colher de chá de mel, suco de ½ limão, gergelim"
+   ],
+   "steps": [
+    "Misture os ingredientes do molho.",
+    "Monte as tigelas com o arroz na base e os outros ingredientes por cima.",
+    "Regue com o molho e polvilhe com gergelim."
+   ],
+   "tip": "Use salmão próprio para comer cru ou troque por tofu, camarão cozido ou frango.",
+   "hue": [
+    "#0b5560",
+    "#f28a3a"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#f3efe6",
+    "bowl": "#2b3a3a",
+    "accent": "#f28a3a",
+    "toppings": [
+     "#f28a3a",
+     "#7fb03a",
+     "#f2b33d",
+     "#9ccc4a",
+     "#f28a3a"
+    ]
+   }
+  },
+  {
+   "id": "molho-iogurte-frango",
+   "s": "refeicoes",
+   "t": "Frango grelhado com molho verde de iogurte",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 25,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 peitos de frango",
+    "Sal, pimenta, limão e alho",
+    "Para o molho: 3 g de Spirulina em pó, 150 g de iogurte natural, 1 colher de sopa de azeite, coentro ou salsa picados, suco de ½ limão, sal"
+   ],
+   "steps": [
+    "Tempere o frango com sal, pimenta, limão e alho e grelhe 6 a 7 minutos de cada lado, até estar bem cozinhado por dentro.",
+    "Misture os ingredientes do molho.",
+    "Sirva o frango com o molho frio por cima, com salada ou arroz."
+   ],
+   "tip": "O molho também fica ótimo com peixe grelhado ou legumes assados.",
+   "hue": [
+    "#7a4a0b",
+    "#2fa36b"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#d9a05a",
+    "accent": "#8fd3a6",
+    "toppings": [
+     "#8fd3a6",
+     "#8fd3a6",
+     "#9ccc4a",
+     "#e84a5f"
+    ]
+   }
+  },
+  {
+   "id": "arroz-verde",
+   "s": "refeicoes",
+   "t": "Arroz de coentro e limão (toque final verde)",
+   "g": 1,
+   "serves": "4 pessoas",
+   "min": 25,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "250 g de arroz (cru)",
+    "1 molho de coentro picados",
+    "Raspa e suco de 1 limão",
+    "2 colheres de sopa de azeite",
+    "3 g de Spirulina em pó",
+    "Sal"
+   ],
+   "steps": [
+    "Cozinhe o arroz como de costume. Fora do fogo, deixe descansar tampado 5 minutos, até ficar morno.",
+    "Misture o azeite, o limão e a Spirulina.",
+    "Envolva no arroz morno com os coentro e acerte o sal."
+   ],
+   "tip": "Fica um arroz verde-claro, perfumado, para acompanhar peixe ou feijão.",
+   "hue": [
+    "#2a4a1a",
+    "#f3f0e6"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#cfe8a0",
+    "accent": "#3fbf6a",
+    "toppings": [
+     "#3fbf6a",
+     "#9ccc4a",
+     "#3fbf6a",
+     "#9ccc4a"
+    ]
+   }
+  },
+  {
+   "id": "massa-fria",
+   "s": "refeicoes",
+   "t": "Salada fria de macarrão com pesto e tomate",
+   "g": 1.5,
+   "serves": "3 pessoas",
+   "min": 20,
+   "diet": [],
+   "ing": [
+    "250 g de macarrão curto cozida e fria",
+    "200 g de tomate-cereja",
+    "125 g de muçarela em bolinhas",
+    "Rúcula",
+    "4 colheres de sopa de pesto verde (receita 26)",
+    "Azeite e sal"
+   ],
+   "steps": [
+    "Misture o macarrão frio com o pesto.",
+    "Junte o tomate, a muçarela e a rúcula.",
+    "Tempere com azeite e sal e sirva fresca."
+   ],
+   "tip": "Ideal para levar para o trabalho num recipiente fechado.",
+   "hue": [
+    "#1d4a2a",
+    "#e84a5f"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#e3c27a",
+    "bowl": "#f3efe6",
+    "accent": "#e84a5f",
+    "toppings": [
+     "#e84a5f",
+     "#f3f0e6",
+     "#2f8a3a",
+     "#e84a5f",
+     "#2f8a3a"
+    ]
+   }
+  },
+  {
+   "id": "tzatziki-salmao",
+   "s": "refeicoes",
+   "t": "Salmão com tzatziki verde",
+   "g": 1.5,
+   "serves": "2 pessoas",
+   "min": 25,
+   "diet": [
+    "Sem glúten"
+   ],
+   "ing": [
+    "2 filés de salmão",
+    "Sal, pimenta e limão",
+    "Para o tzatziki: 3 g de Spirulina em pó, 200 g de iogurte grego, ½ pepino ralado e espremido, 1 dente de alho pequeno, endro ou hortelã, azeite"
+   ],
+   "steps": [
+    "Tempere o salmão com sal, pimenta e limão e asse 15 minutos no forno a 200 °C (ou grelhe 4 minutos de cada lado).",
+    "Misture os ingredientes do tzatziki e guarde na geladeira enquanto o salmão assa.",
+    "Sirva o salmão com o tzatziki frio ao lado."
+   ],
+   "tip": "O contraste do salmão quente com o molho fresco é o segredo do prato.",
+   "hue": [
+    "#0b5560",
+    "#f28a3a"
+   ],
+   "art": {
+    "type": "plate",
+    "main": "#f2a07a",
+    "accent": "#cfe8c0",
+    "toppings": [
+     "#cfe8c0",
+     "#cfe8c0",
+     "#9ccc4a",
+     "#f2d27a"
+    ]
+   }
+  },
+  {
+   "id": "picole-manga",
+   "s": "doces",
+   "t": "Picolés de manga, coco e limão",
+   "g": 1,
+   "serves": "6 picolés",
+   "min": 15,
+   "rest": "6 h no freezer",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "4 g de Spirulina em pó",
+    "2 mangas maduras",
+    "200 ml de leite de coco",
+    "Suco de 1 limão",
+    "2 colheres de sopa de xarope de agave"
+   ],
+   "steps": [
+    "Triture a manga com o suco de limão e metade do agave e encha as formas até meio.",
+    "Triture o leite de coco com a Spirulina e o resto do agave e complete as formas.",
+    "Coloque os palitos e congele pelo menos 6 horas."
+   ],
+   "tip": "Fazer em duas camadas dá um efeito amarelo e verde muito bonito.",
+   "hue": [
+    "#0b5560",
+    "#f2b33d"
+   ],
+   "art": {
+    "type": "pop",
+    "main": "#f2b33d",
+    "top": "#3fa38a",
+    "accent": "#f3f0e6"
+   }
+  },
+  {
+   "id": "mousse-chocolate",
+   "s": "doces",
+   "t": "Mousse de chocolate e abacate",
+   "g": 1,
+   "serves": "4 tigelas",
+   "min": 15,
+   "rest": "1 h na geladeira",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "2 abacates maduros",
+    "4 colheres de sopa de cacau em pó",
+    "4 colheres de sopa de xarope de bordo ou mel",
+    "1 colher de chá de baunilha",
+    "1 pitada de sal",
+    "Framboesas para decorar"
+   ],
+   "steps": [
+    "Triture todos os ingredientes até ficar muito liso.",
+    "Distribua por 4 tigelas e guarde 1 hora na geladeira.",
+    "Decore com framboesas."
+   ],
+   "tip": "Ninguém adivinha que leva abacate nem Spirulina: o cacau domina.",
+   "hue": [
+    "#3b2a1d",
+    "#5a1a3a"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#5a3a2a",
+    "top": "#7a5a3a",
+    "accent": "#e84a5f"
+   }
+  },
+  {
+   "id": "cheesecake-copo",
+   "s": "doces",
+   "t": "Cheesecake de limão no copo",
+   "g": 1,
+   "serves": "4 copos",
+   "min": 20,
+   "rest": "2 h na geladeira",
+   "diet": [],
+   "ing": [
+    "100 g de biscoito maisena triturado",
+    "30 g de manteiga derretida e fria",
+    "250 g de cream cheese",
+    "150 g de iogurte grego",
+    "3 colheres de sopa de mel",
+    "Raspa e suco de 2 limões",
+    "3 g de Spirulina em pó"
+   ],
+   "steps": [
+    "Misture o biscoito com a manteiga e distribua pelo fundo de 4 copos.",
+    "Bata o queijo, o iogurte, o mel, o limão e a Spirulina até ficar cremoso.",
+    "Despeje sobre a base e guarde 2 horas na geladeira.",
+    "Decore com raspa de limão."
+   ],
+   "tip": "O verde suave combina com o perfume do limão: uma sobremesa de festa sem forno.",
+   "hue": [
+    "#0b5560",
+    "#e3d3b0"
+   ],
+   "art": {
+    "type": "cup",
+    "main": "#bfe3b0",
+    "top": "#e3d3b0",
+    "accent": "#9ccc4a"
+   }
+  },
+  {
+   "id": "gelado-banana",
+   "s": "doces",
+   "t": "Sorvete instantâneo de banana e menta",
+   "g": 1.5,
+   "serves": "2 tigelas",
+   "min": 5,
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "3 bananas maduras congeladas em rodelas",
+    "6 folhas de hortelã",
+    "2 colheres de sopa de gotas de chocolate amargo"
+   ],
+   "steps": [
+    "Triture as bananas congeladas com a hortelã e a Spirulina até ficar com textura de sorvete. Se for preciso, pare e raspe as paredes do copo.",
+    "Envolva as gotas de chocolate e sirva logo."
+   ],
+   "tip": "Um \"mint chip\" natural, sem açúcar adicionado, pronto em 5 minutos.",
+   "hue": [
+    "#0b5560",
+    "#8fd3a6"
+   ],
+   "art": {
+    "type": "bowl",
+    "main": "#9fdcb5",
+    "bowl": "#f3efe6",
+    "accent": "#3b2a1d",
+    "toppings": [
+     "#3b2a1d",
+     "#3b2a1d",
+     "#3fbf6a",
+     "#3b2a1d"
+    ]
+   }
+  },
+  {
+   "id": "trufas-coco",
+   "s": "doces",
+   "t": "Trufas de coco e limão",
+   "g": 0.5,
+   "serves": "16 trufas",
+   "min": 20,
+   "rest": "1 h na geladeira",
+   "diet": [
+    "Vegano",
+    "Sem glúten"
+   ],
+   "ing": [
+    "3 g de Spirulina em pó",
+    "150 g de coco ralado",
+    "4 colheres de sopa de leite de coco cremoso",
+    "3 colheres de sopa de xarope de agave",
+    "Raspa de 1 limão",
+    "Coco ralado para envolver"
+   ],
+   "steps": [
+    "Misture tudo até formar uma massa que cola.",
+    "Faça 16 bolinhas pequenas e passe no coco ralado.",
+    "Guarde na geladeira pelo menos 1 hora."
+   ],
+   "tip": "Verdes por dentro e brancas por fora: perfeitas para oferecer.",
+   "hue": [
+    "#0b5560",
+    "#f3f0e6"
+   ],
+   "art": {
+    "type": "balls",
+    "main": "#7fcf9a",
+    "accent": "#f3f0e6"
+   }
+  }
+ ]
+}

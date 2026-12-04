@@ -10,7 +10,7 @@ import { askAccount, nextLaterQuestion } from '../domain/onboarding';
 import { getAuth } from '../domain/account';
 import { nextAction } from '../domain/nextAction';
 import { planFor, slotsFor } from '../domain/plan';
-import { RECIPES } from '../domain/recipes';
+import { RECIPES, SECTIONS } from '../domain/recipes';
 import { activityStreak } from '../domain/points';
 import { nextReassessment } from '../domain/progress';
 import { weeklyReport } from '../domain/weekReport';
@@ -265,8 +265,8 @@ export function TodayCarousel({ go, openScience, startQuiz, openSignup }: { go: 
   slides.push({ k: 'receita', el: (
     <>
       <p className="small gold sl-h">🥣 Receita do dia</p>
-      <p style={{ margin: 0 }}><b>{rec.title}</b></p>
-      <p className="small mute" style={{ margin: '2px 0 0' }}>{rec.kind} · {String(rec.grams).replace('.', ',')} g de Spirulina ({rec.form})</p>
+      <p style={{ margin: 0 }}><b data-raw={rec.raw || undefined}>{rec.title}</b></p>
+      <p className="small mute" style={{ margin: '2px 0 0' }}><span data-raw>{SECTIONS.find(([k]) => k === rec.kind)?.[1]}</span> · {String(rec.grams).replace('.', ',')} g de Spirulina ({rec.form})</p>
       <button className="btn ghost sm" onClick={() => go('recipes')}>Ver receitas</button>
     </>
   ) });

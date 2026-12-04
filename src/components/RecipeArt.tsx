@@ -168,3 +168,18 @@ export function RecipeArt({ r, height = 120 }: { r: Recipe; height?: number }) {
     </svg>
   );
 }
+
+/** Fotografia da receita (as do e-book) ou, se não houver, a ilustração. */
+export function RecipeImg({ r, height, hero }: { r: Recipe; height?: number; hero?: boolean }) {
+  if (!r.photo) return <RecipeArt r={r} height={height ?? 120} />;
+  return (
+    <img
+      className="rphoto"
+      src={`${import.meta.env.BASE_URL}receitas/${r.id}.jpg`}
+      alt=""
+      loading={hero ? 'eager' : 'lazy'}
+      decoding="async"
+      style={hero ? { aspectRatio: '1500 / 757' } : { height }}
+    />
+  );
+}

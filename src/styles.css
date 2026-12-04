@@ -169,6 +169,7 @@ input[type=time]{background:var(--panel2);border:1px solid var(--line);border-ra
 .rimg{position:relative;height:104px;overflow:hidden}.rtags{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:6px}
 .rtag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff}
 .gold-t{color:#f0dca6}
+.rphoto{display:block;width:100%;object-fit:cover;object-position:center}.rhero .rphoto{border-radius:20px}
 .rhero{border-radius:20px;overflow:hidden;margin-bottom:14px}.rhero svg{border-radius:20px}.rtag.solid{background:var(--panel2);color:var(--gold)}
 .recipe-day{display:block;width:100%;text-align:left;cursor:pointer;color:var(--ink);padding:0;overflow:hidden}
 .steps li:not(:has(.row)){font-size:15px}

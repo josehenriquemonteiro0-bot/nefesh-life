@@ -1,89 +1,87 @@
 import type { Goal } from './types';
 import type { Art } from '../components/RecipeArt';
+import { currentLocale } from '../i18n/locale';
+import BOOK from './recipeBook.json';
+
+/** Secções do livro de receitas (as mesmas do e-book Nefesh na Cozinha). */
+export type RecipeSection = 'bebidas' | 'manha' | 'snacks' | 'refeicoes' | 'doces';
 
 export interface Recipe {
   id: string;
   title: string;
-  kind: 'Smoothie' | 'Bebida' | 'Pequeno-almoço' | 'Refeição' | 'Snack';
+  kind: RecipeSection;
   form: 'pó' | 'Nibs' | 'pó + Nibs';
   /** gramas de Spirulina por porção */
   grams: number;
   serves: string;
   minutes: number;
+  /** tempo de espera (frigorífico ou congelador), além da preparação */
+  rest?: string;
+  diet?: string[];
   ingredients: string[];
   steps: string[];
   tip?: string;
   goals: Goal[];
   /** duas cores para o fundo do cartão */
   hue: [string, string];
-  /** ilustração */
+  /** ilustração (quando não há fotografia) */
   art: Art;
+  /** fotografia em public/receitas/<id>.jpg */
+  photo?: boolean;
+  /** texto já no idioma da pessoa (vem do e-book nas duas edições): não passa pelo conversor */
+  raw?: boolean;
 }
 
-export const RECIPES: Recipe[] = [
+type BookRecipe = { id: string; s: RecipeSection; t: string; g: number; serves: string; min: number; rest?: string; diet?: string[]; ing: string[]; steps: string[]; tip?: string; hue: string[]; art: Record<string, unknown> };
+
+const BR = currentLocale() === 'pt-BR';
+const book = (BR ? BOOK.br : BOOK.pt) as BookRecipe[];
+
+/** Nomes das secções no idioma da pessoa. */
+export const SECTIONS = (BR ? BOOK.sections.br : BOOK.sections.pt) as [RecipeSection, string][];
+
+const GOALS: Record<string, Goal[]> = {
+  'verde-tropical': ['energia', 'imunidade'], 'cacau-banana': ['desporto', 'energia'], 'manga-gengibre': ['imunidade', 'foco'],
+  'limonada-hortela': ['energia', 'peso'], 'abacate-cacau': ['foco', 'nutricao'], 'agua-coco-limao': ['energia', 'imunidade', 'peso'],
+  'frutos-vermelhos': ['imunidade', 'energia'], 'latte-verde': ['foco', 'energia'], 'ananas-pepino': ['imunidade', 'peso'],
+  'pos-treino': ['desporto', 'energia'], 'smoothie-bowl': ['energia', 'nutricao'], 'papas-aveia': ['energia', 'nutricao', 'peso'],
+  'tosta-abacate': ['foco', 'nutricao'], 'iogurte-granola': ['foco', 'peso'], 'chia-coco': ['imunidade', 'nutricao'],
+  'queijo-fresco-ervas': ['nutricao', 'peso'], 'panquecas-cobertura': ['desporto', 'energia'], 'acai-verde': ['energia', 'desporto'],
+  'bolinhas-tamara': ['desporto', 'energia', 'foco'], guacamole: ['nutricao', 'imunidade'], 'hummus-verde': ['nutricao', 'foco'],
+  pipocas: ['peso', 'foco'], barrinhas: ['desporto', 'energia'], 'palitos-iogurte': ['peso', 'nutricao'], rolinhos: ['nutricao', 'energia'],
+  pesto: ['nutricao', 'foco'], 'quinoa-abacate': ['nutricao', 'desporto', 'peso'], vinagrete: ['peso', 'nutricao'],
+  gazpacho: ['peso', 'imunidade'], 'sopa-ervilha': ['nutricao', 'peso'], poke: ['desporto', 'nutricao'],
+  'molho-iogurte-frango': ['desporto', 'peso'], 'arroz-verde': ['nutricao'], 'massa-fria': ['nutricao', 'energia'],
+  'tzatziki-salmao': ['desporto', 'foco'], 'picole-manga': ['imunidade', 'energia'], 'mousse-chocolate': ['foco', 'energia'],
+  'cheesecake-copo': ['foco'], 'gelado-banana': ['energia', 'desporto'], 'trufas-coco': ['foco', 'energia'],
+};
+
+const fromBook = (b: BookRecipe): Recipe => ({
+  id: b.id,
+  title: b.t,
+  kind: b.s,
+  form: 'pó',
+  grams: b.g,
+  serves: b.serves,
+  minutes: b.min,
+  rest: b.rest,
+  diet: b.diet,
+  ingredients: b.ing,
+  steps: b.steps,
+  tip: b.tip,
+  goals: GOALS[b.id] ?? ['nutricao'],
+  hue: [b.hue[0], b.hue[1]],
+  art: (b.art.type === 'glass' || b.art.type === 'bowl' || b.art.type === 'jar' || b.art.type === 'plate' || b.art.type === 'toast' || b.art.type === 'balls' ? b.art : { ...b.art, type: 'bowl' }) as unknown as Art,
+  photo: true,
+  raw: true,
+});
+
+/** Receitas com Spirulina Nibs (não estão no e-book, que é só de Spirulina em pó). */
+const NIBS: Recipe[] = [
   {
-    id: 'verde-tropical',
-    title: 'Smoothie verde tropical',
-    kind: 'Smoothie',
-    form: 'pó',
-    grams: 3,
-    serves: '1 copo grande',
-    minutes: 5,
-    ingredients: ['3 g de Spirulina em pó (1 colher de chá rasa)', '1 banana congelada', '150 g de ananás', '1 punhado de espinafres', '200 ml de água de coco', 'Sumo de ½ lima'],
-    steps: ['Coloque tudo no liquidificador, com a Spirulina no fim.', 'Triture 40 a 60 segundos até ficar cremoso.', 'Beba logo, para aproveitar a cor e o sabor.'],
-    tip: 'O ananás e a lima disfarçam o sabor a mar da Spirulina. A vitamina C dos citrinos também ajuda a absorver o ferro de origem vegetal.',
-    goals: ['energia', 'imunidade', 'foco'],
-    hue: ['#0b5560', '#2fa36b'],
-    art: { type: 'glass', main: '#3fae4f', top: '#7fd36a', accent: '#f2c94c', garnish: 'lime' },
-  },
-  {
-    id: 'cacau-banana',
-    title: 'Smoothie de cacau e banana pós-treino',
-    kind: 'Smoothie',
-    form: 'pó',
-    grams: 3,
-    serves: '1 copo grande',
-    minutes: 5,
-    ingredients: ['3 g de Spirulina em pó', '1 banana madura', '250 ml de bebida de aveia ou leite', '1 colher de sopa de cacau cru', '1 colher de sopa de manteiga de amendoim', '2 tâmaras sem caroço', 'Gelo a gosto'],
-    steps: ['Triture tudo até ficar homogéneo.', 'Tome nos 60 minutos a seguir ao treino.'],
-    tip: 'O cacau esconde quase por completo a cor verde. É uma boa porta de entrada para quem estranha o sabor.',
-    goals: ['desporto', 'energia'],
-    hue: ['#3b2a1d', '#0b5560'],
-    art: { type: 'glass', main: '#6b4a2f', top: '#8a6343', accent: '#f2d27a', garnish: 'fruit' },
-  },
-  {
-    id: 'manga-gengibre',
-    title: 'Smoothie de manga e gengibre',
-    kind: 'Smoothie',
-    form: 'pó',
-    grams: 2,
-    serves: '1 copo',
-    minutes: 5,
-    ingredients: ['2 g de Spirulina em pó', '150 g de manga (pode ser congelada)', '125 g de iogurte natural ou vegetal', '1 cm de gengibre fresco', '100 ml de água fria', 'Sumo de ½ lima'],
-    steps: ['Descasque o gengibre e triture tudo junto.', 'Ajuste a espessura com mais água, se precisar.'],
-    goals: ['imunidade', 'foco', 'peso'],
-    hue: ['#b8862f', '#2fa36b'],
-    art: { type: 'glass', main: '#9fbf3a', top: '#f2b640', accent: '#f2b640', garnish: 'fruit' },
-  },
-  {
-    id: 'limonada',
-    title: 'Limonada verde de hortelã',
-    kind: 'Bebida',
-    form: 'pó',
-    grams: 1,
-    serves: '500 ml',
-    minutes: 3,
-    ingredients: ['1 g de Spirulina em pó (⅓ de colher de chá)', '500 ml de água fria', 'Sumo de 1 limão', '6 folhas de hortelã', '1 colher de chá de mel ou xarope de agave (opcional)'],
-    steps: ['Dissolva a Spirulina num pouco de água, mexendo bem.', 'Junte o resto e agite numa garrafa.', 'Leve consigo e beba ao longo da manhã.'],
-    tip: 'Uma forma de juntar Spirulina à meta de água do dia.',
-    goals: ['energia', 'peso', 'desporto'],
-    hue: ['#1f7fa6', '#2fa36b'],
-    art: { type: 'glass', main: 'rgba(120,210,170,.75)', top: '#c8f0c0', accent: '#2fa36b', garnish: 'mint' },
-  },
-  {
-    id: 'bowl-frutos-vermelhos',
+    id: 'bowl-nibs',
     title: 'Smoothie bowl de frutos vermelhos com Nibs',
-    kind: 'Pequeno-almoço',
+    kind: 'manha',
     form: 'pó + Nibs',
     grams: 4,
     serves: '1 taça',
@@ -95,9 +93,9 @@ export const RECIPES: Recipe[] = [
     art: { type: 'bowl', main: '#2f8f5a', accent: '#c0392b', toppings: ['#b0233a', '#3a2a7a', '#d9b26a', '#f4f1e6', '#b0233a', '#e07a2f'], nibs: true },
   },
   {
-    id: 'overnight-oats',
+    id: 'overnight-nibs',
     title: 'Papas de aveia de véspera com Nibs',
-    kind: 'Pequeno-almoço',
+    kind: 'manha',
     form: 'Nibs',
     grams: 3,
     serves: '1 frasco',
@@ -110,53 +108,24 @@ export const RECIPES: Recipe[] = [
     art: { type: 'jar', main: '#e2cfa5', accent: '#c0453a' },
   },
   {
-    id: 'salada-quinoa',
+    id: 'salada-nibs',
     title: 'Salada de quinoa, abacate e Nibs',
-    kind: 'Refeição',
+    kind: 'refeicoes',
     form: 'Nibs',
     grams: 3,
     serves: '1 prato',
     minutes: 15,
     ingredients: ['120 g de quinoa cozida e fria', '½ abacate', '8 tomates-cereja', '½ pepino', 'Grão-de-bico cozido (opcional)', 'Sumo de limão, azeite e sal', '3 g de Spirulina Nibs'],
     steps: ['Corte os vegetais e junte à quinoa fria.', 'Tempere com limão, azeite e sal.', 'Espalhe os Nibs no fim.'],
-    tip: 'Não junte Spirulina a pratos quentes: acima de cerca de 40 °C a ficocianina degrada-se. Adicione-a sempre depois de cozinhar.',
+    tip: 'Junte os Nibs só no fim, já com a quinoa fria, para ficarem crocantes.',
     goals: ['nutricao', 'peso', 'desporto'],
     hue: ['#4a6b2a', '#0b5560'],
     art: { type: 'plate', main: '#e8dcb5', accent: '#6aa84f', toppings: ['#e74c3c', '#7cb342', '#a5d66a', '#e74c3c', '#4f8a3a', '#d4b483'], nibs: true },
   },
   {
-    id: 'guacamole',
-    title: 'Guacamole verde intenso',
-    kind: 'Snack',
-    form: 'pó',
-    grams: 1,
-    serves: '4 porções',
-    minutes: 10,
-    ingredients: ['4 g de Spirulina em pó (1 g por porção)', '2 abacates maduros', 'Sumo de 1 lima', '¼ de cebola roxa picada', 'Coentros frescos', 'Sal e malagueta a gosto'],
-    steps: ['Esmague os abacates com o sumo de lima.', 'Junte o resto e misture bem.', 'Sirva com palitos de cenoura e pepino.'],
-    goals: ['nutricao', 'peso'],
-    hue: ['#2f6b2a', '#2fa36b'],
-    art: { type: 'bowl', main: '#7cb342', accent: '#e8c46a', bowl: '#d9c7a0', toppings: ['#c0392b', '#f4f1e6', '#4f8a3a'], chips: true },
-  },
-  {
-    id: 'bolinhas',
-    title: 'Bolinhas energéticas de tâmara',
-    kind: 'Snack',
-    form: 'pó',
-    grams: 1,
-    serves: '12 bolinhas (2 por porção)',
-    minutes: 15,
-    ingredients: ['6 g de Spirulina em pó (0,5 g por bolinha)', '150 g de tâmaras sem caroço', '80 g de amêndoas ou cajus', '2 colheres de sopa de cacau', '1 colher de sopa de óleo de coco', 'Coco ralado para envolver'],
-    steps: ['Triture as tâmaras com os frutos secos até formar uma pasta.', 'Junte o cacau, o óleo de coco e a Spirulina.', 'Faça 12 bolinhas, passe-as por coco ralado e guarde no frigorífico até 7 dias.'],
-    tip: 'Cada bolinha tem 0,5 g, o mesmo que uma cápsula. Um snack fácil para levar para o trabalho ou para o treino.',
-    goals: ['desporto', 'energia', 'foco'],
-    hue: ['#5a3a20', '#2fa36b'],
-    art: { type: 'balls', main: '#3d4a2a', accent: '#f4f1e6' },
-  },
-  {
-    id: 'tosta-abacate',
+    id: 'tosta-nibs',
     title: 'Tosta de abacate com Nibs',
-    kind: 'Pequeno-almoço',
+    kind: 'manha',
     form: 'Nibs',
     grams: 2,
     serves: '1 tosta',
@@ -169,10 +138,23 @@ export const RECIPES: Recipe[] = [
   },
 ];
 
+const byId = new Map<string, Recipe>([...book.map(fromBook), ...NIBS].map((r) => [r.id, r]));
+// As 10 primeiras mantêm a posição das receitas antigas: o mural guarda a receita pelo número.
+const FIRST = ['verde-tropical', 'cacau-banana', 'manga-gengibre', 'limonada-hortela', 'bowl-nibs', 'overnight-nibs', 'salada-nibs', 'guacamole', 'bolinhas-tamara', 'tosta-nibs'];
+
+export const RECIPES: Recipe[] = [...FIRST.map((id) => byId.get(id)!), ...[...byId.values()].filter((r) => !FIRST.includes(r.id))];
+
+const ORDER = new Map([...book.map((b) => b.id), 'bowl-nibs', 'overnight-nibs', 'tosta-nibs', 'salada-nibs'].map((id, i) => [id, i]));
+/** As receitas pela ordem do livro (secção a secção). */
+export const RECIPES_BOOK: Recipe[] = [...RECIPES].sort((a, b) => {
+  const sa = SECTIONS.findIndex(([s]) => s === a.kind), sb = SECTIONS.findIndex(([s]) => s === b.kind);
+  return sa - sb || (ORDER.get(a.id) ?? 99) - (ORDER.get(b.id) ?? 99);
+});
+
 export const GOLDEN_RULES = [
   { t: 'Nunca aquecer', d: 'Junte a Spirulina depois de cozinhar. Acima de cerca de 40 °C a ficocianina, o pigmento azul, degrada-se.' },
   { t: 'Começar com pouco', d: 'O sabor é intenso. Comece com 1 g e vá subindo até à sua dose.' },
-  { t: 'Citrinos são aliados', d: 'Limão, lima e ananás disfarçam o sabor e a vitamina C ajuda a absorver o ferro.' },
+  { t: 'Citrinos são aliados', d: 'Limão, lima e ananás disfarçam o sabor a mar da Spirulina.' },
   { t: 'Nibs no fim', d: 'Junte os Nibs no último momento, para ficarem crocantes.' },
   { t: 'Guardar bem', d: 'Embalagem fechada, ao abrigo da luz e do calor. O pó absorve humidade.' },
 ];

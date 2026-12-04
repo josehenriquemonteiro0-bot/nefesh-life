@@ -59,10 +59,11 @@ describe('receitas', () => {
     S.logs[keyDaysAgo(0, now)] = { doses: [true, true], viaRecipe: { 0: 'verde-tropical' } };
     expect(stock(S, now).used).toBe(9);
   });
-  it('todas as receitas são frias e têm Spirulina por porção', () => {
+  it('a Spirulina nunca vai ao calor e há sempre Spirulina por porção', () => {
     for (const r of RECIPES) {
       expect(r.grams).toBeGreaterThan(0);
-      expect(r.steps.join(' ')).not.toMatch(/ferver|forno|cozer a spirulina/i);
+      // há passos com calor (salmão no forno, panquecas, sopa), mas a Spirulina nunca está no mesmo passo
+      for (const st of r.steps.filter((x) => /ferv|forno|lume|fogo|frigideira|grelh|micro-ondas|cozinh/i.test(x))) expect(st).not.toMatch(/Spirulina/);
     }
     expect(recipeOfDay('desporto', 3).goals).toContain('desporto');
   });
