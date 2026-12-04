@@ -1,5 +1,5 @@
 """
-Gera o e-book "Spirulina na Cozinha" (edições Brasil e Portugal) em HTML e PDF.
+Gera o e-book "Nefesh na Cozinha" (edições Brasil e Portugal) em HTML e PDF.
 Uso (na raiz do projeto):  python3 docs/ebook/build.py
 Precisa de: node/npx (conversão pt-BR com o conversor da app) e Playwright (PDF).
 """
@@ -13,6 +13,16 @@ FONT = 'file://' + os.path.join(ROOT, 'node_modules', '@fontsource')
 LOGO = 'file://' + os.path.join(ROOT, 'public', 'brand', 'logo-header.png')
 MARK = 'file://' + os.path.join(ROOT, 'public', 'brand', 'mark.png')
 FOTOS = os.path.join(HERE, 'fotos')
+FONTS = 'file://' + os.path.join(HERE, 'fonts')
+
+# ícones de traço fino, dourados, para a faixa da capa
+ICONS = {
+    'leaf': '<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M5 19l8-8"/>',
+    'clock': '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+    'bowl': '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+    'snow': '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+}
+SWASH = '<svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M2 16 C 80 2, 200 2, 298 10" fill="none" stroke="#b18127" stroke-width="2.2" stroke-linecap="round"/></svg>'
 
 def foto(name):
     """Fotografia em docs/ebook/fotos/<nome>.jpg, se existir (sem ela, usa a ilustração)."""
@@ -21,8 +31,11 @@ def foto(name):
 
 # ───────────── textos fixos (português de Portugal; o Brasil é convertido) ─────────────
 TXT = {
-    'title': 'Spirulina na Cozinha',
-    'subtitle': '40 receitas simples com Spirulina em pó',
+    'title': 'Nefesh na Cozinha',
+    'subtitle': 'Receitas práticas com Spirulina em pó',
+    'cover_strip': [('leaf', '40 receitas'), ('clock', 'Prontas em minutos'), ('bowl', 'Bebidas, refeições e doces'), ('snow', 'Spirulina sem ir ao lume')],
+    'chapter': 'Capítulo',
+    'in_chapter': 'Neste capítulo',
     'edition': 'Edição Portugal',
     'intro_h': 'Bem-vindo à cozinha verde',
     'intro': [
@@ -219,7 +232,7 @@ def recipe_page(r, n, T, sec_title, page):
     <div class="ing"><h3>{E(T['lbl_ing'])}</h3><ul>{ing}</ul></div>
     <div class="steps"><h3>{E(T['lbl_steps'])}</h3><ol>{steps}</ol>{tip}</div>
   </div>
-  <footer><span>NEFESH · {E(T['title'])}</span><span>{page}</span></footer>
+  <footer><span>{E(T['title'])}</span><span>{page}</span></footer>
 </section>'''
 
 def fmt(s):
@@ -246,6 +259,8 @@ def build(T, recipes, sections, edition_file):
     pg = {r['id']: pp for r, pp, _ in order}
 
     cover_photo = foto('capa')
+    book_cover = foto('capa-livro')
+    strip = ''.join(f'<div><svg viewBox="0 0 24 24">{ICONS[ic]}</svg><span>{E(t)}</span></div>' for ic, t in T['cover_strip'])
     cover_arts = ''.join(f'<div class="ca">{art(r, 400, 240)}</div>' for r in [recipes[0], recipes[10], recipes[33], recipes[35]])
     guide = ''.join(f'<div class="gcard"><div class="gi">{ic}</div><h4>{E(h)}</h4><p>{E(t)}</p></div>' for ic, h, t in T['guide'])
     idx = ''
@@ -255,14 +270,21 @@ def build(T, recipes, sections, edition_file):
     pages = []
     for sid, stitle, sdesc in sections:
         first = by_sec[sid][0]
-        thumbs = ''.join(f'<div class="st">{art(r, 220, 132, deco=False)}</div>' for r in by_sec[sid][:4])
-        if foto('sec-' + sid):
-            thumbs = f'<img class="sp" src="{foto("sec-" + sid)}" alt="">'
+        ci = [x[0] for x in sections].index(sid) + 1
+        photo = foto('sec-' + sid)
+        top = f'<img src="{photo}" alt="">' if photo else ''.join(f'<div class="st">{art(r, 220, 132, deco=False)}</div>' for r in by_sec[sid][:4])
+        lst = ''.join(f'<li><a href="#r-{r["id"]}"><span class="in">{num[r["id"]]:02d}</span><span class="it">{E(r["t"])}</span><span class="ip">{pg[r["id"]]}</span></a></li>' for r in by_sec[sid])
         pages.append(f'''
-<section class="page divider" id="s-{sid}" style="--h0:{first['hue'][0]};--h1:{first['hue'][1]}">
-  <p class="kick">{len(by_sec[sid])} receitas</p><h1>{E(stitle)}</h1><p class="lead">{E(sdesc)}</p>
-  <div class="{'sphoto' if foto('sec-' + sid) else 'thumbs'}">{thumbs}</div>
-  <footer><span>NEFESH · {E(T['title'])}</span><span>{sec_pages[sid]}</span></footer>
+<section class="page divider" id="s-{sid}">
+  <div class="{'dphoto' if photo else 'thumbs'}">{top}</div>
+  <div class="dtext">
+    <p class="kick"><span class="cn">{E(T['chapter'])} {ci:02d}</span> · {len(by_sec[sid])} receitas</p>
+    <h1>{E(stitle)}</h1>{SWASH}
+    <p class="lead">{E(sdesc)}</p>
+    <p class="inch">{E(T['in_chapter'])}</p>
+    <ul class="dlist">{lst}</ul>
+  </div>
+  <footer><span>{E(T['title'])}</span><span>{sec_pages[sid]}</span></footer>
 </section>''')
         for r in by_sec[sid]:
             pages.append(recipe_page(r, num[r['id']], T, stitle, pg[r['id']]))
@@ -278,12 +300,28 @@ def build(T, recipes, sections, edition_file):
 @font-face {{ font-family: Manrope; font-weight: 600; src: url('{FONT}/manrope/files/manrope-latin-600-normal.woff2'); }}
 @font-face {{ font-family: Manrope; font-weight: 700; src: url('{FONT}/manrope/files/manrope-latin-700-normal.woff2'); }}
 @font-face {{ font-family: Manrope; font-weight: 800; src: url('{FONT}/manrope/files/manrope-latin-800-normal.woff2'); }}
+@font-face {{ font-family: Playfair; font-weight: 500; src: url('{FONTS}/playfair-display-latin-500-normal.woff2'); }}
+@font-face {{ font-family: Playfair; font-weight: 600; src: url('{FONTS}/playfair-display-latin-600-normal.woff2'); }}
+@font-face {{ font-family: Playfair; font-weight: 700; src: url('{FONTS}/playfair-display-latin-700-normal.woff2'); }}
+@font-face {{ font-family: Playfair; font-weight: 400; font-style: italic; src: url('{FONTS}/playfair-display-latin-400-italic.woff2'); }}
+@font-face {{ font-family: Playfair; font-weight: 500; font-style: italic; src: url('{FONTS}/playfair-display-latin-500-italic.woff2'); }}
 @page {{ size: 210mm 297mm; margin: 0; }}
-:root {{ --teal:#002F35; --deep:#06181a; --neon:#00C46B; --neon2:#00FE8A; --gold:#C9A85C; --ink:#14211f; --mute:#5d6b64; --cream:#fbf8f1; --line:#e6e0d2; }}
+:root {{ --teal:#17301f; --deep:#0c1b11; --neon:#6f9a4a; --neon2:#dcb86c; --gold:#b18127; --gold2:#d7b88c; --sage:#5e7550; --ink:#1d241c; --mute:#7a6e5e; --cream:#faf3e9; --line:#eadbc6; }}
 * {{ box-sizing: border-box; }}
 html, body {{ margin:0; padding:0; }}
 body {{ font: 11pt/1.55 Manrope, 'Segoe UI', sans-serif; color: var(--ink); background: var(--cream); -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
 h1, h2, h3, h4 {{ font-family: Sora, sans-serif; margin: 0; letter-spacing: -.01em; }}
+h1, h2, .gcard h4 {{ font-family: Playfair, Georgia, serif; font-weight: 600; letter-spacing: 0; }}
+.swash {{ display: block; width: 62mm; height: 4.5mm; margin: 3mm 0 0; }}
+/* capa do livro (imagem) */
+.bcover {{ background: #ecd9c4; }}
+.bcover .bimg {{ position: absolute; left: 0; top: -9mm; width: 210mm; height: 315mm; object-fit: cover; }}
+.bcover .bed {{ position: absolute; right: 11mm; top: 6.2mm; min-width: 41mm; height: 9.6mm; display: grid; place-items: center; padding: 0 4mm; border: 1.3px solid #b18127; border-radius: 99px; background: #fbefe4; font: 600 9pt Manrope; letter-spacing: .1em; text-transform: uppercase; color: #3a3320; box-shadow: 0 0 0 1.6mm #fbefe4; }}
+.bcover .bstrip {{ position: absolute; left: 10mm; right: 10mm; top: 254mm; height: 29mm; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; background: #fbf1e6; border: 1px solid rgba(177,129,39,.35); border-radius: 5mm; box-shadow: 0 2mm 6mm rgba(70,50,20,.12); }}
+.bcover .bstrip div {{ display: flex; flex-direction: column; align-items: center; gap: 1.6mm; text-align: center; padding: 0 2mm; border-left: 1px solid rgba(177,129,39,.45); height: 19mm; justify-content: center; }}
+.bcover .bstrip div:first-child {{ border-left: 0; }}
+.bcover .bstrip svg {{ width: 8mm; height: 8mm; fill: none; stroke: #b18127; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }}
+.bcover .bstrip span {{ font: 600 9.4pt/1.2 Manrope; color: #2a2a1e; }}
 a {{ color: inherit; text-decoration: none; }}
 .page {{ width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: var(--cream); }}
 footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--mute); letter-spacing: .08em; text-transform: uppercase; }}
@@ -311,7 +349,7 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .welcome .art img {{ width: 100%; height: auto; display: block; }}
 .welcome .art svg {{ width: 100%; height: auto; display: block; }}
 .gcards {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }}
-.gcard {{ background: #fff; border: 1px solid var(--line); border-radius: 5mm; padding: 6mm; }}
+.gcard {{ background: #fffaf2; border: 1px solid var(--line); border-radius: 5mm; padding: 6mm; }}
 .gcard .gi {{ font-size: 20pt; }}
 .gcard h4 {{ font-size: 12.5pt; color: var(--teal); margin: 2mm 0 2mm; }}
 .gcard p {{ margin: 0; font-size: 10.5pt; color: #2b3a36; }}
@@ -327,37 +365,43 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .isec h3 {{ font-size: 11pt; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 2mm; }}
 .isec ul {{ list-style: none; margin: 0; padding: 0; }}
 .isec li a {{ display: flex; align-items: baseline; gap: 2mm; font-size: 9.6pt; padding: 1.1mm 0; }}
-.isec .in {{ font: 700 8.5pt Sora; color: var(--neon); width: 6mm; }}
+.isec .in {{ font: 700 8.5pt Sora; color: var(--gold); width: 6mm; }}
 .isec .it {{ flex: 0 1 auto; }}
 .isec .dots {{ flex: 1; border-bottom: 1px dotted #c8c1b0; transform: translateY(-1mm); }}
 .isec .ip {{ font: 600 8.5pt Sora; color: var(--mute); }}
-/* abertura de secção */
-.divider {{ background: linear-gradient(150deg, var(--h0), var(--h1)); color: #fff; padding: 40mm 20mm; }}
-.divider .kick {{ font: 700 10pt Sora; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.75); margin: 0 0 4mm; }}
-.divider h1 {{ font-size: 40pt; line-height: 1.05; font-weight: 800; max-width: 150mm; }}
-.divider .lead {{ font-size: 14pt; max-width: 140mm; margin-top: 6mm; opacity: .92; }}
-.divider .thumbs {{ position: absolute; left: 20mm; right: 20mm; bottom: 34mm; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }}
-.divider .st svg {{ width: 100%; height: auto; border-radius: 5mm; display: block; background: rgba(255,255,255,.12); box-shadow: 0 4mm 10mm rgba(0,0,0,.25); }}
-.divider .sphoto {{ position: absolute; left: 0; right: 0; bottom: 0; height: 128mm; }}
-.divider .sphoto img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-.divider .sphoto img {{ -webkit-mask-image: linear-gradient(transparent, #000 32mm); mask-image: linear-gradient(transparent, #000 32mm); }}
-.divider .sphoto::after {{ content: ''; position: absolute; inset: auto 0 0 0; height: 24mm; background: linear-gradient(transparent, rgba(0,0,0,.45)); }}
-.divider footer {{ z-index: 2;  color: rgba(255,255,255,.7); }}
+/* abertura de capítulo */
+.divider {{ background: var(--cream); color: var(--ink); }}
+.divider .dphoto {{ position: absolute; left: 0; right: 0; top: 0; height: 165mm; }}
+.divider .dphoto img {{ width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: linear-gradient(#000 50%, transparent 86%); mask-image: linear-gradient(#000 50%, transparent 86%); }}
+.divider .thumbs {{ position: absolute; left: 20mm; right: 20mm; top: 20mm; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }}
+.divider .st svg {{ width: 100%; height: auto; border-radius: 5mm; display: block; }}
+.divider .dtext {{ position: absolute; left: 20mm; right: 20mm; bottom: 22mm; }}
+.divider .kick {{ font: 600 9pt Manrope; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); margin: 0 0 3mm; }}
+.divider .kick .cn {{ color: var(--gold); font-weight: 800; }}
+.divider h1 {{ font-size: 40pt; line-height: 1.05; color: var(--teal); max-width: 170mm; }}
+.divider .lead {{ font: italic 400 14pt/1.45 Playfair, Georgia, serif; color: #4a4a3c; max-width: 150mm; margin: 5mm 0 0; }}
+.divider .inch {{ font: 700 8.5pt Manrope; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin: 9mm 0 2mm; padding-top: 4mm; border-top: 1px solid var(--line); }}
+.divider .dlist {{ list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 10mm; }}
+.divider .dlist a {{ display: flex; gap: 2.5mm; align-items: baseline; font-size: 10.6pt; padding: 1.6mm 0; break-inside: avoid; }}
+.divider .dlist .in {{ font: 700 8.5pt Manrope; color: var(--gold); width: 6mm; }}
+.divider .dlist .it {{ flex: 1; }}
+.divider .dlist .ip {{ font: 600 8.5pt Manrope; color: var(--mute); }}
 /* receita */
 .recipe .hero {{ height: 128mm; position: relative; overflow: hidden; }}
 .recipe .hero.ph {{ height: 106mm; }}
 .recipe .hero img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-.recipe .hero.ph::before {{ content: ''; position: absolute; inset: 0 0 auto 0; height: 40mm; background: linear-gradient(rgba(0,30,34,.55), transparent); }}
+.recipe .hero.ph::before {{ content: ''; position: absolute; inset: 0 0 auto 0; height: 40mm; background: linear-gradient(rgba(16,37,19,.5), transparent); }}
+.recipe .hero.ph::after {{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.2mm; background: linear-gradient(90deg, #b18127, #d7b88c, #b18127); }}
 .recipe .hero .num, .recipe .hero .sec {{ z-index: 1; }}
-.recipe .hero.ph .sec {{ background: rgba(0,47,53,.55); }}
+.recipe .hero.ph .sec {{ background: rgba(23,48,31,.55); }}
 .recipe .hero svg {{ width: 100%; height: 100%; display:block; }}
-.recipe .num {{ position: absolute; left: 18mm; top: 12mm; font: 800 30pt Sora; color: rgba(255,255,255,.92); }}
+.recipe .num {{ position: absolute; left: 18mm; top: 10mm; font: 600 32pt Playfair, Georgia, serif; color: rgba(255,255,255,.92); }}
 .recipe .sec {{ position: absolute; right: 18mm; top: 15mm; font: 700 8pt Sora; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.45); border-radius: 99px; padding: 1.5mm 3.5mm; }}
-.recipe h2 {{ font-size: 25pt; line-height: 1.15; color: var(--teal); margin: 10mm 18mm 4mm; font-weight: 800; }}
+.recipe h2 {{ font-size: 26pt; line-height: 1.15; color: var(--teal); margin: 10mm 18mm 4mm; }}
 .recipe .meta {{ margin: 0 18mm; display: flex; flex-wrap: wrap; gap: 2mm; }}
 .recipe .meta span {{ font: 600 9.6pt Manrope; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 1.5mm 3.4mm; }}
-.recipe .meta .spi {{ background: #e6f7ee; border-color: #b8e6cc; color: #0b5a3a; }}
-.recipe .meta .tag {{ background: #f6efe0; border-color: #eadfc4; color: #6b5420; }}
+.recipe .meta .spi {{ background: #edf2e4; border-color: #cddbbd; color: #2f5a2a; }}
+.recipe .meta .tag {{ background: #f6ead8; border-color: #e6d2b0; color: #6b5420; }}
 .recipe .cols {{ display: grid; grid-template-columns: 72mm 1fr; gap: 10mm; margin: 9mm 18mm 0; }}
 .recipe h3 {{ font-size: 11pt; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); margin-bottom: 3mm; }}
 .recipe .ing ul {{ margin: 0; padding: 0; list-style: none; }}
@@ -365,14 +409,14 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .recipe .ing li::before {{ content: ''; position: absolute; left: 0; top: 4.3mm; width: 2mm; height: 2mm; border-radius: 50%; background: var(--neon); }}
 .recipe .steps ol {{ margin: 0; padding: 0; list-style: none; }}
 .recipe .steps li {{ display: flex; gap: 3.5mm; margin-bottom: 4.2mm; }}
-.recipe .steps .n {{ flex: 0 0 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--teal); color: #fff; font: 700 9pt Sora; display: grid; place-items: center; }}
+.recipe .steps .n {{ flex: 0 0 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--teal); color: #f3dfb2; font: 700 9pt Sora; display: grid; place-items: center; }}
 .recipe .steps p {{ margin: 0; font-size: 11.6pt; line-height: 1.55; }}
-.recipe .tip {{ margin-top: 7mm; background: #fff7e3; border: 1px solid #efdcab; border-radius: 4mm; padding: 4mm 5mm; }}
+.recipe .tip {{ margin-top: 7mm; background: #fbf0df; border: 1px solid #e9d3ad; border-radius: 4mm; padding: 4mm 5mm; }}
 .recipe .tip b {{ font: 700 10.5pt Sora; color: #6b5420; }}
 .recipe .tip p {{ margin: 1.5mm 0 0; font-size: 11pt; line-height: 1.5; }}
-b.sp {{ color: #0b7a4a; font-weight: 700; }}
+b.sp {{ color: #2f6b34; font-weight: 700; }}
 /* fim */
-.back {{ background: radial-gradient(circle at 30% 20%, #0b5560, var(--teal) 45%, var(--deep)); color: #fff; padding: 26mm 20mm; }}
+.back {{ background: radial-gradient(circle at 30% 20%, #2c4a32, var(--teal) 45%, var(--deep)); color: #fff; padding: 26mm 20mm; }}
 .back h1 {{ font-size: 24pt; margin-bottom: 5mm; }}
 .back ul {{ padding-left: 5mm; margin: 0 0 12mm; }}
 .back li {{ margin-bottom: 2.5mm; font-size: 11pt; opacity: .92; }}
@@ -382,7 +426,12 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
 .back .contact {{ margin-top: 4mm; font-size: 9.5pt; opacity: .75; }}
 </style></head><body>
 
-<section class="page cover">
+{f'''<section class="page bcover">
+  <img class="bimg" src="{book_cover}" alt="">
+  <span class="bed">{E(T['edition'])}</span>
+  <div class="bstrip">{strip}</div>
+</section>''' if book_cover else ''}
+<section class="page cover" style="{'display:none' if book_cover else ''}">
   <img class="logo" src="{LOGO}" alt="NEFESH">
   <span class="ed">{E(T['edition'])}</span>
   <h1>{E(T['title']).replace('Cozinha', '<em>Cozinha</em>')}</h1>
@@ -396,7 +445,7 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
   <h1>{E(T['intro_h'])}</h1>
   {''.join(f'<p class="big">{E(x)}</p>' for x in T['intro'])}
   <div class="art">{f'<img src="{foto(recipes[10]["id"])}" alt="">' if foto(recipes[10]['id']) else art(recipes[3], 1000, 420)}</div>
-  <footer><span>NEFESH · {E(T['title'])}</span><span>2</span></footer>
+  <footer><span>{E(T['title'])}</span><span>2</span></footer>
 </section>
 
 <section class="page text">
@@ -404,13 +453,13 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
   <h1>{E(T['guide_h'])}</h1>
   <div class="gcards">{guide}</div>
   <div class="measure"><div><b>1 g</b><span>⅓ de colher de chá: para começar</span></div><div><b>1,5 g</b><span>½ colher de chá</span></div><div><b>3 g</b><span>1 colher de chá rasa</span></div></div>
-  <footer><span>NEFESH · {E(T['title'])}</span><span>3</span></footer>
+  <footer><span>{E(T['title'])}</span><span>3</span></footer>
 </section>
 
 <section class="page index">
   <h1>{E(T['index_h'])}</h1>
   <div class="icols">{idx}</div>
-  <footer><span>NEFESH · {E(T['title'])}</span><span>4</span></footer>
+  <footer><span>{E(T['title'])}</span><span>4</span></footer>
 </section>
 
 {''.join(pages)}
@@ -439,8 +488,8 @@ def main():
         dbr = json.load(f)
     dbr['T']['edition'] = 'Edição Brasil'
     dbr['T']['contact'] = TXT['contact']
-    pt_html = os.path.join(tmp, 'spirulina-na-cozinha-pt.html')
-    br_html = os.path.join(tmp, 'spirulina-na-cozinha-br.html')
+    pt_html = os.path.join(tmp, 'nefesh-na-cozinha-pt.html')
+    br_html = os.path.join(tmp, 'nefesh-na-cozinha-br.html')
     build(TXT, R, SECTIONS, pt_html)
     build(dbr['T'], dbr['R'], [tuple(s) for s in dbr['S']], br_html)
     print(pt_html)

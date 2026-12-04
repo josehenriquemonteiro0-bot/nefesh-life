@@ -1,4 +1,4 @@
-# Receitas do e-book "Spirulina na Cozinha" (texto base em português de Portugal; a edição do Brasil
+# Receitas do e-book "Nefesh na Cozinha" (texto base em português de Portugal; a edição do Brasil
 # é convertida com src/i18n/ptBR.ts e revista à mão em build.py).
 # Regras: só Spirulina em pó; nunca aquecida (junta-se no fim, fora do lume); 1 a 3 g por porção;
 # sem alegações de saúde; ingredientes fáceis de encontrar no Brasil e em Portugal.
