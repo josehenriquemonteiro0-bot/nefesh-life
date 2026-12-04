@@ -105,6 +105,12 @@ const KITCHEN: [RegExp, string][] = [
   [/a Spirulina dá-lhe um verde/g, 'a Spirulina dá um verde'],
   [/passe-as pelo/g, 'passe pelo'],
   [/passe-as por/g, 'passe no'],
+  [/\bum assadeira\b/g, 'uma assadeira'],
+  [/até às bordas/g, 'até as bordas'],
+  [/envolva na massa já escorrida, no prato/g, 'misture ao macarrão já escorrido, no prato'],
+  [/\bpauzinhos\b/g, 'palitos'],
+  [/\bcongelador\b/g, 'freezer'],
+  [/\bcom casca\b/g, 'com casca'],
   [/Leve as receitas consigo/g, 'Leve as receitas com você'],
 ];
 

@@ -227,7 +227,7 @@ def recipe_page(r, n, T, sec_title, page):
 <section class="page recipe" id="r-{r['id']}">
   <div class="hero{' ph' if foto(r['id']) else ''}">{f'<img src="{foto(r["id"])}" alt="">' if foto(r['id']) else art(r, 1000, 600)}<span class="num">{n:02d}</span><span class="sec">{E(sec_title)}</span></div>
   <h2>{E(r['t'])}</h2>
-  <div class="meta"><span>⏱ {r['min']} {E(T['lbl_min'])}</span><span>🍽 {E(T['lbl_serves'])} {E(r['serves'])}</span><span class="spi">🌿 {E(spi_total(r, T))}</span>{diet}</div>
+  <div class="meta"><span>⏱ {r['min']} {E(T['lbl_min'])}</span>{f'<span class="rest">⏳ + {E(r["rest"])}</span>' if r.get('rest') else ''}<span>🍽 {E(T['lbl_serves'])} {E(r['serves'])}</span><span class="spi">🌿 {E(spi_total(r, T))}</span>{diet}</div>
   <div class="cols">
     <div class="ing"><h3>{E(T['lbl_ing'])}</h3><ul>{ing}</ul></div>
     <div class="steps"><h3>{E(T['lbl_steps'])}</h3><ol>{steps}</ol>{tip}</div>
@@ -371,11 +371,12 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .isec .ip {{ font: 600 8.5pt Sora; color: var(--mute); }}
 /* abertura de capítulo */
 .divider {{ background: var(--cream); color: var(--ink); }}
-.divider .dphoto {{ position: absolute; left: 0; right: 0; top: 0; height: 165mm; }}
-.divider .dphoto img {{ width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: linear-gradient(#000 50%, transparent 86%); mask-image: linear-gradient(#000 50%, transparent 86%); }}
+.divider .dphoto {{ position: absolute; left: 0; right: 0; top: 0; height: 122mm; }}
+.divider .dphoto::after {{ content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.4mm; background: linear-gradient(90deg, #b18127, #d7b88c, #b18127); }}
+.divider .dphoto img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .divider .thumbs {{ position: absolute; left: 20mm; right: 20mm; top: 20mm; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }}
 .divider .st svg {{ width: 100%; height: auto; border-radius: 5mm; display: block; }}
-.divider .dtext {{ position: absolute; left: 20mm; right: 20mm; bottom: 22mm; }}
+.divider .dtext {{ position: absolute; left: 20mm; right: 20mm; top: 136mm; }}
 .divider .kick {{ font: 600 9pt Manrope; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); margin: 0 0 3mm; }}
 .divider .kick .cn {{ color: var(--gold); font-weight: 800; }}
 .divider h1 {{ font-size: 40pt; line-height: 1.05; color: var(--teal); max-width: 170mm; }}
@@ -401,6 +402,7 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .recipe .meta {{ margin: 0 18mm; display: flex; flex-wrap: wrap; gap: 2mm; }}
 .recipe .meta span {{ font: 600 9.6pt Manrope; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 1.5mm 3.4mm; }}
 .recipe .meta .spi {{ background: #edf2e4; border-color: #cddbbd; color: #2f5a2a; }}
+.recipe .meta .rest {{ background: #eef1f4; border-color: #d3dbe2; color: #34495a; }}
 .recipe .meta .tag {{ background: #f6ead8; border-color: #e6d2b0; color: #6b5420; }}
 .recipe .cols {{ display: grid; grid-template-columns: 72mm 1fr; gap: 10mm; margin: 9mm 18mm 0; }}
 .recipe h3 {{ font-size: 11pt; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); margin-bottom: 3mm; }}
