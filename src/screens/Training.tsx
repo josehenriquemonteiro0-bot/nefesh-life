@@ -281,6 +281,12 @@ function PersonalNote() {
   );
 }
 
+const MODES: [TrainTab, 'pros' | 'dumbbell' | 'home', string, string][] = [
+  ['personal', 'pros', 'Com personal', 'O plano do seu personal'],
+  ['ginasio', 'dumbbell', 'No ginásio', 'Máquinas e halteres'],
+  ['casa', 'home', 'Em casa', 'Sem material'],
+];
+
 export function Training({ openHealth }: { openHealth?: () => void } = {}) {
   const { S, todayLog, update } = useStore();
   const hasProFile = !!S.plans?.treino;
@@ -311,20 +317,21 @@ export function Training({ openHealth }: { openHealth?: () => void } = {}) {
   return (
     <>
       <h1>Treino</h1>
-      <div className="seg seg-wide" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))', marginBottom: 14 }} role="group" aria-label="Onde treina" data-tour="treino-onde">
-        {([['personal', 'Com personal'], ['ginasio', 'No ginásio'], ['casa', 'Em casa']] as [TrainTab, string][]).map(([k, t]) => (
-          <button key={k} className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => { setTab(k); update((d) => { d.trainWhere = k; }); }}>{t}</button>
+      {!S.trainWhere && !hasProFile && <p className="small mute" style={{ margin: '-4px 0 10px' }}>Onde costuma treinar? Escolha e a app abre sempre aí.</p>}
+      <div className="modes" role="group" aria-label="Onde treina" data-tour="treino-onde">
+        {MODES.map(([k, icon, t, d]) => (
+          <button key={k} className={`mode mode-${k} ${tab === k ? 'on' : ''}`} aria-pressed={tab === k} onClick={() => { setTab(k); update((x) => { x.trainWhere = k; }); }}>
+            <Icon name={icon} />
+            <b>{t}</b>
+            <span>{d}</span>
+          </button>
         ))}
       </div>
 
       <PhaseHint kind="train" />
       <DeloadCard />
-      {!homeVisibility(S).show.has('passos') && <ActivityCard openHealth={openHealth ?? (() => {})} />}
-      <WeekSummary />
-      <OtherActivity />
-      <OutdoorCard />
-      <p />
 
+      <div key={tab} className={`mode-pane mode-${tab}`}>
       {tab === 'ginasio' ? (
         <GymPlan level={level === 'iniciante' ? 'iniciante' : 'intermedio'} levelPicker={levelPicker} personal={<PersonalNote />} />
       ) : tab === 'personal' ? (
@@ -342,18 +349,18 @@ export function Training({ openHealth }: { openHealth?: () => void } = {}) {
             </>
           ) : (
             <>
-              {!hasProFile && <PersonalNote />}
               {!hasProFile && (
                 <section className="card">
                   <h2>Treina com um personal?</h2>
                   <p className="small mute" style={{ margin: 0 }}>
-                    Carregue o plano que ele lhe deu (do MyFit ou de outra app, em PDF, fotografia, Excel ou Word). A NEFESH Life transforma-o em treinos para registar série a série, com as cargas e a sua evolução.
+                    Ligue-se ao seu personal com o código dele, ou carregue o plano que ele lhe deu (do MyFit ou de outra app, em PDF, fotografia, Excel ou Word). A NEFESH Life transforma-o em treinos para registar série a série, com as cargas e a sua evolução.
                   </p>
                 </section>
               )}
               <ProCodeCard />
               <PlanUpload kind="treino" />
               <TrainPlanCard />
+              {!hasProFile && <PersonalNote />}
             </>
           )}
         </>
@@ -417,6 +424,14 @@ export function Training({ openHealth }: { openHealth?: () => void } = {}) {
           </section>
         </>
       )}
+      </div>
+
+      <h2 className="week-h">A sua semana</h2>
+      <p className="small mute" style={{ margin: '-4px 0 10px' }}>Conta tudo o que fizer, em qualquer modo, e o que regista fora daqui.</p>
+      {!homeVisibility(S).show.has('passos') && <ActivityCard openHealth={openHealth ?? (() => {})} />}
+      <WeekSummary />
+      <OtherActivity />
+      <OutdoorCard />
 
       <TrainingHistory />
 
