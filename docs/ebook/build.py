@@ -12,6 +12,12 @@ from receitas import R, SECTIONS  # noqa: E402
 FONT = 'file://' + os.path.join(ROOT, 'node_modules', '@fontsource')
 LOGO = 'file://' + os.path.join(ROOT, 'public', 'brand', 'logo-header.png')
 MARK = 'file://' + os.path.join(ROOT, 'public', 'brand', 'mark.png')
+FOTOS = os.path.join(HERE, 'fotos')
+
+def foto(name):
+    """Fotografia em docs/ebook/fotos/<nome>.jpg, se existir (sem ela, usa a ilustração)."""
+    f = os.path.join(FOTOS, name + '.jpg')
+    return 'file://' + f if os.path.exists(f) else None
 
 # ───────────── textos fixos (português de Portugal; o Brasil é convertido) ─────────────
 TXT = {
@@ -44,6 +50,7 @@ TXT = {
     'app_h': 'Leve as receitas consigo',
     'app': 'Na app NEFESH Life tem estas e outras receitas, o registo do seu ritual de Spirulina, lembretes, a sua evolução e muito mais.',
     'contact': 'contato@nefeshglobal.com · Cuiabá – MT',
+    'photo_note': 'Imagens geradas por IA, meramente ilustrativas.',
     'lbl_ing': 'Ingredientes',
     'lbl_steps': 'Preparação',
     'lbl_tip': 'Dica',
@@ -205,7 +212,7 @@ def recipe_page(r, n, T, sec_title, page):
     tip = f'<div class="tip"><b>💡 {E(T["lbl_tip"])}</b><p>{E(r["tip"])}</p></div>' if r.get('tip') else ''
     return f'''
 <section class="page recipe" id="r-{r['id']}">
-  <div class="hero">{art(r, 1000, 600)}<span class="num">{n:02d}</span><span class="sec">{E(sec_title)}</span></div>
+  <div class="hero{' ph' if foto(r['id']) else ''}">{f'<img src="{foto(r["id"])}" alt="">' if foto(r['id']) else art(r, 1000, 600)}<span class="num">{n:02d}</span><span class="sec">{E(sec_title)}</span></div>
   <h2>{E(r['t'])}</h2>
   <div class="meta"><span>⏱ {r['min']} {E(T['lbl_min'])}</span><span>🍽 {E(T['lbl_serves'])} {E(r['serves'])}</span><span class="spi">🌿 {E(spi_total(r, T))}</span>{diet}</div>
   <div class="cols">
@@ -238,6 +245,7 @@ def build(T, recipes, sections, edition_file):
     num = {r['id']: i + 1 for i, (r, _, _) in enumerate(order)}
     pg = {r['id']: pp for r, pp, _ in order}
 
+    cover_photo = foto('capa')
     cover_arts = ''.join(f'<div class="ca">{art(r, 400, 240)}</div>' for r in [recipes[0], recipes[10], recipes[33], recipes[35]])
     guide = ''.join(f'<div class="gcard"><div class="gi">{ic}</div><h4>{E(h)}</h4><p>{E(t)}</p></div>' for ic, h, t in T['guide'])
     idx = ''
@@ -248,10 +256,12 @@ def build(T, recipes, sections, edition_file):
     for sid, stitle, sdesc in sections:
         first = by_sec[sid][0]
         thumbs = ''.join(f'<div class="st">{art(r, 220, 132, deco=False)}</div>' for r in by_sec[sid][:4])
+        if foto('sec-' + sid):
+            thumbs = f'<img class="sp" src="{foto("sec-" + sid)}" alt="">'
         pages.append(f'''
 <section class="page divider" id="s-{sid}" style="--h0:{first['hue'][0]};--h1:{first['hue'][1]}">
   <p class="kick">{len(by_sec[sid])} receitas</p><h1>{E(stitle)}</h1><p class="lead">{E(sdesc)}</p>
-  <div class="thumbs">{thumbs}</div>
+  <div class="{'sphoto' if foto('sec-' + sid) else 'thumbs'}">{thumbs}</div>
   <footer><span>NEFESH · {E(T['title'])}</span><span>{sec_pages[sid]}</span></footer>
 </section>''')
         for r in by_sec[sid]:
@@ -286,7 +296,11 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .cover .sub {{ font: 500 15pt Manrope; margin-top: 6mm; opacity: .9; }}
 .cover .grid {{ position: absolute; left: 18mm; right: 18mm; bottom: 36mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }}
 .cover .ca svg {{ width: 100%; height: auto; border-radius: 6mm; display: block; box-shadow: 0 6mm 14mm rgba(0,0,0,.35); }}
-.cover .foot {{ position: absolute; left: 18mm; right: 18mm; bottom: 16mm; display:flex; justify-content: space-between; align-items: center; font-size: 9pt; opacity: .8; }}
+.cover .cphoto {{ position: absolute; left: 0; right: 0; bottom: 0; height: 160mm; }}
+.cover .cphoto img {{ width: 100%; height: 100%; object-fit: cover; object-position: center 60%; display: block; }}
+.cover .cphoto img {{ -webkit-mask-image: linear-gradient(transparent, #000 45mm); mask-image: linear-gradient(transparent, #000 45mm); }}
+.cover .cphoto::after {{ content: ''; position: absolute; inset: auto 0 0 0; height: 35mm; background: linear-gradient(transparent, rgba(0,20,22,.75)); }}
+.cover .foot {{ z-index: 2;  position: absolute; left: 18mm; right: 18mm; bottom: 16mm; display:flex; justify-content: space-between; align-items: center; font-size: 9pt; opacity: .8; }}
 .cover .badge {{ display:inline-block; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 1.5mm 4mm; font: 600 8.5pt Sora; letter-spacing:.06em; }}
 /* texto */
 .text {{ padding: 24mm 20mm; }}
@@ -294,6 +308,7 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .text h1 {{ font-size: 28pt; color: var(--teal); margin-bottom: 8mm; line-height: 1.1; }}
 .text p.big {{ font-size: 13pt; line-height: 1.7; margin: 0 0 5mm; }}
 .welcome .art {{ margin-top: 12mm; border-radius: 6mm; overflow: hidden; }}
+.welcome .art img {{ width: 100%; height: auto; display: block; }}
 .welcome .art svg {{ width: 100%; height: auto; display: block; }}
 .gcards {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }}
 .gcard {{ background: #fff; border: 1px solid var(--line); border-radius: 5mm; padding: 6mm; }}
@@ -323,9 +338,18 @@ footer {{ position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: fl
 .divider .lead {{ font-size: 14pt; max-width: 140mm; margin-top: 6mm; opacity: .92; }}
 .divider .thumbs {{ position: absolute; left: 20mm; right: 20mm; bottom: 34mm; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm; }}
 .divider .st svg {{ width: 100%; height: auto; border-radius: 5mm; display: block; background: rgba(255,255,255,.12); box-shadow: 0 4mm 10mm rgba(0,0,0,.25); }}
-.divider footer {{ color: rgba(255,255,255,.7); }}
+.divider .sphoto {{ position: absolute; left: 0; right: 0; bottom: 0; height: 128mm; }}
+.divider .sphoto img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.divider .sphoto img {{ -webkit-mask-image: linear-gradient(transparent, #000 32mm); mask-image: linear-gradient(transparent, #000 32mm); }}
+.divider .sphoto::after {{ content: ''; position: absolute; inset: auto 0 0 0; height: 24mm; background: linear-gradient(transparent, rgba(0,0,0,.45)); }}
+.divider footer {{ z-index: 2;  color: rgba(255,255,255,.7); }}
 /* receita */
 .recipe .hero {{ height: 128mm; position: relative; overflow: hidden; }}
+.recipe .hero.ph {{ height: 106mm; }}
+.recipe .hero img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.recipe .hero.ph::before {{ content: ''; position: absolute; inset: 0 0 auto 0; height: 40mm; background: linear-gradient(rgba(0,30,34,.55), transparent); }}
+.recipe .hero .num, .recipe .hero .sec {{ z-index: 1; }}
+.recipe .hero.ph .sec {{ background: rgba(0,47,53,.55); }}
 .recipe .hero svg {{ width: 100%; height: 100%; display:block; }}
 .recipe .num {{ position: absolute; left: 18mm; top: 12mm; font: 800 30pt Sora; color: rgba(255,255,255,.92); }}
 .recipe .sec {{ position: absolute; right: 18mm; top: 15mm; font: 700 8pt Sora; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.45); border-radius: 99px; padding: 1.5mm 3.5mm; }}
@@ -363,7 +387,7 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
   <span class="ed">{E(T['edition'])}</span>
   <h1>{E(T['title']).replace('Cozinha', '<em>Cozinha</em>')}</h1>
   <p class="sub">{E(T['subtitle'])}</p>
-  <div class="grid">{cover_arts}</div>
+  {f'<div class="cphoto"><img src="{cover_photo}" alt=""></div>' if cover_photo else f'<div class="grid">{cover_arts}</div>'}
   <div class="foot"><span class="badge">40 receitas · sem forno para a Spirulina</span><span>nefeshglobal.com</span></div>
 </section>
 
@@ -371,7 +395,7 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
   <p class="kick">Antes de começar</p>
   <h1>{E(T['intro_h'])}</h1>
   {''.join(f'<p class="big">{E(x)}</p>' for x in T['intro'])}
-  <div class="art">{art(recipes[3], 1000, 420)}</div>
+  <div class="art">{f'<img src="{foto(recipes[10]["id"])}" alt="">' if foto(recipes[10]['id']) else art(recipes[3], 1000, 420)}</div>
   <footer><span>NEFESH · {E(T['title'])}</span><span>2</span></footer>
 </section>
 
@@ -396,6 +420,7 @@ b.sp {{ color: #0b7a4a; font-weight: 700; }}
   <ul>{care}</ul>
   <div class="app"><h2>{E(T['app_h'])}</h2><p>{E(T['app'])}</p></div>
   <img class="logo" src="{LOGO}" alt="NEFESH"><p class="contact">{E(T['contact'])}</p>
+  {f'<p class="contact">{E(T["photo_note"])}</p>' if cover_photo else ''}
 </section>
 </body></html>'''
     with open(edition_file, 'w', encoding='utf-8') as f:
