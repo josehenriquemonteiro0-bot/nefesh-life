@@ -10,6 +10,8 @@ export type FoodCat = 'Pequeno-almoço' | 'Cereais e féculas' | 'Proteínas' | 
 
 export interface Food {
   id: string;
+  /** alimento da tabela brasileira TACO (valores por 100 g) */
+  src?: 'TACO';
   name: string;
   cat: FoodCat;
   /** por 100 g: kcal, proteína, hidratos, gordura (g) */
@@ -21,6 +23,9 @@ export interface Food {
   portion: string;
   grams: number;
 }
+
+import { TACO, TACO_CATS } from './taco';
+import { convertText } from '../i18n/locale';
 
 type Row = [string, string, FoodCat, number, number, number, number, string, number];
 
@@ -142,21 +147,56 @@ const ROWS: Row[] = [
 ];
 
 export const FOODS: Food[] = ROWS.map(([id, name, cat, kcal, p, c, f, portion, grams]) => ({ id, name, cat, kcal, p, c, f, portion, grams }));
-export const foodById = (id: string) => FOODS.find((x) => x.id === id);
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Pesquisa sem acentos; os nomes que começam pela pesquisa aparecem primeiro. */
+/** Categoria da tabela TACO → grupo da app. */
+const tacoCat = (c: string): FoodCat =>
+  /cereais/i.test(c) ? 'Cereais e féculas' : /verduras|hortali/i.test(c) ? 'Legumes' : /frutas/i.test(c) ? 'Fruta' : /gordura|nozes|sementes/i.test(c) ? 'Gorduras e frutos secos'
+    : /pescados|carnes|ovos/i.test(c) ? 'Proteínas' : /leite/i.test(c) ? 'Lacticínios' : /bebidas/i.test(c) ? 'Bebidas' : /leguminosas/i.test(c) ? 'Leguminosas'
+    : /açucarados/i.test(c) ? 'Snacks e doces' : 'Pratos';
+
+let tacoFoods: Food[] | null = null;
+/** Os alimentos da tabela brasileira TACO (por 100 g), para quem não encontra o alimento na lista da app. */
+export function tacoFoodList(): Food[] {
+  if (!tacoFoods)
+    tacoFoods = TACO.map(([name, cat, kcal, p, c, f], i) => ({ id: `taco_${i}`, name, cat: tacoCat(TACO_CATS[cat - 1] ?? ''), kcal, p, c, f, portion: '100 g', grams: 100, src: 'TACO' as const }));
+  return tacoFoods;
+}
+
+/** Um alimento pelo id (lista da app ou TACO). */
+export const foodById = (id: string): Food | undefined => (id.startsWith('taco_') ? tacoFoodList()[Number(id.slice(5))] : FOODS.find((f) => f.id === id));
+
+/** Palavras que se escrevem de outra forma no Brasil ou em Portugal (a pesquisa aceita as duas). */
+const SYN: Record<string, string> = {
+  aipim: 'mandioca', macaxeira: 'mandioca', sumo: 'suco', ananas: 'abacaxi', fiambre: 'presunto', courgette: 'abobrinha', curgete: 'abobrinha',
+};
+const keyOf = (s: string) => norm(s).replace(/[-,()]/g, ' ').replace(/\s+/g, ' ').trim();
+let brNames: Map<string, string> | null = null;
+/** Nome da lista da app como aparece no Brasil (para encontrar "suco" quando a lista diz "sumo"). */
+const brName = (f: Food) => {
+  if (!brNames) brNames = new Map(FOODS.map((x) => [x.id, keyOf(convertText(x.name, 'pt-BR'))]));
+  return brNames.get(f.id) ?? '';
+};
+
+/**
+ * Pesquisa no diário: primeiro a lista da app (com porções habituais), depois a tabela TACO.
+ * Sem acentos nem hífenes; aceita as palavras do Brasil e de Portugal; todas as palavras têm de aparecer.
+ */
 export function searchFoods(q: string, limit = 40): Food[] {
-  const t = norm(q.trim());
+  const t = keyOf(q);
   if (!t) return FOODS.slice(0, limit);
-  const words = t.split(/\s+/);
-  return FOODS.filter((x) => {
-    const n = norm(x.name + ' ' + x.cat);
-    return words.every((w) => n.includes(w));
-  })
-    .sort((a, b) => Number(norm(b.name).startsWith(t)) - Number(norm(a.name).startsWith(t)))
-    .slice(0, limit);
+  const words = t.split(' ').map((w) => SYN[w] ?? w);
+  const match = (hay: string) => words.every((w) => hay.includes(w) || hay.includes(w.replace(/s$/, '')));
+  // começa pela palavra pesquisada primeiro; o cru só depois do cozido (é o que se come mais)
+  const rank = (n: string) => (n.startsWith(words[0]) ? 0 : n.includes(` ${words[0]}`) ? 1 : 2) + (/ crua?\b/.test(n) && !words.includes('cru') && !words.includes('crua') ? 0.5 : 0) + n.length / 1000;
+  const app = FOODS.filter((x) => match(`${keyOf(x.name)} ${brName(x)} ${keyOf(x.cat)}`))
+    .sort((a, b) => rank(keyOf(a.name)) - rank(keyOf(b.name)));
+  const seen = new Set(app.map((x) => keyOf(x.name)));
+  const taco = tacoFoodList().filter((x) => !seen.has(keyOf(x.name)) && match(keyOf(x.name)))
+    .sort((a, b) => rank(keyOf(a.name)) - rank(keyOf(b.name)));
+  return [...app, ...taco].slice(0, limit);
 }
 
 export type MealKey = 'pa' | 'almoco' | 'lanche' | 'jantar';

@@ -51,3 +51,19 @@ describe('corrigir uma entrada do diário', () => {
     expect(editEntry(e, { grams: 500, kcal: 1850 })).toEqual(e);
   });
 });
+
+describe('pesquisa no diário com a tabela TACO', () => {
+  it('encontra alimentos brasileiros que não estão na lista da app', () => {
+    expect(searchFoods('beterraba')[0].name).toMatch(/Beterraba, cozida/);
+    expect(searchFoods('batata doce').length).toBeGreaterThan(1);
+    expect(searchFoods('aipim')[0].name).toMatch(/Mandioca/);
+    expect(searchFoods('chuchu')[0].src).toBe('TACO');
+  });
+  it('aceita a palavra do Brasil para um alimento escrito à portuguesa', () => {
+    expect(searchFoods('suco de laranja').some((f) => /laranja/i.test(f.name))).toBe(true);
+  });
+  it('um alimento TACO registado volta a aparecer nos recentes pelo id', () => {
+    const f = searchFoods('beterraba')[0];
+    expect(foodById(f.id)?.name).toBe(f.name);
+  });
+});

@@ -14,7 +14,7 @@ import { PhaseHint } from '../components/Cycle';
 import { WaterCard } from './Home';
 import { NutriPlanCard } from '../components/NutriPlan';
 import { fmtNum, keyDaysAgo, longToday, todayKey } from '../domain/dates';
-import { FOODS, MEALS, editEntry, entryOf, searchFoods, totals, type Food, type FoodEntry, type MealKey } from '../domain/foods';
+import { MEALS, editEntry, entryOf, foodById, searchFoods, totals, type Food, type FoodEntry, type MealKey } from '../domain/foods';
 import { useStore } from '../state/store';
 import { Recipes } from './Recipes';
 
@@ -28,7 +28,7 @@ function useRecent(): Food[] {
   }
   return Object.entries(count)
     .sort((a, b) => b[1] - a[1])
-    .map(([id]) => FOODS.find((f) => f.id === id))
+    .map(([id]) => foodById(id))
     .filter((f): f is Food => !!f)
     .slice(0, 8);
 }
@@ -173,7 +173,7 @@ function AddFood({ meal, onClose }: { meal: MealKey; onClose: () => void }) {
                 <button key={f.id} className="food" onClick={() => setPick(f)}>
                   <span>
                     <b>{f.name}</b>
-                    <span className="small mute">{f.portion}</span>
+                    <span className="small mute">{f.src === 'TACO' ? '100 g · tabela TACO' : f.portion}</span>
                   </span>
                   {!hide && <span className="small mute">{Math.round((f.kcal * f.grams) / 100)} kcal</span>}
                 </button>
