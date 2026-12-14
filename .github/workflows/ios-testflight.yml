@@ -74,7 +74,8 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/asc/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
           clean() { printf '%s' "$1" | tr -d '[:space:]'; }
-          echo "ASC_KEY_ID=$(clean "$ASC_KEY_ID")" >> "$GITHUB_ENV"
+          # aceita também o nome do ficheiro (AuthKey_XXXXXXXXXX.p8) colado no lugar do ID
+          echo "ASC_KEY_ID=$(clean "$ASC_KEY_ID" | sed -E 's/^AuthKey_//; s/\.p8$//')" >> "$GITHUB_ENV"
           echo "ASC_ISSUER_ID=$(clean "$ASC_ISSUER_ID")" >> "$GITHUB_ENV"
           echo "APPLE_TEAM_ID=$(clean "$APPLE_TEAM_ID")" >> "$GITHUB_ENV"
       - name: Testar a chave na Apple (diagnóstico, sem mostrar valores)
