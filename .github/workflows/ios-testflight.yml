@@ -70,8 +70,42 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          # tira \r (Bloco de Notas do Windows) e espaços à volta dos IDs colados
+          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/asc/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
+          clean() { printf '%s' "$1" | tr -d '[:space:]'; }
+          echo "ASC_KEY_ID=$(clean "$ASC_KEY_ID")" >> "$GITHUB_ENV"
+          echo "ASC_ISSUER_ID=$(clean "$ASC_ISSUER_ID")" >> "$GITHUB_ENV"
+          echo "APPLE_TEAM_ID=$(clean "$APPLE_TEAM_ID")" >> "$GITHUB_ENV"
+      - name: Testar a chave na Apple (diagnóstico, sem mostrar valores)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          node - <<'EOF'
+          const fs = require('fs'), crypto = require('crypto');
+          const kid = process.env.ASC_KEY_ID, iss = process.env.ASC_ISSUER_ID, team = process.env.APPLE_TEAM_ID;
+          const pem = fs.readFileSync(process.env.RUNNER_TEMP + '/asc/AuthKey.p8', 'utf8');
+          const bad = [];
+          if (!/^[A-Z0-9]{10}$/.test(kid)) bad.push(`ASC_KEY_ID deve ter 10 letras/números (tem ${kid.length} caracteres)`);
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(iss)) bad.push(`ASC_ISSUER_ID deve ser xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (tem ${iss.length} caracteres)`);
+          if (!/^[A-Z0-9]{10}$/.test(team)) bad.push('APPLE_TEAM_ID deve ter 10 letras/números');
+          if (!pem.includes('-----BEGIN PRIVATE KEY-----') || !pem.includes('-----END PRIVATE KEY-----')) bad.push('ASC_KEY_P8 tem de ter o texto todo do ficheiro .p8, com as linhas BEGIN e END');
+          let key; try { key = crypto.createPrivateKey(pem); } catch { bad.push('ASC_KEY_P8 não é uma chave válida (texto incompleto ou de outro ficheiro)'); }
+          if (bad.length) { bad.forEach(b => console.log('::error::' + b)); process.exit(1); }
+          const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+          const now = Math.floor(Date.now() / 1000);
+          const head = b64({ alg: 'ES256', kid, typ: 'JWT' }) + '.' + b64({ iss, iat: now, exp: now + 600, aud: 'appstoreconnect-v1' });
+          const sig = crypto.sign('sha256', Buffer.from(head), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+          fetch('https://api.appstoreconnect.apple.com/v1/apps?limit=5&fields[apps]=bundleId', { headers: { Authorization: `Bearer ${head}.${sig}` } })
+            .then(async r => {
+              const body = await r.json().catch(() => ({}));
+              if (r.status === 401) { console.log('::error::A Apple recusou a chave (401). O ID da chave, o ID do emissor e o ficheiro .p8 têm de ser da MESMA chave, criada em Chaves da equipe (não em Chaves individuais).'); process.exit(1); }
+              if (r.status === 403) { console.log('::error::A chave não tem permissão (403). Crie a chave com acesso Admin.'); process.exit(1); }
+              if (!r.ok) { console.log(`::error::Resposta inesperada da Apple: ${r.status}`); process.exit(1); }
+              const ids = (body.data || []).map(a => a.attributes.bundleId);
+              console.log('Chave aceite pela Apple. Apps na conta:', ids.join(', ') || '(nenhuma)');
+              if (!ids.includes('com.nefesh.life')) console.log('::warning::A app com.nefesh.life ainda não aparece no App Store Connect.');
+            });
+          EOF
       - name: Arquivar (assinatura automática pela chave da API)
         if: steps.check.outputs.ready == 'true'
         run: |
