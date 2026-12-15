@@ -209,6 +209,9 @@ export function Plan({ answers: a, isNew, go, onAdopt, onCancel, onReassess, ope
         <p className="small" style={{ margin: '10px 0 0' }}>
           {split.length > 1 ? split.map((x) => `${x.l}: ${dt(x.n)}`).join(' · ') : c.when}
         </p>
+        {currentLocale() === 'pt-BR' && Number(a.idade) < 19 && (
+          <p className="small key-warn" style={{ margin: '12px 0 0' }}>⚠️ No Brasil, o rótulo indica a Spirulina NEFESH para maiores de 19 anos. Antes de começar, fale com seu médico.</p>
+        )}
         <p className="small" style={{ margin: '14px 0 6px', opacity: 0.8 }}>Como vai tomar?</p>
         <FormatPicker />
         {!S.proDose && (c.aboveLabel || c.capped) && <LabelChoice gStudy={c.gStudy} label={PRODUCTS[c.format].dailyText} following={c.capped} />}
