@@ -19,6 +19,7 @@ import { notePremiumUse } from '../domain/analytics';
 import { KEYBOARD_DICTATION_HINT, keepScreenOn, listen, primeAudio, record, speak, speechSupported, stopSpeaking, takeListenRequest, transcribe, ttsSupported, shouldRecord, voiceLang, type Listening } from '../domain/voice';
 import { deviceId, PHOTO_API } from '../domain/photo';
 import { isIOS } from '../domain/push';
+import { isSim } from '../testDate';
 
 const STARTERS = [
   'Bebi 2 copos de água',
@@ -31,6 +32,7 @@ const STARTERS = [
 /** AI Coach por texto e voz. */
 export function Coach({ go }: { go: Nav }) {
   const { S, update, toast } = useStore();
+  const sim = isSim();
   const [hist, setHist] = useState<CoachMsg[]>(loadHistory);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,6 +87,7 @@ export function Coach({ go }: { go: Nav }) {
   };
 
   const send = async (raw: string, viaVoice = false) => {
+    if (sim) { toast('Modo simulação: o assistente está desligado.'); return; }
     const t = raw.trim();
     if (!t || busy) return;
     // escreveu com o microfone ligado: desliga-o
@@ -278,6 +281,7 @@ export function Coach({ go }: { go: Nav }) {
         <button className="chip sm" onClick={() => { primeAudio(); const t = daySummary(S); save([...hist, { role: 'assistant', text: `🔊 ${t}`, at: new Date().toISOString(), summary: true }]); speak(t, lang); }}>🔊 Resumo do meu dia</button>
       </div>
       {showMemory && <MemoryPanel />}
+      {sim && <p className="card small sim-panel" style={{ margin: '10px 0 0' }}>Modo simulação: o assistente fica desligado para não gastar IA. Nada do que escrever é enviado.</p>}
 
       {hist.length === 0 && (
         <section className="card hero coach-hero">
@@ -355,12 +359,13 @@ export function Coach({ go }: { go: Nav }) {
           send(text);
         }}
       >
-        <button type="button" className={`coach-mic sm ${listening ? 'on' : ''}`} style={micScale} onClick={startVoice} disabled={busy} aria-label={listening ? 'Parar de ouvir' : 'Falar'}>
+        <button type="button" className={`coach-mic sm ${listening ? 'on' : ''}`} style={micScale} onClick={startVoice} disabled={busy || sim} aria-label={listening ? 'Parar de ouvir' : 'Falar'}>
           <Icon name="mic" width={2} />
         </button>
         <textarea
           ref={inputRef}
           rows={2}
+          disabled={sim}
           value={text}
           maxLength={1200}
           placeholder={listening ? 'A ouvir… quando parar de falar, eu envio' : busy ? 'A pensar…' : 'Fale ou escreva… ex.: almocei frango com arroz'}
@@ -373,12 +378,13 @@ export function Coach({ go }: { go: Nav }) {
             }
           }}
         />
-        <button className="btn" disabled={busy || !text.trim()} aria-label="Enviar">Enviar</button>
+        <button className="btn" disabled={busy || sim || !text.trim()} aria-label="Enviar">Enviar</button>
       </form>
 
       <button
         className={`btn ${convoOn ? '' : 'ghost'} full convo-btn`}
         style={{ marginTop: 10 }}
+        disabled={sim}
         onClick={() => {
           if (convoOn) {
             setConvo(false);

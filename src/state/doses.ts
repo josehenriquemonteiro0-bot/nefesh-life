@@ -1,5 +1,5 @@
 import { todayKey } from '../domain/dates';
-import { inAdaptation, planFor, slotsFor } from '../domain/plan';
+import { inAdaptation, planFor, slotsFor, splitDose } from '../domain/plan';
 import { addDaysKey, shortDate } from '../domain/dates';
 import { applyDose } from '../domain/doses';
 import { pushRitualDone } from '../domain/push';
@@ -13,8 +13,10 @@ export function ritualJustDone(S: AppState, before: DayLog | undefined, after: D
   if (!took(S2, after) || took(S, before)) return null;
   if (S.notifications) pushRitualDone();
   const n = streak(S2);
+  const seq = `${n} ${n === 1 ? 'dia seguido' : 'dias seguidos'}`;
   const adapt = adaptationNote(S);
-  return `Ritual do dia cumprido. ${n} ${n === 1 ? 'dia seguido' : 'dias seguidos'}.${adapt ? ` ${adapt}` : ''}`;
+  if (adapt) return `Dose de adaptação tomada ✓ Ritual do dia cumprido: ${seq}. ${adapt}`;
+  return `Ritual do dia cumprido. ${seq}.`;
 }
 
 /** Semana de adaptação: a toma é metade da dose até ao 8.º dia (a fórmula não muda, só explicamos). */
@@ -23,7 +25,14 @@ export function adaptationNote(S: AppState, now = new Date()) {
   const full = planFor(S).caps;
   const half = Math.ceil(full / 2);
   if (half === full) return null;
-  return `Semana de adaptação: metade da dose até ${shortDate(addDaysKey(S.planStart, 7))}.`;
+  const until = shortDate(addDaysKey(S.planStart, 6));
+  const c = planFor(S);
+  const nowN = splitDose(half, S.ans?.goal, c.format).length;
+  const fullN = splitDose(full, S.ans?.goal, c.format).length;
+  const tomas = (k: number) => `${k} ${k === 1 ? 'toma' : 'tomas'}`;
+  return nowN < fullN
+    ? `Semana de adaptação: ${tomas(nowN)} por dia (metade da dose) até ${until}; depois passa a ${tomas(fullN)}.`
+    : `Semana de adaptação: metade da dose até ${until}; depois passa à dose completa.`;
 }
 
 const ofSlot = (label: string) => {

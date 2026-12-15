@@ -57,7 +57,7 @@ export function DayPanel({ go }: { go: Nav }) {
   const p = { spirulina: sl.length ? done / sl.length : 0, agua: goalW ? w / goalW : 0, desafio: ch && !ch.ended ? (chDone ? 1 : 0) : 0 };
   const adapt = adaptationNote(S);
   const val = {
-    spirulina: sl.length > 1 ? `${done}/${sl.length} doses` : `${done}/${sl.length}`,
+    spirulina: `${done}/${sl.length}${sl.length > 1 ? ' doses' : ''}${adapt ? ' · adaptação' : ''}`,
     agua: `${w}/${goalW}`,
     desafio: !ch || ch.ended ? '—' : chDone ? 'feito ✓' : 'a fazer',
   };

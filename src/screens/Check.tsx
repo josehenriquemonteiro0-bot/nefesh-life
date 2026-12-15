@@ -80,16 +80,18 @@ export function Check({ onSaved }: { onSaved: () => void }) {
           </div>
         </div>
       </section>
-      <button
-        className="btn full"
-        disabled={!complete}
-        onClick={() => {
-          toast('Check-in guardado.');
-          onSaved();
-        }}
-      >
-        Guardar check-in
-      </button>
+      <div className="sticky-save">
+        <button
+          className="btn full"
+          disabled={!complete}
+          onClick={() => {
+            toast('Check-in guardado.');
+            onSaved();
+          }}
+        >
+          Guardar check-in
+        </button>
+      </div>
     </>
   );
 }
