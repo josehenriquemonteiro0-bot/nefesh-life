@@ -446,6 +446,40 @@ function FriendRow({ f }: { f: Member & { id: string; today: string } }) {
   );
 }
 
+/** Muda o nome que os outros veem na comunidade (ranking, amigos, mural). */
+function NickEdit({ me }: { me: NonNullable<SocialState['me']> }) {
+  const { S, update, toast } = useStore();
+  const [busy, setBusy] = useState(false);
+  return (
+    <p className="small" style={{ marginTop: 0 }}>
+      O seu nome na comunidade: <b>{me.nick}</b>{' '}
+      <button
+        className="link small inline"
+        disabled={busy}
+        onClick={async () => {
+          const v = window.prompt('Que nome quer que os outros vejam? (2 a 24 letras)', me.nick);
+          const nick = v?.trim();
+          if (!nick || nick === me.nick) return;
+          if (nick.length < 2) return toast('Escolha um nome com pelo menos 2 letras.');
+          setBusy(true);
+          try {
+            await join(nick.slice(0, 24), S.avatar ?? me.avatar ?? undefined, me.evo);
+            update((d) => { d.community = { nick: nick.slice(0, 24), since: d.community?.since ?? todayKey() }; });
+            await refresh();
+            toast('Nome alterado na comunidade.');
+          } catch (e) {
+            toast((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        alterar
+      </button>
+    </p>
+  );
+}
+
 function FriendsView({ st }: { st: SocialState }) {
   const { toast } = useStore();
   const [code, setCode] = useState(() => new URLSearchParams(location.search).get('amigo') ?? '');
@@ -484,6 +518,7 @@ function FriendsView({ st }: { st: SocialState }) {
 
       <section className="card">
         <h2>Convidar e adicionar</h2>
+        <NickEdit me={me} />
         <p className="small" style={{ marginTop: 0 }}>O seu código: <code className="key" style={{ display: 'inline-block' }}>{me.code}</code></p>
         <div className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
           <a className="btn sm" href={whatsappShare(text)} target="_blank" rel="noopener">Convidar pelo WhatsApp</a>
