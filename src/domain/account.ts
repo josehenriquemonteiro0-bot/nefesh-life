@@ -124,6 +124,11 @@ export async function pull(): Promise<{ data: AppState | null; updatedAt: string
 export async function push(S: AppState) {
   const a = current;
   if (!a) return;
+  // nunca apagar uma conta com plano com um telemóvel sem plano (ex.: app acabada de instalar)
+  if (!S.ans) {
+    const cloud = await pull();
+    if (cloud.data?.ans) return;
+  }
   const updatedAt = S.updatedAt ?? new Date().toISOString();
   await call('guardar', { token: a.token, data: cloudCopy(S), updatedAt });
   patchAuth({ cloudAt: updatedAt, syncedAt: new Date().toISOString() });
