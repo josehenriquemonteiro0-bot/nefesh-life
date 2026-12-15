@@ -2,6 +2,9 @@ name: Equipa → perfis duplicados na comunidade
 
 # Ferramenta da equipa (só corre à mão, em Actions → Run workflow).
 # - "ver": lista os perfis da comunidade cujo nome contém o texto pedido (não muda nada).
+# - "juntar": a mesma pessoa tem dois perfis (duas contas). O perfil antigo (nome, foto, amigos, Circle,
+#   histórico) passa para a conta nova; o perfil novo desaparece. Na mesma semana fica o maior número de pontos.
+#   Os dados da troca estão em worker/admin/juntar-perfis.sql.
 # - "remover": tira UM perfil da comunidade (ranking, amigos, mural), como o "Sair da comunidade" da app.
 #   A conta e os dados do plano dessa pessoa NÃO são apagados.
 #   Por segurança, o nome escrito em "confirmar_nome" tem de ser igual ao nome do perfil.
@@ -10,20 +13,23 @@ on:
   workflow_dispatch:
     inputs:
       acao:
-        description: 'ver ou remover'
+        description: 'ver, juntar ou remover'
         required: true
         default: ver
         type: choice
-        options: [ver, remover]
+        options: [ver, juntar, remover]
       procurar:
         description: 'Texto do nome a procurar (para "ver")'
         required: false
         default: Isabela
       id:
-        description: 'ID do perfil a remover (para "remover")'
+        description: 'ID do perfil a remover, ou do perfil ANTIGO a manter (para "juntar")'
+        required: false
+      novo:
+        description: 'ID do perfil da conta NOVA (só para "juntar")'
         required: false
       confirmar_nome:
-        description: 'Nome exato desse perfil (para "remover")'
+        description: 'Nome exato do perfil indicado em "id"'
         required: false
 
 permissions:
@@ -41,6 +47,7 @@ jobs:
       ACAO: ${{ inputs.acao }}
       PROCURAR: ${{ inputs.procurar }}
       PID: ${{ inputs.id }}
+      NOVO: ${{ inputs.novo }}
       NOME: ${{ inputs.confirmar_nome }}
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +88,21 @@ jobs:
           GOT="$(q "SELECT nick FROM profiles WHERE id = '$PID'" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s)[0].results;process.stdout.write(r[0]?r[0].nick:'')})")"
           [ -n "$GOT" ] || { echo "::error::Não existe perfil com esse ID"; exit 1; }
           [ "$GOT" = "$NOME" ] || { echo "::error::O nome confirmado não é igual ao nome do perfil. Nada foi removido."; exit 1; }
+          if [ "$ACAO" = juntar ]; then
+            echo "$NOVO" | grep -Eq '^[A-Za-z0-9_-]{6,80}$' || { echo "::error::ID novo inválido"; exit 1; }
+            [ "$NOVO" != "$PID" ] || { echo "::error::Os dois IDs são iguais"; exit 1; }
+            NN="$(q "SELECT nick FROM profiles WHERE id = '$NOVO'" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s)[0].results;process.stdout.write(r[0]?r[0].nick:'')})")"
+            [ -n "$NN" ] || { echo "::error::Não existe perfil com o ID novo"; exit 1; }
+            sed -e "s/__ANTIGO__/$PID/g" -e "s/__NOVO__/$NOVO/g" admin/juntar-perfis.sql > "$RUNNER_TEMP/juntar.sql"
+            npx wrangler d1 execute nefesh-social --remote --file="$RUNNER_TEMP/juntar.sql" > /dev/null
+            q "SELECT p.id, p.nick AS nome, (SELECT count(*) FROM friends f WHERE f.a = p.id OR f.b = p.id) AS amizades,
+                 (SELECT tid FROM team_members t WHERE t.uid = p.id) AS circle,
+                 (SELECT points FROM weeks w WHERE w.id = p.id ORDER BY week DESC LIMIT 1) AS pontos_semana
+               FROM profiles p WHERE p.id IN ('$PID', '$NOVO')" \
+              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.table(JSON.parse(s)[0].results))"
+            echo "::notice::Perfis juntos: \"$GOT\" passou para a conta nova e \"$NN\" desapareceu."
+            exit 0
+          fi
           X="$PID"
           q "UPDATE teams SET owner = (SELECT uid FROM team_members m WHERE m.tid = teams.id AND m.uid <> '$X' ORDER BY joined LIMIT 1)
                WHERE owner = '$X' AND EXISTS (SELECT 1 FROM team_members m WHERE m.tid = teams.id AND m.uid <> '$X');
