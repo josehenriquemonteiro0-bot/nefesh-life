@@ -45,7 +45,7 @@ export const FEATURES = {
   // premium
   coach: { label: 'Assistente de voz NEFESH', tier: 'premium', enabled: true, freeDaily: AI_LIMITS.coach.free, freeNote: coachText(AI_LIMITS.coach.free) + ' por dia' },
   voz: { label: 'Voz: registos e conversa', tier: 'premium', enabled: true },
-  fotoPrato: { label: 'Registo de refeição por foto', tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.free, freeNote: fotoText(AI_LIMITS.foto.free) + ' por dia' },
+  fotoPrato: { label: 'Registo de refeição por foto', tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.freeWeek, freeNote: fotoText(AI_LIMITS.foto.freeWeek) + ' por semana' },
   lerPlano: { label: 'Leitura do plano do profissional com IA', tier: 'premium', enabled: true },
   treinoObjetivo: { label: 'Treino adaptado ao objetivo', tier: 'premium', enabled: true, freeNote: 'básico' },
   treinoCompleto: { label: 'Treino completo (séries, cargas, histórico)', tier: 'premium', enabled: true, freeNote: 'básico' },

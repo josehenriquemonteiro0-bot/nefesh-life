@@ -44,16 +44,16 @@ describe('AI Coach', () => {
     const calls: { system: { text: string }[] }[] = [];
     const client = fakeClient({ reply: 'Registei.', actions: [{ type: 'agua', value: 2, meal: '', intensity: '', title: '', items: [] }], suggest_professional: false }, calls);
     const limits = coachLimits({ TEST_MODE: 'false' });
-    expect(limits.device).toBe(5);
+    expect(limits.device).toBe(3);
     let r = await handleCoach({ messages: [{ role: 'user', text: 'bebi 2 copos' }], context: 'Objetivo: energia' }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     const b = await r.json();
-    expect(b).toMatchObject({ reply: 'Registei.', remaining: 4, limit: 5 });
+    expect(b).toMatchObject({ reply: 'Registei.', remaining: 2, limit: 3 });
     expect(b.actions[0]).toMatchObject({ type: 'agua', value: 2 });
     expect(calls[0].system[1].text).toContain('Objetivo: energia');
     for (let i = 0; i < 4; i++) await handleCoach({ messages: [{ role: 'user', text: 'oi' }] }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     r = await handleCoach({ messages: [{ role: 'user', text: 'oi' }] }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     expect(r.status).toBe(429);
     // na fase de teste o limite é largo
-    expect(coachLimits({ TEST_MODE: 'true' }).device).toBe(40);
+    expect(coachLimits({ TEST_MODE: 'true' }).device).toBe(20);
   });
 });

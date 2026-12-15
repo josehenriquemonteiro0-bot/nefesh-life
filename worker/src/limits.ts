@@ -34,6 +34,20 @@ export const cleanDeviceId = (id: unknown) => {
 
 const TTL = 60 * 60 * 48;
 
+/** Período de um contador: o dia (por omissão), a semana (de segunda a domingo) ou o mês. */
+export type Period = 'dia' | 'semana' | 'mes';
+export function periodKey(now: Date, period: Period) {
+  const day = dayKey(now);
+  if (period === 'mes') return `m${day.slice(0, 7)}`;
+  if (period === 'semana') {
+    const d = new Date(`${day}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return `s${d.toISOString().slice(0, 10)}`;
+  }
+  return day;
+}
+const ttlOf = (p: Period) => (p === 'mes' ? 60 * 60 * 24 * 33 : p === 'semana' ? 60 * 60 * 24 * 8 : TTL);
+
 /** `scope` separa contadores de serviços diferentes (fotos: '', planos: 'p'). */
 function keys(device: string, ip: string, day: string, scope = '') {
   return { d: `${scope}d:${day}:${device}`, i: `${scope}i:${day}:${ip}`, g: `${scope}g:${day}` };
@@ -44,8 +58,8 @@ async function read(store: CounterStore, k: string) {
 }
 
 /** Verifica se ainda há fotos disponíveis hoje (não conta). */
-export async function check(store: CounterStore, limits: Limits, device: string, ip: string, now = new Date(), scope = ''): Promise<LimitCheck> {
-  const k = keys(device, ip, dayKey(now), scope);
+export async function check(store: CounterStore, limits: Limits, device: string, ip: string, now = new Date(), scope = '', period: Period = 'dia'): Promise<LimitCheck> {
+  const k = keys(device, ip, periodKey(now, period), scope);
   const [d, i, g] = await Promise.all([read(store, k.d), read(store, k.i), read(store, k.g)]);
   const remaining = Math.max(0, limits.device - d);
   if (d >= limits.device) return { ok: false, remaining, reason: 'device' };
@@ -55,13 +69,13 @@ export async function check(store: CounterStore, limits: Limits, device: string,
 }
 
 /** Conta uma foto analisada com sucesso. Devolve quantas restam ao telemóvel. */
-export async function count(store: CounterStore, limits: Limits, device: string, ip: string, now = new Date(), scope = ''): Promise<number> {
-  const k = keys(device, ip, dayKey(now), scope);
+export async function count(store: CounterStore, limits: Limits, device: string, ip: string, now = new Date(), scope = '', period: Period = 'dia'): Promise<number> {
+  const k = keys(device, ip, periodKey(now, period), scope);
   const [d, i, g] = await Promise.all([read(store, k.d), read(store, k.i), read(store, k.g)]);
   await Promise.all([
-    store.put(k.d, String(d + 1), { expirationTtl: TTL }),
-    store.put(k.i, String(i + 1), { expirationTtl: TTL }),
-    store.put(k.g, String(g + 1), { expirationTtl: TTL }),
+    store.put(k.d, String(d + 1), { expirationTtl: ttlOf(period) }),
+    store.put(k.i, String(i + 1), { expirationTtl: ttlOf(period) }),
+    store.put(k.g, String(g + 1), { expirationTtl: ttlOf(period) }),
   ]);
   return Math.max(0, limits.device - d - 1);
 }

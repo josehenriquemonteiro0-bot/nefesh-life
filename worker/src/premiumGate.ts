@@ -15,8 +15,27 @@ import { BUNDLE_ID, PRODUCTS, isTrialTx, premiumOf, verifyTransaction } from './
 import type { DB } from './social';
 
 export const FREE_COACH_DAILY = AI_LIMITS.coach.free;
-/** 1 foto do prato por dia no plano grátis (amostra da função que mais encanta). */
-export const FREE_PHOTO_DAILY = AI_LIMITS.foto.free;
+/** Fotos do prato por semana no plano grátis (amostra da função que mais encanta). */
+export const FREE_PHOTO_WEEKLY = AI_LIMITS.foto.freeWeek;
+/** Teto mensal de uso justo no Premium. */
+export const PREMIUM_COACH_MONTH = AI_LIMITS.coach.premiumMonth;
+export const PREMIUM_PHOTO_MONTH = AI_LIMITS.foto.premiumMonth;
+export const FAIR_USE_MESSAGE = `Chegou ao uso justo do mês no Premium (${AI_LIMITS.coach.premiumMonth} mensagens e ${AI_LIMITS.foto.premiumMonth} fotos). Volta a abrir no dia 1. Pode continuar a registar pela lista, sem IA.`;
+
+/**
+ * Boas-vindas: nos primeiros dias desde o primeiro pedido à IA deste aparelho, o grátis tem os limites
+ * dos 7 dias grátis. Guarda só a data do primeiro pedido (apaga-se ao fim de 30 dias).
+ */
+export async function inWelcome(kv: KV, device: string, now = Date.now()) {
+  if (!device || device === 'sem-id') return false;
+  const key = `ia1:${device}`;
+  const first = Number(await kv.get(key)) || 0;
+  if (!first) {
+    await kv.put(key, String(now), { expirationTtl: 30 * 86400 });
+    return true;
+  }
+  return now - first < AI_LIMITS.welcomeDays * 86400000;
+}
 /** Aparelhos diferentes por dia que podem usar o mesmo Premium (a pessoa, o telemóvel e o tablet, por exemplo). */
 export const MAX_DEVICES = 3;
 /** Durante os 7 dias grátis a IA tem limites mais baixos (custo controlado; quem paga tem os limites normais). */

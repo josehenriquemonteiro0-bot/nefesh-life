@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { FEATURES, TEST_MODE, canAccess, dailyQuota, premiumOf, type Feature } from '../domain/features';
-import { AI_LIMITS, coachText, fotoText } from '../domain/aiLimits';
+import { AI_LIMITS, FAIR_USE_LINE, WELCOME_LINE, coachText, fotoText } from '../domain/aiLimits';
 import { freeLeft } from '../domain/aiUsage';
 import { PLANS, REF_PRICES, annualDeal, money, premiumFromStore, rememberStoreProof, type Plan } from '../domain/premium';
 import { legalUrl } from '../domain/platform';
@@ -26,7 +26,7 @@ const usePaywallOpen = () => useSyncExternalStore((f) => (subs.add(f), () => sub
 export const COMPARE: [string, string, string][] = [
   ['Ritual da Spirulina, check-in, água, jejum, receitas e comunidade', '✓', '✓'],
   ['Assistente de voz NEFESH', `${coachText(AI_LIMITS.coach.free)} por dia`, `${AI_LIMITS.coach.premium} por dia`],
-  ['Foto do prato com IA (calorias e macros)', `${fotoText(AI_LIMITS.foto.free)} por dia`, `${AI_LIMITS.foto.premium} por dia`],
+  ['Foto do prato com IA (calorias e macros)', `${fotoText(AI_LIMITS.foto.freeWeek)} por semana`, `${AI_LIMITS.foto.premium} por dia`],
   ['Treino', 'básico', 'completo: séries, cargas e progressão'],
   ['Sono', 'diário do sono', 'tendências, programa de 14 dias e Yoga Nidra'],
   ['Meditações', FEATURES.meditacao.freeNote ?? 'algumas', 'todas'],
@@ -39,6 +39,7 @@ export function CompareTable() {
     <table className="compare small">
       <thead><tr><th /><th>Grátis</th><th>Premium</th></tr></thead>
       <tbody>{COMPARE.map(([f, a, b]) => <tr key={f}><td>{f}</td><td>{a}</td><td>{b}</td></tr>)}</tbody>
+      <tfoot><tr><td colSpan={3} className="mute">{WELCOME_LINE} {FAIR_USE_LINE}</td></tr></tfoot>
     </table>
   );
 }
@@ -202,7 +203,7 @@ export function PremiumCard() {
         <p className="small mute" style={{ margin: 0 }}>Fase de testes: todas as funções estão abertas, sem assinatura.</p>
       ) : (
         <>
-          <p className="small mute" style={{ margin: '0 0 8px' }}>No plano grátis: {coachText(AI_LIMITS.coach.free)} ao assistente e {fotoText(AI_LIMITS.foto.free)} do prato por dia. O Premium abre tudo.</p>
+          <p className="small mute" style={{ margin: '0 0 8px' }}>No plano grátis: {coachText(AI_LIMITS.coach.free)} ao assistente por dia e {fotoText(AI_LIMITS.foto.freeWeek)} do prato por semana. O Premium abre tudo.</p>
           <button className="btn ghost sm" onClick={openPaywall}>Ver grátis × Premium</button>
         </>
       )}

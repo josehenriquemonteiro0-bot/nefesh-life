@@ -11,7 +11,7 @@ import { MemoryPanel, ProposalCard } from '../components/AssistantParts';
 import { commaDecimals, todayKey } from '../domain/dates';
 import { dailyQuota, TEST_MODE } from '../domain/features';
 import { AI_LIMITS, LIMITS_LINE, coachText } from '../domain/aiLimits';
-import { freeLeft, noteUse } from '../domain/aiUsage';
+import { freeLeft, freeLimit, noteUse } from '../domain/aiUsage';
 import { ritualJustDone } from '../state/doses';
 import { useStore } from '../state/store';
 import { requestBreath, requestMeditation } from '../domain/mind';
@@ -93,7 +93,7 @@ export function Coach({ go }: { go: Nav }) {
     const t = raw.trim();
     if (!t || busy) return;
     // plano grátis: as mensagens do dia acabaram
-    if (Number.isFinite(free) && freeLeft('coach') <= 0) { setErr(`Usou as ${coachText(AI_LIMITS.coach.free)} grátis de hoje. Amanhã há mais, ou assine o Premium para ${AI_LIMITS.coach.premium} por dia.`); openPaywall(); return; }
+    if (Number.isFinite(free) && freeLeft('coach') <= 0) { setErr(`Usou as ${coachText(freeLimit('coach').n)} grátis de hoje. Amanhã há mais, ou assine o Premium para ${AI_LIMITS.coach.premium} por dia.`); openPaywall(); return; }
     // escreveu com o microfone ligado: desliga-o
     if (!viaVoice && rec.current) {
       rec.current.abort();
@@ -427,7 +427,7 @@ export function Coach({ go }: { go: Nav }) {
         {TEST_MODE
           ? `Fase de teste: aberto a todos. Depois do lançamento: ${LIMITS_LINE.coach}.`
           : Number.isFinite(free)
-            ? `Plano grátis: ${quota ? Math.min(quota.remaining, freeLeft('coach')) : freeLeft('coach')} de ${coachText(free)} hoje. Premium: ${AI_LIMITS.coach.premium} por dia.`
+            ? `Plano grátis: ${quota ? Math.min(quota.remaining, freeLeft('coach')) : freeLeft('coach')} de ${coachText(freeLimit('coach').n)} hoje${freeLimit('coach').n > AI_LIMITS.coach.free ? ' (boas-vindas: primeiros dias com mais mensagens)' : ''}. Premium: ${AI_LIMITS.coach.premium} por dia.`
             : ''}
       </p>
       <p className="small mute" style={{ margin: '4px 0 0' }}>

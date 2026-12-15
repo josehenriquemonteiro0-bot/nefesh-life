@@ -17,8 +17,8 @@ describe('planos e feature flags', () => {
     expect(canAccess(expired, 'fotoPrato', false)).toBe(false);
   });
 
-  it('o AI Coach tem 5 mensagens grátis por dia', () => {
-    expect(dailyQuota(free, 'coach', false)).toBe(5);
+  it('o AI Coach tem 3 mensagens grátis por dia', () => {
+    expect(dailyQuota(free, 'coach', false)).toBe(3);
     expect(dailyQuota(sub, 'coach', false)).toBe(Infinity);
     expect(dailyQuota(free, 'voz', false)).toBe(0);
   });

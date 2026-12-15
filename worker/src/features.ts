@@ -18,7 +18,7 @@ export const SERVER_FEATURES: Record<string, { tier: Tier; enabled: boolean; fre
   planosProfissional: { tier: 'free', enabled: true },
   coach: { tier: 'premium', enabled: true, freeDaily: AI_LIMITS.coach.free },
   voz: { tier: 'premium', enabled: true },
-  fotoPrato: { tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.free },
+  fotoPrato: { tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.freeWeek },
   lerPlano: { tier: 'premium', enabled: true },
   treinoObjetivo: { tier: 'premium', enabled: true },
   treinoCompleto: { tier: 'premium', enabled: true },

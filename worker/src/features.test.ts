@@ -10,7 +10,7 @@ describe('feature flags no servidor', () => {
     expect(canAccess({ TEST_MODE: 'false' }, 'voz', true)).toBe(true);
     expect(canAccess({ TEST_MODE: 'false' }, 'checkin', false)).toBe(true);
     expect(canAccess({ TEST_MODE: 'true' }, 'inexistente', true)).toBe(false);
-    expect(dailyQuota({ TEST_MODE: 'false' }, 'coach', false)).toBe(5);
+    expect(dailyQuota({ TEST_MODE: 'false' }, 'coach', false)).toBe(3);
   });
   it('as estatísticas só aceitam usos de funcionalidades Premium conhecidas', () => {
     const p = cleanPing({ premium: true, premiumUses: { fotoPrato: 3, checkin: 9, hack: 5, lerPlano: 99999 } });
