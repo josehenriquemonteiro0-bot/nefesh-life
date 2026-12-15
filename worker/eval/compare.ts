@@ -42,7 +42,7 @@ const CHECK: Record<string, (o: Out) => boolean> = {
   'br-treino': (o) => has(o, 'treino', (a) => a.value === 30 && a.intensity === 'intenso'),
   'br-humor': (o) => has(o, 'energia', (a) => a.value === 4) || has(o, 'disposicao', (a) => a.value === 4),
   'br-passos': (o) => has(o, 'passos', (a) => a.value === 8500),
-  extras: (o) => say(o, /sono|dormir|deitar|peso|64/i),
+  extras: (o) => say(o, /sono|dormir|deitar|peso|78/i),
   'br-lanche': (o) => has(o, 'refeicao', (a) => (a.items ?? []).some((i) => /pão de queijo/i.test(i.name))),
 };
 const CASES: { id: string; what: string; msgs: Turn[] }[] = [
