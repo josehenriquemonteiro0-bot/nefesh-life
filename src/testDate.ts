@@ -22,7 +22,9 @@ const PREFIX = 'sim:';
 const NOT_COPIED = ['nefesh-life-conta'];
 export const SIM_OFFLINE_MSG = 'Modo simulação: sem ligação ao servidor (assistente, foto do prato, comunidade e conta ficam desligados).';
 
-export const isTestCopy = () => typeof location !== 'undefined' && /nefesh-life-v2|localhost|127\.0\.0\.1/.test(location.hostname);
+/** Cópia de teste da web (v2 ou computador). Na app do iPhone o endereço também é "localhost", por isso fica de fora. */
+const nativeApp = () => typeof window !== 'undefined' && !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+export const isTestCopy = () => typeof location !== 'undefined' && !nativeApp() && /nefesh-life-v2|localhost|127\.0\.0\.1/.test(location.hostname);
 
 const hasStorage = typeof Storage !== 'undefined' && typeof localStorage !== 'undefined';
 const SP = hasStorage ? Storage.prototype : (null as unknown as Storage);
