@@ -7,7 +7,7 @@ a conta cria-se lá e funciona logo no iPhone.
 
 ## 1. Criar a conta (versão da família, no navegador)
 1. Abrir https://josehenriquemonteiro0-bot.github.io/nefesh-life/ → fazer a avaliação rápida (dados fictícios).
-2. **Perfil → Conta → Criar conta**: e-mail `revisao@nefeshglobal.com` e uma senha forte e nova (só para isto).
+2. **Perfil → Conta → Criar conta**: e-mail `apple.revisao@nefeshglobal.com` e uma senha forte e nova (só para isto).
    Guardar o **código de recuperação** que aparece.
 3. **Comunidade → Entrar** com o apelido `Revisão Apple`.
 
@@ -18,10 +18,10 @@ a conta cria-se lá e funciona logo no iPhone.
 
 ## 3. Página da equipa (com a palavra-passe da equipa)
 1. **NEFESH Life Pro → Ver profissionais** → aprovar `Conta de demonstração NEFESH`.
-2. **NEFESH Premium de cortesia** → `revisao@nefeshglobal.com` até `2027-12-31` → Guardar.
+2. **NEFESH Premium de cortesia** → `apple.revisao@nefeshglobal.com` até `2027-12-31` → Guardar.
 
 ## 4. (Opcional, ajuda a revisão) Um paciente de demonstração
-1. Noutro navegador (ou janela privada), criar `revisao.paciente@nefeshglobal.com` com dados fictícios.
+1. Noutro navegador (ou janela privada), criar `apple.paciente@nefeshglobal.com` com dados fictícios.
 2. No Pro da conta de revisão, copiar o **código de convite** do paciente e, na conta do paciente, entrar com ele.
 
 ## 5. App Store Connect
