@@ -183,7 +183,7 @@ Respostas coerentes com o que a app faz e com a Política de Privacidade.
 | **Compras → Histórico de compras** | Sim (códigos dos frascos de Spirulina registados e a assinatura NEFESH Premium: plano e data de fim) | Funcionalidade da app | Sim |
 | **Identificadores → ID do utilizador** | Sim (com conta) | Funcionalidade da app | Sim |
 | **Identificadores → ID do dispositivo** | Sim (identificador próprio da app, para os limites diários da IA) | Funcionalidade da app | Não |
-| **Dados de utilização → Interação com o produto** | Sim (estatísticas anónimas diárias, pode desligar; contagem diária dos pedidos à IA por função, com um código irreversível) | Análises | Não |
+| **Dados de utilização → Interação com o produto** | Sim (estatísticas anónimas diárias, só com consentimento (desligadas por omissão); contagem diária dos pedidos à IA por função, com um código irreversível) | Análises | Não |
 | **Diagnóstico → Dados de falhas** | Sim (avisos anónimos de erro: mensagem, ecrã, versão) | Funcionalidade da app | Não |
 
 **Não recolhidos:** localização (o GPS dos treinos fica no telemóvel), contactos, histórico de navegação/pesquisa,

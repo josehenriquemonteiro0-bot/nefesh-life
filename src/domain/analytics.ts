@@ -106,7 +106,7 @@ function environment(): { installed: boolean; platform: Ping['platform'] } {
 /** Envia o resumo do dia, no máximo uma vez por dia. Falhas são ignoradas. */
 export async function sendDailyPing(S: AppState) {
   try {
-    if (S.stats === false || S.sample) return;
+    if (S.stats !== true || S.sample) return; // só com consentimento explícito
     // uma vez por dia, e de novo no dia em que a pessoa conclui a primeira avaliação
     const mark = `${todayKey()}:${S.ans ? 1 : 0}:${S.consents?.rd?.on ? 1 : 0}`;
     if (localStorage.getItem(SENT_KEY) === mark) return;

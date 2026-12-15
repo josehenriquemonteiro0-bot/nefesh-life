@@ -47,7 +47,7 @@ export function PrivacyCard() {
       </label>
 
       <label className="consent-row">
-        <input type="checkbox" checked={S.stats !== false} onChange={(e) => update((d) => { d.stats = e.target.checked; })} />
+        <input type="checkbox" checked={S.stats === true} onChange={(e) => update((d) => { d.stats = e.target.checked; })} />
         <span className="small">
           <b>Estatísticas anónimas de utilização</b> · opcional<br />
           <span className="mute">Sem cookies, sem nome, sem e-mail e sem dados de saúde: só contamos, uma vez por dia, que partes da app foram usadas.</span>

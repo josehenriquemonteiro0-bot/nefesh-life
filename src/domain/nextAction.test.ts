@@ -19,6 +19,18 @@ describe('próxima ação do dia', () => {
     const r = nextAction(S(), { doses: [true, true], water: 20, meals: { jantar: [meal] } }, at(21));
     expect(r.kind).toBe('checkin');
   });
+  it('nunca mostra uma hora que já passou: a toma fica "em atraso"', () => {
+    const r = nextAction(S(), {}, at(11));
+    expect(r).toMatchObject({ kind: 'dose', slot: 0, when: 'em atraso (era às 08:30)' });
+    expect(r.title).toMatch(/^Toma em atraso/);
+    expect(nextAction(S(), {}, at(8)).when).toBe('08:30');
+  });
+  it('com 2 tomas, diz qual é (dose 2 de 2)', () => {
+    const big = { ...S(), followLabel: false, ans: { goal: 'energia' as const, peso: 110, prior: 'regular' as const } };
+    const r = nextAction(big, { doses: [true], water: 20 }, at(12));
+    expect(r).toMatchObject({ kind: 'dose', slot: 1 });
+    expect(r.detail).toContain('dose 2 de 2');
+  });
   it('tudo feito', () => {
     expect(nextAction(S(), { doses: [true, true], water: 20, e: 4 }, at(17)).kind).toBe('feito');
   });
@@ -31,7 +43,8 @@ describe('próxima ação: medicação', () => {
     const S = { ...blankState(), ans: { goal: 'energia' as const, peso: 70 }, planStart: '2026-11-01', care: { meds: [{ id: 'm', name: 'Levotiroxina', kind: 'medicamento' as const, times: ['09:00'], active: true }] } };
     const at = new Date('2026-11-20T09:30:00');
     const l = { doses: [true, true], water: 9 };
-    expect(nextAction(S, l, at)).toMatchObject({ kind: 'med', med: 'm@09:00', title: 'Levotiroxina', when: '09:00' });
+    expect(nextAction(S, l, at)).toMatchObject({ kind: 'med', med: 'm@09:00', title: 'Em atraso: Levotiroxina', when: 'em atraso (era às 09:00)' });
+    expect(nextAction(S, l, new Date('2026-11-20T09:10:00'))).toMatchObject({ title: 'Levotiroxina', when: '09:00' });
     expect(nextAction(S, { ...l, meds: { 'm@09:00': true } }, at).kind).not.toBe('med');
     expect(nextAction(S, l, new Date('2026-11-20T13:30:00')).kind).not.toBe('med'); // mais de 3 h depois
   });

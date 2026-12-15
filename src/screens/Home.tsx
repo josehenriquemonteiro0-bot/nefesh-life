@@ -5,7 +5,6 @@ import { MonthCelebration, showMonth } from '../components/MonthCelebration';
 import { DayPanel, EnergyWeek, NextActionCard, TodayCarousel } from '../components/HomePanel';
 import { DiscoverCard, InsightCard, SmartShortcuts } from '../components/SmartHome';
 import { CARD_LABEL, collapsedCards, noteCard, type HomeCardId } from '../domain/smart';
-import { testDays } from '../testDate';
 import { homeVisibility } from '../domain/firstWeek';
 import { QUIZ } from '../domain/onboarding';
 import { Bar, Glass, Ring } from '../components/Charts';
@@ -253,8 +252,7 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
   return (
     <>
       <SampleBanner onReset={onReset} />
-      {testDays() > 0 && <p className="small warn" style={{ margin: '0 0 6px' }}>🧪 Modo de teste: a data está avançada {testDays()} {testDays() === 1 ? 'dia' : 'dias'} (Perfil → Voltar a hoje).</p>}
-      <p className="mute small" style={{ margin: 0 }}>{longToday()} · dia {day} do ritual</p>
+      <p className="mute small" style={{ margin: 0 }}>{`${longToday()} · dia ${day} do ritual`}</p>
       <h1>{greeting()}{S.ans.name ? `, ${S.ans.name}` : ''}</h1>
 
       {showMonth(S) && <MonthCelebration />}

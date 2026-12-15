@@ -153,7 +153,7 @@ export function Plan({ answers: a, isNew, go, onAdopt, onCancel, onReassess, ope
         </div>
         {prov.length > 0 && (
           <p className="small" style={{ margin: '0 0 6px', opacity: 0.85 }}>
-            Índice provisório: {AREAS.filter(([k]) => prov.includes(k)).map(([, t]) => t.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')} {prov.length === 1 ? 'completa-se' : 'completam-se'} com as perguntas do dia, a partir de amanhã.
+            {`Índice provisório: ${AREAS.filter(([k]) => prov.includes(k)).map(([, t]) => t.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')} ${prov.length === 1 ? 'completa-se' : 'completam-se'} com as perguntas do dia, a partir de amanhã.`}
           </p>
         )}
         <Radar sc={sc} prev={prev} />

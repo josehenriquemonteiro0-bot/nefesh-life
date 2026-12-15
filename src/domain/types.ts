@@ -244,7 +244,7 @@ export interface AppState {
   avatar?: string;
   /** última alteração (ISO), para sincronizar com a conta */
   updatedAt?: string;
-  /** false quando a pessoa desliga as estatísticas anónimas */
+  /** true só quando a pessoa liga as estatísticas anónimas (desligadas por omissão) */
   stats?: boolean;
   /** prevenção (última data de cada check-up/rastreio/vacina), análises, consultas e medicação */
   care?: {

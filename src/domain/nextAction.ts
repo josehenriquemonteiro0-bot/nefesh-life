@@ -42,10 +42,19 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   // 1. a toma de Spirulina devida (ou a primeira, de manhã)
   const due = slots.findIndex((s, i) => !doses[i] && h >= slotHour(s.l) - 1);
   const slotTime = (i: number) => (i === 0 && S.reminder ? S.reminder : `${String(slotHour(slots[i].l)).padStart(2, '0')}:00`);
-  if (due >= 0) return { kind: 'dose', slot: due, title: `Tomar a Spirulina (${slots[due].l.toLowerCase()})`, detail: 'Um toque para marcar. É o centro do seu ritual.', when: slotTime(due) };
+  // nunca mostra uma hora que já passou como "a seguir": passa a "em atraso"
+  const late = (t: string) => h - (Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60) > 0.25;
+  const total = slots.length;
+  const ofN = (i: number) => (total > 1 ? ` · dose ${i + 1} de ${total}` : '');
+  if (due >= 0) {
+    const t = slotTime(due);
+    return late(t)
+      ? { kind: 'dose', slot: due, title: `Toma em atraso: Spirulina (${slots[due].l.toLowerCase()})`, detail: `Ainda vai a tempo${ofN(due)}. Um toque para marcar quando tomar.`, when: `em atraso (era às ${t})` }
+      : { kind: 'dose', slot: due, title: `Tomar a Spirulina (${slots[due].l.toLowerCase()})`, detail: `Um toque para marcar${ofN(due)}. É o centro do seu ritual.`, when: t };
+  }
   // 1b. medicação ou suplemento já na hora e ainda por tomar (até 3 horas depois)
   const med = medsToday(S, l, now).find((t) => t.due && !t.taken && h - (Number(t.time.slice(0, 2)) + Number(t.time.slice(3)) / 60) <= 3);
-  if (med) return { kind: 'med', med: med.key, title: med.med.name, detail: `${med.med.dose ? `${med.med.dose}. ` : ''}Um toque quando tomar.`, when: med.time };
+  if (med) return { kind: 'med', med: med.key, title: late(med.time) ? `Em atraso: ${med.med.name}` : med.med.name, detail: `${med.med.dose ? `${med.med.dose}. ` : ''}Um toque quando tomar.`, when: late(med.time) ? `em atraso (era às ${med.time})` : med.time };
   // 2. água atrasada face ao ritmo do dia (das 8h às 22h)
   const goal = planFor(S).water;
   const expected = Math.floor((goal * Math.min(1, Math.max(0, (h - 8) / 14))));
@@ -75,7 +84,7 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   }
   // 5. a toma que ainda falta mais tarde
   const later = slots.findIndex((_, i) => !doses[i]);
-  if (later >= 0) return { kind: 'dose', slot: later, title: `Spirulina (${slots[later].l.toLowerCase()})`, detail: 'Pode marcar já, se tomou.', when: slotTime(later) };
+  if (later >= 0) return { kind: 'dose', slot: later, title: `Spirulina (${slots[later].l.toLowerCase()})`, detail: `Pode marcar já, se tomou${ofN(later)}.`, when: late(slotTime(later)) ? `em atraso (era às ${slotTime(later)})` : slotTime(later) };
   if (chOpen) return { kind: 'desafio', title: MICRO[chOpen.c.area].title, detail: `Desafio da semana · dia ${chOpen.day} de 7. Pode marcar já, se fez.`, when: CH_TIME[chOpen.c.area].when };
   return { kind: 'feito', title: 'Tudo em dia por agora 🎉', detail: 'Bom trabalho. Volte mais logo.' };
 }

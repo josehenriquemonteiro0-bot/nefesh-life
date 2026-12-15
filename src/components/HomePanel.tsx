@@ -15,7 +15,7 @@ import { activityStreak } from '../domain/points';
 import { nextReassessment } from '../domain/progress';
 import { weeklyReport } from '../domain/weekReport';
 import { useStore } from '../state/store';
-import { useDoseToggle } from '../state/doses';
+import { adaptationNote, useDoseToggle } from '../state/doses';
 import { learnedNext, nextPlanMeal, skipRoutine } from '../domain/smart';
 import { PlanMealSheet } from './PlanMealSheet';
 import { savePlanMeal } from '../domain/planMeal';
@@ -55,8 +55,9 @@ export function DayPanel({ go }: { go: Nav }) {
   const trend = indexTrend(S);
   const streak = activityStreak(S);
   const p = { spirulina: sl.length ? done / sl.length : 0, agua: goalW ? w / goalW : 0, desafio: ch && !ch.ended ? (chDone ? 1 : 0) : 0 };
+  const adapt = adaptationNote(S);
   const val = {
-    spirulina: `${done}/${sl.length}`,
+    spirulina: sl.length > 1 ? `${done}/${sl.length} doses` : `${done}/${sl.length}`,
     agua: `${w}/${goalW}`,
     desafio: !ch || ch.ended ? '—' : chDone ? 'feito ✓' : 'a fazer',
   };
@@ -86,6 +87,7 @@ export function DayPanel({ go }: { go: Nav }) {
           🔥 {streak === 0 && bestStreak(S) > 0 ? 'recomece hoje' : `${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}`}
           {trend.from !== null && trend.from !== trend.now && <> · Índice: início {trend.from}, hoje <b className="ink">{trend.now}</b></>}
         </p>
+        {adapt && <p className="small mute lg-foot" style={{ marginTop: 2 }}>🌱 {adapt}</p>}
       </div>
     </section>
   );
