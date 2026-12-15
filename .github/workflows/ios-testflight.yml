@@ -27,7 +27,7 @@ concurrency:
 jobs:
   testflight:
     # as máquinas Mac M1+ (arm64) do GitHub andam esgotadas; as Intel também assinam e enviam
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
