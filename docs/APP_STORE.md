@@ -175,6 +175,7 @@ Respostas coerentes com o que a app faz e com a Política de Privacidade.
 | Tipo de dado (Apple) | Recolhido? | Para quê | Ligado à pessoa? |
 |---|---|---|---|
 | **Informação de contacto → E-mail** | Sim (só com conta) | Funcionalidade da app; Publicidade ou marketing do programador (só se aceitar e-mails) | Sim |
+| **Informação de contacto → Número de telefone** | Sim (só no Pro: contacto público opcional do profissional no diretório) | Funcionalidade da app | Sim |
 | **Informação de contacto → Nome** | Sim (com conta: nome na ficha e apelido na comunidade) | Funcionalidade da app | Sim |
 | **Saúde e fitness → Saúde** | Sim (com conta ou com um profissional do Pro: peso, medidas, condições, medicação, análises, ciclo; e o que o paciente envia ao profissional: ficha de saúde, sintomas semanais, resumo partilhado, diário do sono; e a ficha e os exames que o profissional regista) | Funcionalidade da app | Sim |
 | **Informações sensíveis** | Sim (com conta: a resposta sobre a reflexão cristã diária, que pode revelar convicção religiosa) | Funcionalidade da app | Sim |
@@ -189,7 +190,7 @@ Respostas coerentes com o que a app faz e com a Política de Privacidade.
 
 **Não recolhidos:** localização (o GPS dos treinos fica no telemóvel), contactos, histórico de navegação/pesquisa,
 dados financeiros.
-Fotos de pratos, receitas, análises e relatórios enviados à IA são processados e **não ficam guardados**
+Fotos de pratos, receitas, análises e relatórios enviados à IA são processados e **não ficam guardados**; o mesmo para o áudio do assistente de voz, transcrito no servidor e descartado
 (não contam como "recolhidos" pela definição da Apple).
 
 ---
