@@ -22,7 +22,7 @@ export const TOUR: Step[] = [
   { tab: 'quiz', target: 'saude-tabs', title: 'Saúde', text: 'Toda a sua saúde num só separador: Plano, Nutrição, Treino, Sono, Mente, Corpo, Cuidados (medicação, prevenção e análises) e Ciclo. Toque nos ícones de cima para mudar.' },
   { tab: 'nutri', target: 'foto-prato', title: 'Fotografe o prato', text: 'A IA estima os alimentos e as calorias. Aqui também carrega o plano do seu nutricionista e encontra as receitas.' },
   { tab: 'treino', target: 'treino-onde', title: 'Treine onde quiser', text: 'Com o plano do seu personal, no ginásio ou em casa, com exercícios animados. Escolha o nível: iniciante ou intermediário.' },
-  { tab: 'home', target: 'nav-coach', title: 'NEFESH Voice Assistant', text: 'O botão do centro: toque e fale (ou escreva) como falaria com um amigo ("bebi 2 copos", "almocei frango com arroz"). O assistente regista por si e responde com uma sugestão.' },
+  { tab: 'home', target: 'nav-coach', title: 'Assistente de voz NEFESH', text: 'O botão do centro: toque e fale (ou escreva) como falaria com um amigo ("bebi 2 copos", "almocei frango com arroz"). O assistente regista por si e responde com uma sugestão.' },
   { tab: 'evo', target: 'spirulina-voce', title: 'A sua evolução', text: 'Aqui vê como se sente nos dias com e sem ritual, o antes e depois das reavaliações e o relatório em PDF.' },
   { tab: 'social', target: 'comunidade', title: 'Comunidade', text: 'Pontos, ligas semanais, o NEFESH 21 Day Reset, Circles com a família e os amigos, parceiro de ritual e momentos com foto. Juntos é mais fácil.' },
   { tab: 'home', target: 'perfil', title: 'O seu perfil', text: 'Conta, notificações, lembrete da toma, frascos, reavaliação e o tutorial outra vez, se precisar. Bom ritual! 🌿' },
@@ -130,7 +130,7 @@ export function GuidedTour({ go, onClose, steps = TOUR }: { go: Nav; onClose: ()
 
 /** Dica curta na primeira visita a cada separador (fecha-se com um toque e não volta). */
 export const TAB_TIPS: Partial<Record<Tab, string>> = {
-  mente: 'Como está o humor e o stress? Uma pausa de respiração de 2 a 5 minutos e três coisas boas do dia fazem diferença. O NEFESH Voice Assistant também guia uma pausa.',
+  mente: 'Como está o humor e o stress? Uma pausa de respiração de 2 a 5 minutos e três coisas boas do dia fazem diferença. O Assistente de voz NEFESH também guia uma pausa.',
   corpo: 'Peso e medidas uma vez por semana: veja a tendência mês a mês. As fotos de progresso ficam só neste telemóvel.',
   cuidados: 'A sua medicação com lembretes, os check-ups e vacinas para a sua idade, as análises com a evolução e as consultas. Tudo vai no relatório para o médico.',
   ciclo: 'Ciclo menstrual, gravidez ou menopausa, ligados à sua energia e ao sono. Fica só no telemóvel e na sua conta.',

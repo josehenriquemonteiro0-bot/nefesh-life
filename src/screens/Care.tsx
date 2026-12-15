@@ -511,7 +511,7 @@ function RemindersCard() {
           <button className="x" aria-label="Apagar lembrete" onClick={() => update((d) => { d.reminders = (d.reminders ?? []).filter((x) => x.id !== r.id); })}>×</button>
         </div>
       ))}
-      <p className="small mute" style={{ margin: '8px 0 0' }}>Combinados com o NEFESH Voice Assistant. Chegam como notificação à hora marcada.</p>
+      <p className="small mute" style={{ margin: '8px 0 0' }}>Combinados com o Assistente de voz NEFESH. Chegam como notificação à hora marcada.</p>
     </section>
   );
 }

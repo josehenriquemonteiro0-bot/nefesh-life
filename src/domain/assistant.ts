@@ -1,5 +1,5 @@
 /**
- * NEFESH Voice Assistant: ações que pedem confirmação (lembretes, consultas, desafios),
+ * Assistente de voz NEFESH: ações que pedem confirmação (lembretes, consultas, desafios),
  * ecrãs que o assistente pode abrir e o resumo falado do dia (feito na app, sem IA).
  */
 import type { CoachAction } from './coach';

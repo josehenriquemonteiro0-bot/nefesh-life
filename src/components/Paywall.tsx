@@ -22,7 +22,7 @@ const usePaywallOpen = () => useSyncExternalStore((f) => (subs.add(f), () => sub
 
 /** O que o Premium inclui hoje (só o que já existe na app). */
 const BENEFITS = [
-  `NEFESH Voice Assistant sem o limite de ${FEATURES.coach.freeDaily} mensagens por dia, por voz ou por escrito`,
+  `Assistente de voz NEFESH sem o limite de ${FEATURES.coach.freeDaily} mensagens por dia, por voz ou por escrito`,
   'Foto do prato: a IA estima os alimentos, as calorias e a proteína',
   'Leitura com IA do plano do seu nutricionista ou personal',
   'Treino completo: séries, cargas, histórico e progressão automática',
