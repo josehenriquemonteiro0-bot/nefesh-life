@@ -1,5 +1,5 @@
 /**
- * Avaliação lado a lado: o assistente (NEFESH Voice Assistant) e a foto do prato
+ * Avaliação lado a lado: o assistente (Assistente de voz NEFESH) e a foto do prato
  * com dois modelos, usando o mesmo código da app (handleCoach, analyzeMealPhoto).
  * Corre no GitHub Actions (workflow "Avaliação da IA"), com a chave guardada nos segredos.
  * Escreve o relatório em eval/relatorio.md.

@@ -18,10 +18,14 @@ export function guessLocale(nav = typeof navigator !== 'undefined' ? navigator.l
   return /^pt-PT/i.test(nav || '') ? 'pt-PT' : 'pt-BR';
 }
 
+/** O servidor (Worker) também usa este ficheiro: lá não há localStorage nem location. */
+type KV = { getItem(k: string): string | null; setItem(k: string, v: string): void };
+const store = () => (globalThis as { localStorage?: KV }).localStorage;
+
 /** Idioma escolhido (ou null se a pessoa ainda não escolheu). */
 export function storedLocale(): Locale | null {
   try {
-    const v = localStorage.getItem(KEY);
+    const v = store()?.getItem(KEY) ?? null;
     return v === 'pt-PT' || v === 'pt-BR' ? v : null;
   } catch {
     return null;
@@ -33,11 +37,12 @@ export const currentLocale = (): Locale => storedLocale() ?? guessLocale();
 /** Guarda a escolha. Recarrega a app para todos os textos mudarem de uma vez. */
 export function setLocale(l: Locale, reload = true) {
   try {
-    localStorage.setItem(KEY, l);
+    store()?.setItem(KEY, l);
   } catch {
     /* sem armazenamento */
   }
-  if (reload && typeof location !== 'undefined') location.reload();
+  const loc = (globalThis as { location?: { reload(): void } }).location;
+  if (reload && loc) loc.reload();
 }
 
 /** Texto no idioma escolhido (o texto da app está escrito em português de Portugal). */

@@ -277,7 +277,7 @@ export async function runSchedule(db: DB, store: KeyStore, now = new Date(), fet
       db, store, r.endpoint,
       cycle
         ? { title: r.text, body: 'Toque para ver na NEFESH.', tag: `nefesh-ciclo-${r.id}` }
-        : { title: `⏰ ${r.time} · ${r.text}`, body: 'Lembrete que combinou com o NEFESH Voice Assistant.', tag: `nefesh-lembrete-${r.id}` },
+        : { title: `⏰ ${r.time} · ${r.text}`, body: 'Lembrete que combinou com o Assistente de voz NEFESH.', tag: `nefesh-lembrete-${r.id}` },
       fetcher,
     );
     sent++;
