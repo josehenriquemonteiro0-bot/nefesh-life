@@ -18,6 +18,8 @@ Limites da Apple já verificados (caracteres entre parênteses).
 | Preço | Gratuito, com Premium por assinatura (compras dentro da app) |
 | Premium (Brasil) | R$ 39,90 por mês · R$ 249,90 por ano (7 dias grátis no anual) |
 | Premium (Portugal / euro) | 9,99 € por mês · 69,99 € por ano (7 dias grátis no anual) |
+| Premium (EUA) | US$ 9,99 por mês · US$ 69,99 por ano (7 dias grátis no anual) |
+| Países no lançamento | Brasil, Portugal e Estados Unidos (página da loja em português) |
 
 > Quando houver um domínio próprio (ex.: app.nefeshglobal.com), trocamos os URLs.
 
