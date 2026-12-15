@@ -3,6 +3,7 @@
  * Só corre na app nativa; na versão web as notificações continuam a vir do servidor (Web Push).
  */
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { isSim } from '../testDate';
 import type { LocalReminder } from '../domain/localReminders';
 import { isNative } from '../domain/platform';
 import { convertText } from '../i18n/locale';
@@ -22,7 +23,8 @@ export async function enableNativeNotifications(): Promise<string | null> {
 let last = '';
 /** Deixa agendado exatamente o que a lista diz (cancela o que sobrou de antes). */
 export async function syncNativeReminders(items: LocalReminder[]) {
-  if (!isNative()) return;
+  // modo simulação: os lembretes reais do iPhone ficam como estavam
+  if (!isNative() || isSim()) return;
   const mark = JSON.stringify(items);
   if (mark === last) return;
   try {

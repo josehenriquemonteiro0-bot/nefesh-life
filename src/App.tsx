@@ -60,6 +60,7 @@ import { savePendingCode, takePendingCode, useRedeemBottle } from './components/
 import { HealthConnectSheet } from './components/HealthConnect';
 import { Quiz, type QuizState } from './screens/Quiz';
 import { useStore } from './state/store';
+import { SimBanner } from './components/SimPanel';
 
 export type Tab = 'home' | 'quiz' | 'check' | 'nutri' | 'treino' | 'sono' | 'mente' | 'corpo' | 'cuidados' | 'ciclo' | 'saude' | 'coach' | 'evo' | 'recipes' | 'pros' | 'perfil' | 'conta' | 'social' | 'pro';
 export type Nav = (t: Tab) => void;
@@ -68,7 +69,7 @@ export type Nav = (t: Tab) => void;
 const TABS: [Tab, string, IconName][] = [
   ['home', 'Início', 'home'],
   ['saude', 'Saúde', 'heart'],
-  ['coach', 'Assistant', 'mic'],
+  ['coach', 'Assistente', 'mic'],
   ['evo', 'Evolução', 'evo'],
   ['social', 'Comunidade', 'pros'],
 ];
@@ -382,6 +383,7 @@ export function App() {
           </linearGradient>
         </defs>
       </svg>
+      <SimBanner />
       <div className="app">
         <header>
           <div className="logo">

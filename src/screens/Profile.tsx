@@ -4,7 +4,7 @@ import { LocaleCard } from '../components/LocalePicker';
 import { isNative } from '../domain/platform';
 import { enableNativeNotifications } from '../native/notify';
 import { HOME_PROGRESSIVE } from '../domain/firstWeek';
-import { TEST_DAYS_KEY, isTestCopy, testDays } from '../testDate';
+import { SimPanel } from '../components/SimPanel';
 import { useState } from 'react';
 import { Bar } from '../components/Charts';
 import { Icon } from '../components/Icon';
@@ -283,18 +283,7 @@ export function Profile({ startQuiz, replayIntro, openBottle, openReport, printR
         )}
       </section>
 
-      {isTestCopy() && (
-        <section className="card">
-          <h2 style={{ marginTop: 0 }}>🧪 Modo de teste</h2>
-          <p className="small mute" style={{ marginTop: 0 }}>Só na cópia de teste: avança a data da app para ver os próximos dias (pergunta do dia, cartões que abrem, insights). {testDays() ? <b>Agora: +{testDays()} {testDays() === 1 ? 'dia' : 'dias'}.</b> : 'Agora: hoje.'}</p>
-          <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-            {[1, 3].map((n) => (
-              <button key={n} className="btn ghost sm" onClick={() => { localStorage.setItem(TEST_DAYS_KEY, String(testDays() + n)); location.reload(); }}>+{n} {n === 1 ? 'dia' : 'dias'}</button>
-            ))}
-            {testDays() > 0 && <button className="btn sm" onClick={() => { localStorage.removeItem(TEST_DAYS_KEY); location.reload(); }}>Voltar a hoje</button>}
-          </div>
-        </section>
-      )}
+      <SimPanel />
 
       {openPro && (
         <section className="card">

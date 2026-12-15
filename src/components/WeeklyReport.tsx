@@ -8,6 +8,7 @@ import { notePremiumUse } from '../domain/analytics';
 import { addDaysKey, commaDecimals, shortDate, todayKey } from '../domain/dates';
 import { speak, stopSpeaking, ttsSupported, voiceLang } from '../domain/voice';
 import { useStore } from '../state/store';
+import { isSim } from '../testDate';
 
 /** Relatório semanal: índice de consistência, 5 áreas, o que a IA percebeu e uma prioridade. */
 /** Pedidos em curso por semana (sobrevivem a sair e voltar ao ecrã); 45 s no máximo. */
@@ -31,6 +32,10 @@ function askInsights(week: string, summary: string): Promise<string> {
 export function WeeklyReport() {
   const { S, update } = useStore();
   const r = weeklyReport(S);
+  // dias da semana em curso (até hoje) com algum registo: aparecem no próximo relatório
+  const today = todayKey();
+  const thisWeek = Array.from({ length: 7 }, (_, i) => addDaysKey(r.days[6], i + 1))
+    .filter((k) => k <= today && Object.keys(S.logs[k] ?? {}).length > 0).length;
   const full = canAccess(S, 'relatorioCompleto');
   const note = S.reportNotes?.[r.week];
   const [loading, setLoading] = useState(false);
@@ -40,7 +45,7 @@ export function WeeklyReport() {
   // marca o relatório como visto e pede "o que a IA percebeu" uma vez por semana
   useEffect(() => {
     if (S.reportSeen !== r.week) update((d) => { d.reportSeen = r.week; });
-    if (!full || note !== undefined || r.index === null || loading || S.sample) return;
+    if (!full || note !== undefined || r.index === null || loading || S.sample || isSim()) return;
     setLoading(true);
     setFailed(false);
     notePremiumUse('relatorioCompleto');
@@ -73,10 +78,19 @@ export function WeeklyReport() {
         <span className="small mute">{r.days[6] < todayKey() ? 'Semana passada · ' : ''}{shortDate(r.days[0])} – {shortDate(r.days[6])}</span>
       </div>
       {r.days[6] < todayKey() && (
-        <p className="small mute" style={{ margin: '4px 0 0' }}>O relatório desta semana ({shortDate(addDaysKey(r.days[6], 1))} – {shortDate(addDaysKey(r.days[6], 7))}) fica pronto no domingo às 18h.</p>
+        <p className="small mute" style={{ margin: '4px 0 0' }}>
+          {`O relatório desta semana (${shortDate(addDaysKey(r.days[6], 1))} – ${shortDate(addDaysKey(r.days[6], 7))}) fica pronto no domingo às 18h`}
+          {thisWeek > 0 ? ` e já conta ${thisWeek === 1 ? '1 dia com registos' : `${thisWeek} dias com registos`}, incluindo os de hoje.` : '.'}
+        </p>
       )}
       {r.index === null ? (
-        <p className="small mute" style={{ margin: '10px 0 0' }}>Ainda sem registos nesta semana. Marque a Spirulina, a água, o sono ou um treino e o relatório aparece aqui no domingo à noite.</p>
+        <p className="small mute" style={{ margin: '10px 0 0' }}>
+          {r.days[6] < todayKey()
+            ? (thisWeek > 0
+              ? 'A semana passada não tem registos, por isso ainda não há relatório. Os registos que fez esta semana entram no próximo, no domingo às 18h.'
+              : 'Ainda não há relatório. Marque a Spirulina, a água, o sono ou um treino e o primeiro relatório aparece no domingo às 18h.')
+            : 'Ainda sem registos nesta semana. Marque a Spirulina, a água, o sono ou um treino e o relatório aparece aqui.'}
+        </p>
       ) : (
         <>
           <div className="health" style={{ marginTop: 10 }}>
@@ -106,6 +120,8 @@ export function WeeklyReport() {
               <p className="small mute" style={{ margin: 0 }}>No Premium, a IA analisa a sua semana e liga os pontos entre o sono, a energia, o treino e a Spirulina.</p>
             ) : note ? (
               <p className="small" style={{ margin: 0 }}>{commaDecimals(note)}</p>
+            ) : isSim() ? (
+              <p className="small mute" style={{ margin: 0 }}>Modo simulação: a análise da IA fica desligada (nada é enviado).</p>
             ) : loading ? (
               <p className="small mute" style={{ margin: 0 }}>A analisar a sua semana…</p>
             ) : failed ? (

@@ -2,7 +2,10 @@
  * Ficheiros dos planos (nutricionista, treinador), guardados no IndexedDB do telemóvel.
  * O localStorage é pequeno demais para PDFs e folhas de cálculo.
  */
-const DB = 'nefesh-life-files';
+import { isSim } from '../testDate';
+
+/** No modo simulação os ficheiros vão para outra base de dados (os reais não mudam). */
+const DB = isSim() ? 'nefesh-life-files-sim' : 'nefesh-life-files';
 const STORE = 'files';
 
 function open(): Promise<IDBDatabase> {

@@ -3,6 +3,7 @@
  * Na web não há loja: a assinatura faz-se na app do iPhone e chega à web pela conta.
  */
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { isSim } from '../testDate';
 import { isNative } from '../domain/platform';
 import { PLANS, type StoreTransaction } from '../domain/premium';
 
@@ -29,7 +30,8 @@ const Store = registerPlugin<NefeshStorePlugin>('NefeshStore');
 
 export const storeAvailable = () => isNative();
 export const storeProducts = async () => (storeAvailable() ? (await Store.products({ ids: [PLANS.anual.id, PLANS.mensal.id] })).products : []);
-export const storeBuy = (id: string) => Store.purchase({ id });
+export const storeBuy = (id: string) =>
+  isSim() ? Promise.reject(new Error('Modo simulação: as compras estão desligadas.')) : Store.purchase({ id });
 export const storeEntitlements = async () => (storeAvailable() ? (await Store.entitlements()).transactions : []);
 export const storeRestore = async () => (await Store.restore()).transactions;
 export const storeManage = () => Store.manage();

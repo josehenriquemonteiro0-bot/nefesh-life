@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { APP_VERSION, whatsappLink } from '../domain/content';
+import { versionTap } from './SimPanel';
 import { backupFileName, makeBackup, readBackup } from '../domain/backup';
 import { blankState } from '../domain/sample';
 import { clearFiles } from '../domain/files';
@@ -118,7 +119,7 @@ export function DataCard({ startQuiz }: { startQuiz?: () => void }) {
       </div>
       {showPrivacy && <div style={{ marginTop: 12 }}><PrivacyText /></div>}
       <div className="row" style={{ marginTop: 14 }}>
-        <span className="small mute">Versão {APP_VERSION}</span>
+        <span className="small mute" onClick={versionTap}>Versão {APP_VERSION}</span>
         <button
           className="link small inline"
           style={{ color: 'var(--warn)' }}
