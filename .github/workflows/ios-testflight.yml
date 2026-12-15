@@ -139,8 +139,9 @@ jobs:
           fi
           codesign --force --sign - --entitlements ios/App/App/App.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q healthkit || { echo "::error::A app ficou sem o direito do HealthKit"; exit 1; }
-      - name: Enviar para o App Store Connect (TestFlight)
+      - name: Exportar o ficheiro .ipa (assinatura de distribuição)
         if: steps.check.outputs.ready == 'true'
+        timeout-minutes: 20
         run: |
           set -o pipefail
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
@@ -148,7 +149,7 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>automatic</string>
             <key>uploadSymbols</key><true/>
@@ -159,13 +160,22 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
-          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa 2>/dev/null | head -1)
-          if [ -n "$IPA" ]; then
-            mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$IPA" -d "$RUNNER_TEMP/ipa"
-            codesign -d --entitlements - "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null | grep -E "healthkit|application-identifier" || true
-          fi
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | grep -vE "^\s*$" | tail -40
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          ls -la "$IPA"
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$IPA" -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null | grep -q healthkit || { echo "::error::O .ipa ficou sem o direito do HealthKit"; exit 1; }
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+      - name: Enviar para o App Store Connect (TestFlight)
+        if: steps.check.outputs.ready == 'true'
+        timeout-minutes: 30
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          cp "$RUNNER_TEMP/asc/AuthKey.p8" ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal
+          rm -rf ~/.appstoreconnect/private_keys
           echo "::notice::Versão ${{ github.event.inputs.version || '1.0' }} (${{ github.run_number }}) enviada. Aparece no TestFlight depois do processamento da Apple (10–30 min)."
       - name: Apagar a chave
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        run: rm -rf "$RUNNER_TEMP/asc" ~/.appstoreconnect/private_keys
