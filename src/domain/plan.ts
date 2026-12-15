@@ -153,6 +153,9 @@ export function splitDose(caps: number, goal: Goal | undefined, format: ProductI
   ];
 }
 
+/** Nome da toma dentro de uma frase: " (manhã)" ou, quando o rótulo já tem parênteses, " na 1.ª refeição (almoço, 12:00)". */
+export const slotPhrase = (label: string) => (/\(/.test(label) ? ` ${label.charAt(0).toLowerCase()}${label.slice(1)}` : ` (${label.toLowerCase()})`);
+
 export const inAdaptation = (S: AppState, now = new Date()) =>
   !!S.ans && planFor(S).start && !!S.planStart && daysSince(S.planStart, now) < 7;
 

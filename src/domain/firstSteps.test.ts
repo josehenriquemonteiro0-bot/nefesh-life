@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstSteps } from './firstSteps';
+import { firstSteps, firstWeekPath } from './firstSteps';
 import { blankState } from './sample';
 
 const NOW = new Date('2026-11-24T12:00:00');
@@ -20,5 +20,21 @@ describe('Primeiros passos', () => {
   it('não aparece antes da avaliação nem nos dados de exemplo', () => {
     expect(firstSteps({ ...base(), ans: null } as never, NOW)).toBeNull();
     expect(firstSteps({ ...base(), sample: true } as never, NOW)).toBeNull();
+  });
+});
+
+describe('a sua primeira semana', () => {
+  const base = { ans: { goal: 'energia' as const }, sample: false, planStart: '2026-12-15', logs: {}, evals: [{ date: '2026-12-15', sc: {} as never }] };
+  it('no 1.º dia mostra o caminho, com o relatório do domingo', () => {
+    const w = firstWeekPath(base as never, new Date('2026-12-15T10:00:00'))!;
+    expect(w.day).toBe(1);
+    expect(w.next).toBe('compara');
+    expect(w.list.find((m) => m.id === 'relatorio')!.title).toContain('20/12');
+    expect(w.list.find((m) => m.id === 'compara')!.how).toBe('Faltam 2 check-ins');
+  });
+  it('conta os check-ins e sai depois do 8.º dia', () => {
+    const logs = { '2026-12-15': { e: 3 }, '2026-12-16': { e: 4 } };
+    expect(firstWeekPath({ ...base, logs } as never, new Date('2026-12-16T10:00:00'))!.next).toBe('insight');
+    expect(firstWeekPath(base as never, new Date('2026-12-24T10:00:00'))).toBeNull();
   });
 });

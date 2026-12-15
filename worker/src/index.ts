@@ -44,7 +44,7 @@ import { accessOf, logAccess, purgeAccess, tokenOf } from './accesslog';
 import * as appstore from './appstore';
 import * as crashes from './crashes';
 import { aiClient, purgeUsage, usageSummary } from './aiusage';
-import { FREE_COACH_DAILY, PREMIUM_MESSAGE, enforced, grantCourtesy, hasPremium } from './premiumGate';
+import { FREE_COACH_DAILY, PREMIUM_MESSAGE, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial } from './premiumGate';
 export { originAllowed };
 
 /** Tentativas falhadas de entrar e contas novas, por dia. */
@@ -699,7 +699,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
         const uid = await sessionUser(store, b.token);
         if (!uid) return json({ error: 'Entre na sua conta para ativar o Premium.' }, 401, h);
         if (!env.DB) return json({ premium: null }, 200, h);
-        return send(await appstore.savePremium(env.DB, uid, b.transactions));
+        return send(await appstore.savePremium(env.DB, uid, b.transactions, undefined, undefined, env.LIMITS as never));
       }
       if (action === 'apagar') {
         const uid = await sessionUser(store, b.token);
@@ -730,6 +730,8 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     const gated = enforced(env);
     const premium = gated ? await hasPremium(env.DB, env.LIMITS as never, body as never) : true;
     if (gated && !premium && !FREE_PATHS.has(path)) return json({ error: PREMIUM_MESSAGE, premium: true }, 402, h);
+    // 7 dias grátis: assistente e foto do prato com limites diários mais baixos
+    const trial = gated && premium && (path === '/coach' || path === '/') ? await inTrial(env.LIMITS as never, body as never) : false;
     // aviso automático de falha da app (anónimo)
     if (path === '/falha') {
       if (!env.DB) return new Response(null, { status: 204, headers: h });
@@ -773,7 +775,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     if (path === '/coach') {
       try {
         const client = aiClient(() => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), env.DB, 'coach', device, ctx);
-        return await handleCoach(body as Record<string, unknown>, env.LIMITS, premium ? coachLimits(env) : { device: FREE_COACH_DAILY, ip: FREE_COACH_DAILY * 4, global: 3000 }, client, env.MODEL?.trim() || 'claude-opus-5-5', device, ip, (b, st) => json(b, st, h));
+        return await handleCoach(body as Record<string, unknown>, env.LIMITS, trial ? { device: TRIAL_COACH_DAILY, ip: TRIAL_COACH_DAILY * 4, global: 3000 } : premium ? coachLimits(env) : { device: FREE_COACH_DAILY, ip: FREE_COACH_DAILY * 4, global: 3000 }, client, env.MODEL?.trim() || 'claude-opus-5-5', device, ip, (b, st) => json(b, st, h));
       } catch (err) {
         return apiError(err, h);
       }
@@ -796,7 +798,8 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
       }
     }
 
-    const limits = limitsOf(env);
+    const base = limitsOf(env);
+    const limits = trial ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
     const allowed = await check(env.LIMITS, limits, device, ip);
     if (!allowed.ok) return json({ error: LIMIT_MESSAGES[allowed.reason!], remaining: 0, limit: limits.device }, 429, h);
     const image = String(body.image ?? '');

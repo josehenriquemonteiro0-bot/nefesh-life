@@ -140,7 +140,14 @@ export interface AppleTransaction {
   signedDate: number;
   environment: string;
   type?: string;
+  /** 1 = oferta de introdução (o teste grátis de 7 dias da anual) */
+  offerType?: number;
+  offerDiscountType?: string;
 }
+
+/** Transação ainda dentro do teste grátis (oferta de introdução gratuita). */
+export const isTrialTx = (tx: Pick<AppleTransaction, 'offerType' | 'offerDiscountType'>) =>
+  tx.offerType === 1 && (!tx.offerDiscountType || tx.offerDiscountType === 'FREE_TRIAL');
 
 /** Verifica a JWS de uma transação; devolve o conteúdo ou um motivo de recusa. */
 export async function verifyTransaction(jws: string, rootSha256 = APPLE_ROOT_G3_SHA256): Promise<{ ok: true; tx: AppleTransaction } | { ok: false; why: string }> {
@@ -177,7 +184,7 @@ export async function premiumOf(db: DB, uid: string, now = Date.now()): Promise<
  * Recebe as transações do iPhone (compra nova ou "Restaurar compras") e atualiza o Premium da conta.
  * Uma assinatura só fica numa conta NEFESH de cada vez: a última que a apresenta fica com ela.
  */
-export async function savePremium(db: DB, uid: string, list: unknown, now = Date.now(), rootSha256 = APPLE_ROOT_G3_SHA256) {
+export async function savePremium(db: DB, uid: string, list: unknown, now = Date.now(), rootSha256 = APPLE_ROOT_G3_SHA256, kv?: { put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> }) {
   const items = (Array.isArray(list) ? list : []).slice(0, 10).map(String);
   let best: AppleTransaction | null = null;
   const refused: string[] = [];
@@ -196,6 +203,8 @@ export async function savePremium(db: DB, uid: string, list: unknown, now = Date
       .prepare('INSERT INTO premium (uid, product, otid, expires, env, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET product = excluded.product, otid = excluded.otid, expires = excluded.expires, env = excluded.env, updated = excluded.updated')
       .bind(uid, best.productId, String(best.originalTransactionId), new Date(best.expiresDate!).toISOString(), best.environment === 'Production' ? 'producao' : 'teste', at)
       .run();
+    // teste grátis: limites de IA mais baixos até ao fim do teste (marca na KV, apaga-se sozinha)
+    if (kv) await kv.put(`ptrial:u:${uid}`, isTrialTx(best) ? '1' : '0', { expirationTtl: Math.max(60, Math.ceil((best.expiresDate! - now) / 1000)) });
   }
   return { status: items.length && !best && refused.length === items.length ? 400 : 200, body: { premium: await premiumOf(db, uid, now), refused } };
 }

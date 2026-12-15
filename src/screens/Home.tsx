@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { FirstStepsCard } from '../components/FirstSteps';
+import { FirstStepsCard, FirstWeekCard } from '../components/FirstSteps';
 import { FastingMini } from '../components/Fasting';
 import { MonthCelebration, showMonth } from '../components/MonthCelebration';
 import { DayPanel, EnergyWeek, NextActionCard, TodayCarousel } from '../components/HomePanel';
@@ -257,6 +257,7 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
 
       {showMonth(S) && <MonthCelebration />}
       <FirstStepsCard go={go} />
+      <FirstWeekCard />
       <DayPanel go={go} />
       <NextActionCard go={go} />
       <SmartShortcuts go={go} />

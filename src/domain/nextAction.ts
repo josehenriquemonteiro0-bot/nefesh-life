@@ -2,7 +2,7 @@
  * Próxima ação do dia no Início: a coisa mais útil a fazer agora, pela hora e pelo que já foi feito.
  * Ordem: a toma de Spirulina em falta → a medicação da hora → a água atrasada → a refeição da hora → o check-in à noite → tudo feito.
  */
-import { planFor, slotsFor } from './plan';
+import { planFor, slotPhrase, slotsFor } from './plan';
 import type { AppState, DayLog } from './types';
 import { medsToday } from './meds';
 import { MICRO, challengeState } from './firstWeek';
@@ -54,8 +54,8 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   if (due >= 0) {
     const t = slotTime(due);
     return late(t)
-      ? { kind: 'dose', slot: due, title: `Toma em atraso: Spirulina (${slots[due].l.toLowerCase()})`, detail: `Ainda vai a tempo${ofN(due)}. Um toque para marcar quando tomar.`, when: `em atraso (era às ${t})` }
-      : { kind: 'dose', slot: due, title: `Tomar a Spirulina (${slots[due].l.toLowerCase()})`, detail: `Um toque para marcar${ofN(due)}. É o centro do seu ritual.`, when: t };
+      ? { kind: 'dose', slot: due, title: `Toma em atraso: Spirulina${slotPhrase(slots[due].l)}`, detail: `Ainda vai a tempo${ofN(due)}. Um toque para marcar quando tomar.`, when: `em atraso (era às ${t})` }
+      : { kind: 'dose', slot: due, title: `Tomar a Spirulina${slotPhrase(slots[due].l)}`, detail: `Um toque para marcar${ofN(due)}. É o centro do seu ritual.`, when: t };
   }
   // 1b. medicação ou suplemento já na hora e ainda por tomar (até 3 horas depois)
   const med = medsToday(S, l, now).find((t) => t.due && !t.taken && h - (Number(t.time.slice(0, 2)) + Number(t.time.slice(3)) / 60) <= 3);
@@ -89,7 +89,7 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   }
   // 5. a toma que ainda falta mais tarde
   const later = slots.findIndex((_, i) => !doses[i]);
-  if (later >= 0) return { kind: 'dose', slot: later, title: `Spirulina (${slots[later].l.toLowerCase()})`, detail: `Pode marcar já, se tomou${ofN(later)}.`, when: late(slotTime(later)) ? `em atraso (era às ${slotTime(later)})` : slotTime(later) };
+  if (later >= 0) return { kind: 'dose', slot: later, title: `Spirulina${slotPhrase(slots[later].l)}`, detail: `Pode marcar já, se tomou${ofN(later)}.`, when: late(slotTime(later)) ? `em atraso (era às ${slotTime(later)})` : slotTime(later) };
   if (chOpen) return { kind: 'desafio', title: MICRO[chOpen.c.area].title, detail: `Desafio da semana · dia ${chOpen.day} de 7. Pode marcar já, se fez.`, when: CH_TIME[chOpen.c.area].when };
   return { kind: 'feito', title: 'Tudo em dia por agora 🎉', detail: 'Bom trabalho. Volte mais logo.' };
 }

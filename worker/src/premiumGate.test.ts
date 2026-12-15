@@ -68,4 +68,23 @@ describe('Premium confirmado no servidor', () => {
     // com a raiz verdadeira da Apple, a cadeia de teste não passa
     expect(await pg.hasPremium(db, kv(), { premium: ok }, NOW)).toBe(false);
   });
+
+  it('7 dias grátis: marca o teste (sem conta e na conta) para limites de IA mais baixos', async () => {
+    const db = memoryDB();
+    const store = kv();
+    const tx = { bundleId: as.BUNDLE_ID, productId: 'com.nefesh.life.premium.anual', transactionId: '2', originalTransactionId: '2', expiresDate: NOW + 7 * 864e5, signedDate: NOW, environment: 'Sandbox', offerType: 1, offerDiscountType: 'FREE_TRIAL' };
+    const trial = await sign(tx);
+    expect(await pg.hasPremium(db, store, { premium: trial }, NOW, fx.rootSha256)).toBe(true);
+    expect(await pg.inTrial(store as never, { premium: trial })).toBe(true);
+    const paid = await sign({ ...tx, transactionId: '3', offerType: undefined, offerDiscountType: undefined });
+    expect(await pg.hasPremium(db, store, { premium: paid }, NOW, fx.rootSha256)).toBe(true);
+    expect(await pg.inTrial(store as never, { premium: paid })).toBe(false);
+    // na conta: ao sincronizar a compra fica a marca do teste; quando passa a paga, a marca sai
+    store.m.set(`s:${TOKEN}`, 'u-trial');
+    await as.savePremium(db, 'u-trial', [trial], NOW, fx.rootSha256, store);
+    expect(await pg.inTrial(store as never, { token: TOKEN })).toBe(true);
+    await as.savePremium(db, 'u-trial', [paid], NOW, fx.rootSha256, store);
+    expect(await pg.inTrial(store as never, { token: TOKEN })).toBe(false);
+    expect(as.isTrialTx({ offerType: 1, offerDiscountType: 'PAY_AS_YOU_GO' })).toBe(false);
+  });
 });

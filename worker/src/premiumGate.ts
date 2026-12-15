@@ -10,12 +10,15 @@
  * 5 mensagens grátis por dia.
  */
 import { sessionUser } from './account';
-import { BUNDLE_ID, PRODUCTS, premiumOf, verifyTransaction } from './appstore';
+import { BUNDLE_ID, PRODUCTS, isTrialTx, premiumOf, verifyTransaction } from './appstore';
 import type { DB } from './social';
 
 export const FREE_COACH_DAILY = 5;
 /** Aparelhos diferentes por dia que podem usar o mesmo Premium (a pessoa, o telemóvel e o tablet, por exemplo). */
 export const MAX_DEVICES = 3;
+/** Durante os 7 dias grátis a IA tem limites mais baixos (custo controlado; quem paga tem os limites normais). */
+export const TRIAL_COACH_DAILY = 15;
+export const TRIAL_PHOTO_DAILY = 5;
 export const PREMIUM_MESSAGE = 'Esta função faz parte do NEFESH Premium. Veja os planos no Perfil → NEFESH Premium.';
 
 interface KV {
@@ -61,6 +64,7 @@ export async function hasPremium(db: DB | undefined, kv: KV, body: { token?: unk
     until = ok && v.ok ? v.tx.expiresDate! : 0;
     otid = v.ok ? String(v.tx.originalTransactionId) : '';
     await kv.put(key, `${until}|${otid}`, { expirationTtl: 3600 });
+    if (ok && v.ok && isTrialTx(v.tx)) await kv.put(`ptrial:${key}`, '1', { expirationTtl: 3600 });
   }
   return until > now && deviceAllowed(kv, `t:${otid}`, device, now);
 }
@@ -71,4 +75,14 @@ export async function grantCourtesy(db: DB, uid: string, until: string, now = ne
     .prepare("INSERT INTO premium (uid, product, otid, expires, env, updated) VALUES (?, 'cortesia', ?, ?, 'cortesia', ?) ON CONFLICT(uid) DO UPDATE SET product = 'cortesia', otid = excluded.otid, expires = excluded.expires, env = 'cortesia', updated = excluded.updated")
     .bind(uid, `cortesia-${uid}`, `${until}T23:59:59.000Z`, now.toISOString())
     .run();
+}
+
+/** O Premium de quem pede está no teste grátis? (conta: marca guardada ao sincronizar; sem conta: a transação enviada) */
+export async function inTrial(kv: KV, body: { token?: unknown; premium?: unknown }): Promise<boolean> {
+  if (body.token) {
+    const uid = await sessionUser(kv as never, body.token);
+    if (uid && (await kv.get(`ptrial:u:${uid}`)) === '1') return true;
+  }
+  const jws = typeof body.premium === 'string' ? body.premium.slice(0, 20000) : '';
+  return !!jws && (await kv.get(`ptrial:pj:${await sha(jws)}`)) === '1';
 }

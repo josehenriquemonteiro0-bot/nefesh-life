@@ -67,7 +67,7 @@ export function daySummary(S: AppState, now = new Date()) {
   if (S.ans) {
     const sl = slotsFor(S, now);
     const missing = sl.filter((_, i) => !(l.doses ?? [])[i]);
-    parts.push(took(S, l, now) ? 'a Spirulina de hoje já está tomada' : `falta a Spirulina${missing.length ? ` (${missing.map((s) => s.l.toLowerCase()).join(' e ')})` : ''}`);
+    parts.push(took(S, l, now) ? 'a Spirulina de hoje já está tomada' : `falta a Spirulina${missing.length ? `: ${missing.map((s) => s.l.charAt(0).toLowerCase() + s.l.slice(1)).join(' e ')}` : ''}`);
     const goal = planFor(S).water;
     const w = l.water ?? 0;
     parts.push(w >= goal ? 'a água está na meta' : `faltam ${goal - w} copos de água`);

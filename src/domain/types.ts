@@ -152,6 +152,8 @@ export interface AppState {
   smart?: import('./smart').SmartState;
   /** já usou o assistente pelo menos uma vez (Primeiros passos) */
   usedCoach?: boolean;
+  /** escondeu o cartão "A sua primeira semana" no Início */
+  firstWeekHidden?: boolean;
   /** fechou o cartão Primeiros passos */
   firstStepsDone?: boolean;
   /** último insight da Evolução já visto (n.º de check-ins) */

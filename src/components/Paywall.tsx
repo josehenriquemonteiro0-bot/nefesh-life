@@ -154,7 +154,7 @@ function Paywall({ onClose }: { onClose: () => void }) {
             )}
             <p className="small mute" style={{ marginTop: 10 }}>
               {chosen.trial
-                ? `${chosen.trial} dias grátis, depois ${chosen.text} por ${plan === 'anual' ? 'ano' : 'mês'}. Se cancelar até 24 horas antes do fim do período grátis, não paga nada.`
+                ? `${chosen.trial} dias grátis, depois ${chosen.text} por ${plan === 'anual' ? 'ano' : 'mês'}. Se cancelar até 24 horas antes do fim do período grátis, não paga nada. Nos dias grátis, o assistente tem até 15 mensagens por dia e a foto do prato até 5 fotos por dia.`
                 : `${chosen.text} por ${plan === 'anual' ? 'ano' : 'mês'}.`}{' '}
               O pagamento é cobrado na sua conta Apple quando confirmar a compra. A assinatura renova automaticamente pelo mesmo preço e período, a menos que a cancele pelo menos 24 horas antes do fim do período, em {settings}.
             </p>

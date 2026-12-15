@@ -1,4 +1,4 @@
-import { FIRST_STEPS, firstSteps, type FirstStep } from '../domain/firstSteps';
+import { FIRST_STEPS, firstSteps, firstWeekPath, type FirstStep } from '../domain/firstSteps';
 import { requestListen } from '../domain/voice';
 import { useStore } from '../state/store';
 import type { Nav } from '../App';
@@ -36,6 +36,30 @@ export function FirstStepsCard({ go }: { go: Nav }) {
             <span className="fs-check" aria-hidden>{st.done[s.id] ? '✓' : ''}</span>
             <span className="fs-text"><b>{s.title}</b><small>{st.done[s.id] ? 'Feito' : s.how}</small></span>
             {!st.done[s.id] && <button className="btn sm" onClick={() => act(s.id)}>{s.id === 'ritual' ? 'Ver' : 'Fazer'}</button>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Início, dias 1 a 8: o que ganha e quando (comparação, insight, relatório e reavaliação). */
+export function FirstWeekCard() {
+  const { S, update } = useStore();
+  const w = firstWeekPath(S);
+  if (!w) return null;
+  return (
+    <section className="card first-week" aria-label="A sua primeira semana">
+      <div className="row">
+        <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>{`A sua primeira semana · dia ${w.day}`}</p>
+        <button className="link small inline" onClick={() => update((d) => { d.firstWeekHidden = true; })}>Esconder</button>
+      </div>
+      <p className="small mute" style={{ margin: '2px 0 8px' }}>O que vai receber, à medida que regista.</p>
+      <ol className="fw-list">
+        {w.list.map((m) => (
+          <li key={m.id} className={m.done ? 'ok' : m.id === w.next ? 'next' : ''}>
+            <span className="fs-check" aria-hidden>{m.done ? '✓' : ''}</span>
+            <span className="fs-text"><b>{m.title}</b><small>{m.how}</small></span>
           </li>
         ))}
       </ol>

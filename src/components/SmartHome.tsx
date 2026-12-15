@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Nav } from '../App';
-import { planFor } from '../domain/plan';
+import { planFor, slotPhrase } from '../domain/plan';
 import {
   MAX_FAV, SHORTCUTS, discoverOfWeek, insightOfDay, markDiscover, markInsightShown, moveFav, noteUse, rateInsight, shortcutOf, smartShortcuts, toggleFav,
   type ShortcutId,
@@ -39,7 +39,7 @@ function useRunShortcut(go: Nav) {
         const i = slots.findIndex((_, j) => !doses[j]);
         if (i < 0) { toast('As tomas de hoje já estão todas marcadas. 🌿'); return; }
         toggle(i);
-        toast(`Toma marcada (${slots[i].l.toLowerCase()}). 🌿`);
+        toast(`Toma marcada${slotPhrase(slots[i].l)}. 🌿`);
         return;
       }
       case 'respirar': start({ kind: 'respiracao', id: new Date().getHours() >= 21 ? '478' : 'coerencia', minutes: 5 }); return;
