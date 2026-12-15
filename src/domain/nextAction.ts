@@ -41,7 +41,12 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   const doses = l.doses ?? [];
   // 1. a toma de Spirulina devida (ou a primeira, de manhã)
   const due = slots.findIndex((s, i) => !doses[i] && h >= slotHour(s.l) - 1);
-  const slotTime = (i: number) => (i === 0 && S.reminder ? S.reminder : `${String(slotHour(slots[i].l)).padStart(2, '0')}:00`);
+  const slotTime = (i: number) => {
+    // jejum: a toma vai com a refeição, e o rótulo já traz a hora (ex.: "Na 1.ª refeição (almoço, 12:00)")
+    const inLabel = slots[i].l.match(/\b(\d{2}:\d{2})\b/)?.[1];
+    if (inLabel) return inLabel;
+    return i === 0 && S.reminder ? S.reminder : `${String(slotHour(slots[i].l)).padStart(2, '0')}:00`;
+  };
   // nunca mostra uma hora que já passou como "a seguir": passa a "em atraso"
   const late = (t: string) => h - (Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60) > 0.25;
   const total = slots.length;

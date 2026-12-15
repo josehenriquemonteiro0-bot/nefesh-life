@@ -25,6 +25,12 @@ describe('próxima ação do dia', () => {
     expect(r.title).toMatch(/^Toma em atraso/);
     expect(nextAction(S(), {}, at(8)).when).toBe('08:30');
   });
+  it('em jejum, a hora da toma é a da 1.ª refeição (não o lembrete da manhã)', () => {
+    const f = { ...S(), fasting: { on: true, protocol: '16:8', open: '12:00', spirulinaInWindow: true } } as unknown as AppState;
+    const r = nextAction(f, { water: 20 }, at(9));
+    expect(r.when).not.toBe('em atraso (era às 08:30)');
+    expect(r.when).toBe('12:00');
+  });
   it('com 2 tomas, diz qual é (dose 2 de 2)', () => {
     const big = { ...S(), followLabel: false, ans: { goal: 'energia' as const, peso: 110, prior: 'regular' as const } };
     const r = nextAction(big, { doses: [true], water: 20 }, at(12));
