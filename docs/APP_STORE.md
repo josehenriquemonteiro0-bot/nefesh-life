@@ -42,7 +42,7 @@ nutricionista,dieta,calorias,jejum intermitente,treino,meditação,sono,spirulin
 A NEFESH Life reúne num só app tudo o que cuida de você: alimentação, treino, sono, mente, corpo e cuidados de saúde. E deixa entrar quem acompanha você de perto: o seu nutricionista, personal trainer, médico ou terapeuta.
 
 ASSISTENTE DE VOZ
-• Fale como fala com uma pessoa: "almocei arroz, feijão e frango", "comecei o jejum até as 16h", "me lembre do exame na sexta". O NEFESH Voice Assistant registra por você.
+• Fale como você fala com uma pessoa: "almocei arroz, feijão e frango", "comecei o jejum até as 16h", "me lembre do exame na sexta". O Assistente de voz NEFESH registra por você.
 
 NUTRIÇÃO
 • Foto do prato: a inteligência artificial estima os alimentos, as calorias e a proteína.
@@ -114,7 +114,7 @@ nutricionista,dieta,calorias,jejum intermitente,treino,ginásio,meditação,sono
 A NEFESH Life junta numa só app tudo o que cuida de si: alimentação, treino, sono, mente, corpo e cuidados de saúde. E deixa entrar quem o acompanha de perto: o seu nutricionista, personal trainer, médico ou terapeuta.
 
 ASSISTENTE DE VOZ
-• Fale como fala com uma pessoa: "almocei arroz, feijão e frango", "comecei o jejum até às 16h", "lembra-me da análise na sexta". O NEFESH Voice Assistant regista por si.
+• Fale como fala com uma pessoa: "almocei arroz, feijão e frango", "comecei o jejum até às 16h", "lembra-me da análise na sexta". O Assistente de voz NEFESH regista por si.
 
 NUTRIÇÃO
 • Foto do prato: a inteligência artificial estima os alimentos, as calorias e a proteína.
