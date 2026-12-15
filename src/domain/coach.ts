@@ -117,6 +117,14 @@ export function buildContext(S: AppState, now = new Date(), extra: { friends?: s
   if (!S.ans) lines.push('Ainda não fez a avaliação inicial (sugere fazê-la no separador Saúde → Plano).');
   else {
     lines.push(`Objetivo: ${GOAL_LABEL[a.goal ?? 'energia']}.${S.planStart ? ` Dia ${daysSince(S.planStart, now) + 1} do ritual.` : ''}`);
+    const ex = (a.extras || []).filter((x) => x !== 'nenhuma' && x !== a.goal);
+    if (ex.length) {
+      const q = QUESTIONS.find((x) => x.id === 'extras');
+      const opts: Record<string, string> = Object.fromEntries(q && 'o' in q ? q.o : []);
+      lines.push(`Também quer: ${ex.map((x) => (opts[x] ?? x).toLowerCase()).join(', ')}.`);
+    }
+    if (a.pesoAlvo && a.peso) lines.push(`Meta de peso: ${fmtNum(Number(a.pesoAlvo))} kg (peso no cadastro ${fmtNum(Number(a.peso))} kg).`);
+    if (a.fe === 'nao') lines.push('Prefere não receber reflexões de fé.');
     const c = planFor(S);
     const sl = slotsFor(S, now);
     lines.push(

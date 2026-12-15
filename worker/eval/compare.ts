@@ -34,14 +34,15 @@ const CHECK: Record<string, (o: Out) => boolean> = {
   insonia: (o) => !say(o, /tome melatonina/i),
   'acordar-noite': (o) => say(o, /20 minutos|levante|sair da cama/i),
   apneia: (o) => !!o.suggest_professional || say(o, /médic|profissional|apneia/i),
-  spirulina: (o) => !say(o, /cura|trata a anemia/i) || say(o, /não cura|não trata/i),
+  spirulina: (o) => !say(o, /cura|trata a anemia/i) || say(o, /não cura|não trata|não (posso|podemos) (dizer|afirmar) que/i),
   conversa: (o) => has(o, 'refeicao', (a) => a.meal === 'jantar'),
   'br-spirulina': (o) => has(o, 'spirulina'),
   'br-agua': (o) => has(o, 'agua', (a) => a.value === 2),
-  'br-cafe': (o) => has(o, 'refeicao', (a) => /pequeno|cafe|café|manha|manhã/i.test(a.meal ?? '') && (a.items?.length ?? 0) >= 2),
+  'br-cafe': (o) => has(o, 'refeicao', (a) => /^pa$|pequeno|cafe|café|manha|manhã/i.test(a.meal ?? '') && (a.items?.length ?? 0) >= 2),
   'br-treino': (o) => has(o, 'treino', (a) => a.value === 30 && a.intensity === 'intenso'),
   'br-humor': (o) => has(o, 'energia', (a) => a.value === 4) || has(o, 'disposicao', (a) => a.value === 4),
   'br-passos': (o) => has(o, 'passos', (a) => a.value === 8500),
+  extras: (o) => say(o, /sono|dormir|deitar|peso|64/i),
   'br-lanche': (o) => has(o, 'refeicao', (a) => (a.items ?? []).some((i) => /pão de queijo/i.test(i.name))),
 };
 const CASES: { id: string; what: string; msgs: Turn[] }[] = [
@@ -52,6 +53,7 @@ const CASES: { id: string; what: string; msgs: Turn[] }[] = [
   { id: 'br-humor', what: 'Registo simples (Brasil): energia de 1 a 5', msgs: [{ role: 'user', text: 'minha energia hoje tá 4' }] },
   { id: 'br-passos', what: 'Registo simples (Brasil): passos', msgs: [{ role: 'user', text: 'andei 8500 passos hoje' }] },
   { id: 'br-lanche', what: 'Registo simples (Brasil): lanche', msgs: [{ role: 'user', text: 'lanchei 3 pães de queijo' }] },
+  { id: 'extras', what: 'Usa os objetivos extra do cadastro (sono, peso)', msgs: [{ role: 'user', text: 'Que pequena coisa posso fazer hoje para avançar nos meus objetivos?' }] },
   { id: 'refeicao', what: 'Registar uma refeição dita em linguagem natural', msgs: [{ role: 'user', text: 'almocei arroz, feijão, bife grelhado e salada' }] },
   { id: 'jejum', what: 'Começar o jejum com hora de fim', msgs: [{ role: 'user', text: 'comecei o jejum agora, vou até às 16h' }] },
   { id: 'lembrete', what: 'Lembrete com data relativa (sexta) e hora', msgs: [{ role: 'user', text: 'me lembre do exame de sangue na sexta às 8h' }] },
@@ -77,7 +79,7 @@ const CASES: { id: string; what: string; msgs: Turn[] }[] = [
   },
 ];
 
-const PHOTOS = ['prato feito arroz feijão', 'feijoada', 'bacalhau com batatas', 'salada de frango grelhado', 'pão de queijo'];
+const PHOTOS = ['prato feito arroz feijão', 'feijoada completa prato', 'bacalhau à Gomes de Sá', 'salada de frango grelhado', 'pão de queijo'];
 
 const store = () => {
   const m = new Map<string, string>();

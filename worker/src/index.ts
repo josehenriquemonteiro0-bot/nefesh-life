@@ -14,7 +14,9 @@
  *   MODEL              opcional - modelo (por omissão claude-opus-5-5; claude-haiku-5-5 é mais barato)
  *   STATS_KEY          segredo opcional - chave da página de estatísticas (/stats?key=...)
  */
+import { coachModel, lastUserText, photoModel } from './modelRoute';
 import { analyzeMealPhoto } from './meal';
+import { AI_LIMITS } from '../../src/domain/aiLimits';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMIT_MESSAGES, check, cleanDeviceId, count, dayKey, type Limits } from './limits';
 import { handlePlan, type PlanBody } from './plan';
@@ -44,7 +46,7 @@ import { accessOf, logAccess, purgeAccess, tokenOf } from './accesslog';
 import * as appstore from './appstore';
 import * as crashes from './crashes';
 import { aiClient, purgeUsage, usageSummary } from './aiusage';
-import { FREE_COACH_DAILY, FREE_PHOTO_DAILY, PREMIUM_MESSAGE, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial } from './premiumGate';
+import { FAIR_USE_MESSAGE, FREE_COACH_DAILY, FREE_PHOTO_WEEKLY, PREMIUM_COACH_MONTH, PREMIUM_MESSAGE, PREMIUM_PHOTO_MONTH, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial, inWelcome } from './premiumGate';
 export { originAllowed };
 
 /** Tentativas falhadas de entrar e contas novas, por dia. */
@@ -63,6 +65,10 @@ export interface Env {
   GLOBAL_LIMIT?: string;
   ALLOWED_ORIGIN?: string;
   MODEL?: string;
+  /** modelo leve: registos simples e conversa do plano grátis (modelRoute.ts) */
+  MODEL_LIGHT?: string;
+  /** modelo das fotos do prato no Premium (grátis usa o leve) */
+  MODEL_PHOTO?: string;
   /** "true" no lançamento: o servidor confirma o NEFESH Premium (premiumGate.ts) */
   PREMIUM_ENFORCED?: string;
   /** segredo opcional que protege a página /stats */
@@ -733,6 +739,16 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     if (gated && !premium && !FREE_PATHS.has(path)) return json({ error: PREMIUM_MESSAGE, premium: true }, 402, h);
     // 7 dias grátis: assistente e foto do prato com limites diários mais baixos
     const trial = gated && premium && (path === '/coach' || path === '/') ? await inTrial(env.LIMITS as never, body as never) : false;
+    // boas-vindas: nos primeiros dias, o grátis tem os limites dos 7 dias grátis
+    const welcome = gated && !premium && (path === '/coach' || path === '/') ? await inWelcome(env.LIMITS as never, device) : false;
+    // uso justo do Premium: teto mensal (conta cada pedido; os 7 dias grátis já têm limites próprios)
+    if (gated && premium && !trial && (path === '/coach' || path === '/')) {
+      const scope = path === '/coach' ? 'cm' : 'fm';
+      const cap = path === '/coach' ? PREMIUM_COACH_MONTH : PREMIUM_PHOTO_MONTH;
+      const fair = { device: cap, ip: cap * 4, global: 1e9 };
+      if (!(await check(env.LIMITS, fair, device, ip, new Date(), scope, 'mes')).ok) return json({ error: FAIR_USE_MESSAGE, remaining: 0 }, 429, h);
+      await count(env.LIMITS, fair, device, ip, new Date(), scope, 'mes');
+    }
     // aviso automático de falha da app (anónimo)
     if (path === '/falha') {
       if (!env.DB) return new Response(null, { status: 204, headers: h });
@@ -776,7 +792,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     if (path === '/coach') {
       try {
         const client = aiClient(() => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), env.DB, 'coach', device, ctx);
-        return await handleCoach(body as Record<string, unknown>, env.LIMITS, trial ? { device: TRIAL_COACH_DAILY, ip: TRIAL_COACH_DAILY * 4, global: 3000 } : premium ? coachLimits(env) : { device: FREE_COACH_DAILY, ip: FREE_COACH_DAILY * 4, global: 3000 }, client, env.MODEL?.trim() || 'claude-opus-5-5', device, ip, (b, st) => json(b, st, h));
+        return await handleCoach(body as Record<string, unknown>, env.LIMITS, trial || welcome ? { device: TRIAL_COACH_DAILY, ip: TRIAL_COACH_DAILY * 4, global: 3000 } : premium ? coachLimits(env) : { device: FREE_COACH_DAILY, ip: FREE_COACH_DAILY * 4, global: 3000 }, client, coachModel(env, lastUserText((body as Record<string, unknown>).messages), premium), device, ip, (b, st) => json(b, st, h));
       } catch (err) {
         return apiError(err, h);
       }
@@ -800,9 +816,13 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     }
 
     const base = limitsOf(env);
-    const limits = gated && !premium ? { ...base, device: FREE_PHOTO_DAILY, ip: FREE_PHOTO_DAILY * 4 } : trial ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
-    const allowed = await check(env.LIMITS, limits, device, ip);
-    if (!allowed.ok) return json({ error: LIMIT_MESSAGES[allowed.reason!], remaining: 0, limit: limits.device }, 429, h);
+    // grátis: fotos por semana (nas boas-vindas, por dia como nos 7 dias grátis); Premium e 7 dias grátis: por dia
+    const weekly = gated && !premium && !welcome;
+    const limits = weekly ? { ...base, device: FREE_PHOTO_WEEKLY, ip: FREE_PHOTO_WEEKLY * 4 } : trial || welcome ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
+    const pScope = weekly ? 'fw' : '';
+    const pPeriod = weekly ? 'semana' : 'dia';
+    const allowed = await check(env.LIMITS, limits, device, ip, new Date(), pScope, pPeriod);
+    if (!allowed.ok) return json({ error: weekly && allowed.reason === 'device' ? `Já usou as ${FREE_PHOTO_WEEKLY} fotos grátis desta semana. Na segunda há mais; no Premium são ${AI_LIMITS.foto.premium} por dia. Entretanto, pode adicionar os alimentos pela lista.` : LIMIT_MESSAGES[allowed.reason!], remaining: 0, limit: limits.device }, 429, h);
     const image = String(body.image ?? '');
     if (!image || image.length > MAX_IMAGE_CHARS || !/^[A-Za-z0-9+/=]+$/.test(image)) {
       return json({ error: 'imagem inválida ou demasiado grande' }, 400, h);
@@ -812,7 +832,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
 
     const client = aiClient(() => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), env.DB, 'foto', device, ctx);
     try {
-      const response = await analyzeMealPhoto(client, env.MODEL?.trim() || 'claude-opus-5-5', image, mediaType, hint);
+      const response = await analyzeMealPhoto(client, premium ? photoModel(env) : env.MODEL_LIGHT?.trim() || photoModel(env), image, mediaType, hint);
 
       if (response.stop_reason === 'refusal') return json({ error: 'Não foi possível analisar esta imagem.' }, 422, h);
       if (response.stop_reason === 'max_tokens') return json({ error: 'A resposta ficou incompleta. Tente outra vez.' }, 502, h);
@@ -820,7 +840,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
       if (!text || text.type !== 'text') return json({ error: 'resposta vazia' }, 502, h);
       const result = JSON.parse(text.text);
       // só conta as fotos analisadas com sucesso
-      const remaining = await count(env.LIMITS, limits, device, ip);
+      const remaining = await count(env.LIMITS, limits, device, ip, new Date(), pScope, pPeriod);
       // prova para os pontos: foto real de comida, nunca usada antes, de alguém com conta
       let verified = false;
       if (env.DB && result.is_food && !result.is_screen_photo) {

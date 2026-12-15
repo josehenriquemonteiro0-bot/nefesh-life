@@ -20,6 +20,16 @@ describe('AI Coach na app', () => {
     expect(c).toMatch(/água 3 copos; sono 6,5 h/);
   });
 
+  it('o contexto leva os objetivos extra, a meta de peso e a preferência de fé do cadastro', () => {
+    const S = person();
+    Object.assign(S.ans, { extras: ['sono', 'peso', 'nenhuma'], pesoAlvo: 58, fe: 'nao' });
+    const c = buildContext(S, NOW);
+    expect(c).toMatch(/Também quer: dormir melhor, perder peso\./);
+    expect(c).toMatch(/Meta de peso: 58 kg \(peso no cadastro 62 kg\)/);
+    expect(c).toMatch(/Prefere não receber reflexões de fé/);
+    expect(buildContext(person(), NOW)).not.toMatch(/Também quer|Meta de peso/);
+  });
+
   it('as calorias vêm da tabela da app, não do modelo', () => {
     const e = coachEntry({ food_id: 'pao_trigo', name: 'pão', grams: 50, kcal100: 9999, p100: 0, c100: 0, f100: 0 });
     expect(e.kcal).toBe(Math.round(foodById('pao_trigo')!.kcal * 0.5));
