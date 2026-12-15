@@ -69,6 +69,8 @@ export interface Env {
   MODEL_LIGHT?: string;
   /** modelo das fotos do prato no Premium (grátis usa o leve) */
   MODEL_PHOTO?: string;
+  /** modelo da conversa do assistente (Premium e assuntos sensíveis) */
+  MODEL_CHAT?: string;
   /** "true" no lançamento: o servidor confirma o NEFESH Premium (premiumGate.ts) */
   PREMIUM_ENFORCED?: string;
   /** segredo opcional que protege a página /stats */

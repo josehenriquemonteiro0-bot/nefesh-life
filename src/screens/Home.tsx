@@ -24,6 +24,7 @@ import { setSource } from '../domain/sources';
 import { dayScore } from '../domain/points';
 import { LEAGUES, unreadCount, useSocial } from '../domain/social';
 import type { Nav } from '../App';
+import { LegalUpdate } from '../components/LegalUpdate';
 
 const litres = (glasses: number) => fmtNum(((glasses * GLASS_ML) / 1000).toFixed(2).replace(/0$/, ''));
 
@@ -263,6 +264,7 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
 
       {showMonth(S) && <MonthCelebration />}
       {/* o essencial primeiro, sem rolar: dose, água, desafio e "A seguir" */}
+      <LegalUpdate />
       <DayPanel go={go} />
       <NextActionCard go={go} />
       <FirstStepsCard go={go} />

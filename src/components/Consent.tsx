@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { todayKey } from '../domain/dates';
 import { useStore } from '../state/store';
 import { CONSENT_TEXT } from '../domain/consents';
+import { markLegalSeen } from './LegalUpdate';
 
 /** Texto de privacidade (rascunho a validar pelo responsável de proteção de dados). */
 export function PrivacyText() {
@@ -16,6 +17,7 @@ export function PrivacyText() {
       <p><b>Estatísticas anónimas:</b> uma vez por dia contamos que partes da app foram usadas, sem cookies, sem nome, sem e-mail e sem dados de saúde. Desligado por omissão; só liga se o ativar no Perfil.</p>
       <p><b>Investigação e desenvolvimento (opcional):</b> se autorizar, enviamos uma vez por dia médias anonimizadas (objetivo, energia, sono, Índice NEFESH e regularidade da Spirulina), sem nome, e-mail ou datas, que a NEFESH só analisa em totais de grupo para desenvolver novas fórmulas. Desligado por omissão.</p>
       <p><b>Marketing (opcional):</b> se autorizar, guardamos o e-mail da sua conta para lhe enviar novidades e ofertas. Desligado por omissão; pode retirar a qualquer momento.</p>
+      <p><b>Limites da IA:</b> para aplicar os limites do plano grátis e do Premium, o servidor conta os pedidos à IA por telemóvel (um código aleatório da app) e por endereço IP, sem o conteúdo; os contadores são apagados automaticamente em até 33 dias.</p>
       <p><b>Partilha:</b> só quando escolher enviar o relatório ou falar connosco pelo WhatsApp.</p>
       <p><b>Os seus direitos (RGPD e LGPD):</b> pode ver, corrigir, exportar ou apagar os seus dados, e mudar as autorizações, a qualquer momento no Perfil (botão redondo no topo), em "Privacidade e consentimentos" e "Os meus dados".</p>
       <p><b>Importante:</b> a NEFESH Life é uma ferramenta de bem-estar. Não faz diagnósticos nem substitui um profissional de saúde.</p>
@@ -75,6 +77,7 @@ export function Consent({ onAccept, onCancel, onLogin }: { onAccept: () => void;
               d.consent = todayKey();
               d.consents = { rd: { on: rd, at }, marketing: { on: mk, at } };
             });
+            markLegalSeen();
             onAccept();
           }}
         >

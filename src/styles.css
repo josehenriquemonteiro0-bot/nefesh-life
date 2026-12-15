@@ -1009,3 +1009,6 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .intro-list li { line-height: 1.4; }
 .home-more { margin: 4px 0 14px; }
 .no-account { margin: 0 0 10px; text-align: center; }
+
+.legal-update{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.legal-update .link{flex-shrink:0}

@@ -17,6 +17,12 @@ describe('escolha do modelo', () => {
     expect(coachModel(env, 'me sugere ideias de receitas leves para o jantar', true)).toBe('principal');
     expect(coachModel(env, 'me sugere ideias de receitas leves para o jantar', false)).toBe('leve');
   });
+  it('MODEL_CHAT substitui o principal só na conversa', () => {
+    const e = { ...env, MODEL_CHAT: 'conversa' };
+    expect(coachModel(e, 'estou com dor de cabeça', false)).toBe('conversa');
+    expect(coachModel(e, 'me sugere ideias de receitas leves para o jantar', true)).toBe('conversa');
+    expect(coachModel(e, 'bebi 2 copos', true)).toBe('leve');
+  });
   it('sem modelo leve configurado, tudo fica como estava', () => {
     expect(coachModel({}, 'bebi 2 copos', false)).toBe('claude-opus-5-5');
     expect(photoModel({})).toBe('claude-opus-5-5');

@@ -7,7 +7,7 @@
  * - Foto do prato → MODEL_PHOTO.
  * Sem MODEL_LIGHT / MODEL_PHOTO definidos, tudo continua no modelo principal (como antes).
  */
-export interface ModelEnv { MODEL?: string; MODEL_LIGHT?: string; MODEL_PHOTO?: string }
+export interface ModelEnv { MODEL?: string; MODEL_LIGHT?: string; MODEL_PHOTO?: string; MODEL_CHAT?: string }
 
 export const mainModel = (env: ModelEnv) => env.MODEL?.trim() || 'claude-opus-5-5';
 
@@ -23,7 +23,8 @@ export function isSimpleLog(text: string): boolean {
 }
 
 export function coachModel(env: ModelEnv, lastUserText: string, premium: boolean): string {
-  const main = mainModel(env);
+  // conversa do assistente: MODEL_CHAT (avaliação: mesma qualidade, metade do custo); sem ele, o modelo principal
+  const main = env.MODEL_CHAT?.trim() || mainModel(env);
   const light = env.MODEL_LIGHT?.trim();
   if (!light) return main;
   if (SENSITIVE.test(lastUserText)) return main;

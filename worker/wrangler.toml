@@ -16,6 +16,7 @@ MODEL = "claude-opus-5-5"
 # custo da IA: registos simples e conversa do plano grátis no modelo leve; fotos do Premium no MODEL_PHOTO (avaliação eval-ia de dez/2026)
 MODEL_LIGHT = "claude-haiku-5-5"
 MODEL_PHOTO = "claude-sonnet-5-5"
+MODEL_CHAT = "claude-sonnet-5-5"
 # NEFESH Premium confirmado no servidor: "true" no lançamento da App Store (antes, dar cortesia à família)
 PREMIUM_ENFORCED = "false"
 # limites diários de fotos
