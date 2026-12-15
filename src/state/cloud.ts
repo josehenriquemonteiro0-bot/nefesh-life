@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAuth, healthDays, mergeDecision, patchAuth, pull, push, useAuth } from '../domain/account';
 import { applyHealthDays, lastHealthAt } from '../domain/healthSync';
 import type { AppState } from '../domain/types';
-import { useStore } from './store';
+import { storeRev, useStore } from './store';
 
 /** Espera depois de uma alteração antes de enviar (junta várias alterações num só envio). */
 const DEBOUNCE_MS = 60_000;
@@ -25,9 +25,12 @@ export function useCloudSync() {
     if (!a || busy.current) return;
     busy.current = true;
     try {
+      const before = storeRev();
       const cloud = await pull();
+      // houve uma alteração enquanto esperava pela nuvem (ex.: recuperar uma cópia): não a apaga, decide da próxima vez
+      if (storeRev() !== before) return;
       const local = ref.current;
-      const d = mergeDecision(local, cloud.updatedAt, a.cloudAt);
+      const d = mergeDecision(local, cloud.updatedAt, a.cloudAt, !!cloud.data?.ans);
       if (d === 'usar-nuvem' && cloud.data) {
         replace({ ...cloud.data, sample: false, intro: true }, { keepStamp: true });
         patchAuth({ cloudAt: cloud.updatedAt, syncedAt: new Date().toISOString() });
@@ -58,10 +61,12 @@ export function useCloudSync() {
     }
   }, [replace, update, toast]);
 
-  // ao entrar na conta e ao abrir a app
+  // ao entrar na conta e ao abrir a app (só quando a conta muda, nunca a cada alteração do ecrã)
+  const reconcileRef = useRef(reconcile);
+  reconcileRef.current = reconcile;
   useEffect(() => {
-    if (auth?.token) reconcile();
-  }, [auth?.token, reconcile]);
+    if (auth?.token) reconcileRef.current();
+  }, [auth?.token]);
 
   // envio depois das alterações
   useEffect(() => {

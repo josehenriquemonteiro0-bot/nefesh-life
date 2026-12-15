@@ -22,4 +22,8 @@ describe('sincronização com a conta', () => {
     // entrar num telemóvel que já tinha outro plano
     expect(mergeDecision(withPlan('2026-11-20T12:00:00Z'), '2026-11-20T11:00:00Z', null)).toBe('perguntar');
   });
+  it('nunca troca dados com plano por uma conta sem plano', () => {
+    expect(mergeDecision(withPlan('2026-11-20T09:00:00Z'), '2026-11-20T12:00:00Z', '2026-11-20T10:00:00Z', false)).toBe('enviar');
+    expect(mergeDecision(blankState(), '2026-11-20T12:00:00Z', null, false)).toBe('usar-nuvem');
+  });
 });

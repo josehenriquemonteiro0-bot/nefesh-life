@@ -140,10 +140,12 @@ export async function push(S: AppState) {
  * - 'enviar': a nuvem está vazia
  * - 'perguntar': os dois lados têm dados diferentes
  */
-export function mergeDecision(local: AppState, cloudAt: string | null, lastCloudAt?: string | null): 'usar-nuvem' | 'enviar' | 'perguntar' | 'nada' {
+export function mergeDecision(local: AppState, cloudAt: string | null, lastCloudAt?: string | null, cloudHasPlan = true): 'usar-nuvem' | 'enviar' | 'perguntar' | 'nada' {
   const hasLocal = !!local.ans && !local.sample;
   if (!cloudAt) return hasLocal ? 'enviar' : 'nada';
   if (!hasLocal) return 'usar-nuvem';
+  // a conta na nuvem ficou sem plano: os dados com plano deste telemóvel nunca são trocados por ela
+  if (!cloudHasPlan) return 'enviar';
   if (local.updatedAt === cloudAt) return 'nada';
   // a nuvem não mudou desde a última sincronização: só este telemóvel mudou
   if (lastCloudAt && cloudAt === lastCloudAt) return 'enviar';

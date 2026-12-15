@@ -23,6 +23,10 @@ function persist(S: AppState) {
   }
 }
 
+/** Conta as alterações locais, de forma síncrona (antes do React voltar a desenhar). */
+let rev = 0;
+export const storeRev = () => rev;
+
 interface Store {
   S: AppState;
   /** Aplica uma alteração ao estado (sobre uma cópia) e guarda. */
@@ -52,6 +56,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => persist(S), [S]);
 
   const update = useCallback((fn: (d: AppState) => void) => {
+    rev++;
     setS((prev) => {
       const next = structuredClone(prev);
       fn(next);
@@ -81,10 +86,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     timer.current = window.setTimeout(() => setToast(null), 2400);
   }, []);
 
+  const replace = useCallback((next: AppState, opts?: { keepStamp?: boolean }) => {
+    rev++;
+    setS(opts?.keepStamp ? next : { ...next, updatedAt: new Date().toISOString() });
+  }, []);
+
   const value: Store = {
     S,
     update,
-    replace: (next, opts) => setS(opts?.keepStamp ? next : { ...next, updatedAt: new Date().toISOString() }),
+    replace,
     todayLog: S.logs[todayKey()] || {},
     updateToday,
     toast,
