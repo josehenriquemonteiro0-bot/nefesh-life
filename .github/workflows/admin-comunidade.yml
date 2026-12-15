@@ -1,0 +1,110 @@
+name: Equipa → perfis duplicados na comunidade
+
+# Ferramenta da equipa (só corre à mão, em Actions → Run workflow).
+# - "ver": lista os perfis da comunidade cujo nome contém o texto pedido (não muda nada).
+# - "remover": tira UM perfil da comunidade (ranking, amigos, mural), como o "Sair da comunidade" da app.
+#   A conta e os dados do plano dessa pessoa NÃO são apagados.
+#   Por segurança, o nome escrito em "confirmar_nome" tem de ser igual ao nome do perfil.
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'ver ou remover'
+        required: true
+        default: ver
+        type: choice
+        options: [ver, remover]
+      procurar:
+        description: 'Texto do nome a procurar (para "ver")'
+        required: false
+        default: Isabela
+      id:
+        description: 'ID do perfil a remover (para "remover")'
+        required: false
+      confirmar_nome:
+        description: 'Nome exato desse perfil (para "remover")'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  comunidade:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ACAO: ${{ inputs.acao }}
+      PROCURAR: ${{ inputs.procurar }}
+      PID: ${{ inputs.id }}
+      NOME: ${{ inputs.confirmar_nome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - name: Ligar à base de dados da comunidade
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            clean="$(printf '%s' "${!v}" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            echo "::add-mask::$clean"; echo "$v=$clean" >> "$GITHUB_ENV"
+          done
+      - name: Consultar ou remover
+        run: |
+          printf '\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "nefesh-social"\ndatabase_id = "x"\n' >> wrangler.toml
+          ID="$(npx wrangler d1 list --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const n=JSON.parse(s).find(x=>x.name==='nefesh-social');process.stdout.write(n?(n.uuid||n.id):'')})")"
+          [ -n "$ID" ] || { echo "::error::Base de dados nefesh-social não encontrada"; exit 1; }
+          sed -i "s/database_id = \"x\"/database_id = \"$ID\"/" wrangler.toml
+          q() { npx wrangler d1 execute nefesh-social --remote --json --command "$1"; }
+          esc() { printf '%s' "$1" | sed "s/'/''/g"; }
+
+          if [ "$ACAO" = ver ]; then
+            P="$(esc "$PROCURAR")"
+            q "SELECT p.id, p.nick AS nome, substr(p.created,1,16) AS criado, substr(p.updated,1,16) AS ultima_vez,
+                 (SELECT points FROM weeks w WHERE w.id = p.id ORDER BY week DESC LIMIT 1) AS pontos_semana,
+                 (SELECT count(*) FROM friends f WHERE f.a = p.id OR f.b = p.id) AS amizades,
+                 (SELECT tid FROM team_members t WHERE t.uid = p.id) AS circle
+               FROM profiles p WHERE p.nick LIKE '%$P%' OR p.nick LIKE '%🌸%' ORDER BY p.created" \
+              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s)[0].results;console.table(r);console.log('Perfis encontrados: '+r.length)})"
+            exit 0
+          fi
+
+          # remover
+          echo "$PID" | grep -Eq '^[A-Za-z0-9_-]{6,80}$' || { echo "::error::ID inválido"; exit 1; }
+          GOT="$(q "SELECT nick FROM profiles WHERE id = '$PID'" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s)[0].results;process.stdout.write(r[0]?r[0].nick:'')})")"
+          [ -n "$GOT" ] || { echo "::error::Não existe perfil com esse ID"; exit 1; }
+          [ "$GOT" = "$NOME" ] || { echo "::error::O nome confirmado não é igual ao nome do perfil. Nada foi removido."; exit 1; }
+          X="$PID"
+          q "UPDATE teams SET owner = (SELECT uid FROM team_members m WHERE m.tid = teams.id AND m.uid <> '$X' ORDER BY joined LIMIT 1)
+               WHERE owner = '$X' AND EXISTS (SELECT 1 FROM team_members m WHERE m.tid = teams.id AND m.uid <> '$X');
+             DELETE FROM team_kinds WHERE tid IN (SELECT tid FROM team_members WHERE uid = '$X')
+               AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.tid = team_kinds.tid AND m.uid <> '$X');
+             DELETE FROM teams WHERE id IN (SELECT tid FROM team_members WHERE uid = '$X')
+               AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.tid = teams.id AND m.uid <> '$X');
+             DELETE FROM team_members WHERE uid = '$X';
+             DELETE FROM profiles WHERE id = '$X';
+             DELETE FROM weeks WHERE id = '$X';
+             DELETE FROM friends WHERE a = '$X' OR b = '$X';
+             DELETE FROM blocks WHERE uid = '$X' OR other = '$X';
+             DELETE FROM messages WHERE to_id = '$X' OR from_id = '$X';
+             DELETE FROM challenge_members WHERE uid = '$X';
+             DELETE FROM invites WHERE uid = '$X' OR by_uid = '$X';
+             DELETE FROM contacts WHERE uid = '$X';
+             DELETE FROM challenges WHERE owner = '$X';
+             DELETE FROM cheers WHERE uid = '$X' OR fid IN (SELECT id FROM feed WHERE uid = '$X');
+             DELETE FROM feed WHERE uid = '$X';
+             DELETE FROM proofs WHERE uid = '$X';
+             DELETE FROM reviews WHERE uid = '$X';
+             DELETE FROM reactions WHERE uid = '$X';
+             DELETE FROM replies WHERE uid = '$X';
+             DELETE FROM pairs WHERE uid = '$X' OR partner = '$X';
+             DELETE FROM photo_reports WHERE pid IN (SELECT id FROM photos WHERE uid = '$X');
+             DELETE FROM photos WHERE uid = '$X';" > /dev/null
+          echo "::notice::Perfil \"$GOT\" removido da comunidade. A conta e o plano dessa pessoa ficam como estavam."
