@@ -121,7 +121,7 @@ export function buildContext(S: AppState, now = new Date(), extra: { friends?: s
     if (ex.length) {
       const q = QUESTIONS.find((x) => x.id === 'extras');
       const opts: Record<string, string> = Object.fromEntries(q && 'o' in q ? q.o : []);
-      lines.push(`Também quer: ${ex.map((x) => (opts[x] ?? x).toLowerCase()).join(', ')}.`);
+      lines.push(`Também quer: ${ex.map((x) => (opts[x] ?? x).toLowerCase()).join(', ')} (tem isto em conta nas sugestões).`);
     }
     if (a.pesoAlvo && a.peso) lines.push(`Meta de peso: ${fmtNum(Number(a.pesoAlvo))} kg (peso no cadastro ${fmtNum(Number(a.peso))} kg).`);
     if (a.fe === 'nao') lines.push('Prefere não receber reflexões de fé.');

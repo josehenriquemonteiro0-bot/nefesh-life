@@ -24,7 +24,7 @@ describe('AI Coach na app', () => {
     const S = person();
     Object.assign(S.ans, { extras: ['sono', 'peso', 'nenhuma'], pesoAlvo: 58, fe: 'nao' });
     const c = buildContext(S, NOW);
-    expect(c).toMatch(/Também quer: dormir melhor, perder peso\./);
+    expect(c).toMatch(/Também quer: dormir melhor, perder peso \(tem isto em conta/);
     expect(c).toMatch(/Meta de peso: 58 kg \(peso no cadastro 62 kg\)/);
     expect(c).toMatch(/Prefere não receber reflexões de fé/);
     expect(buildContext(person(), NOW)).not.toMatch(/Também quer|Meta de peso/);
