@@ -46,6 +46,16 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.check.outputs.ready == 'true'
+      - name: Escolher o Xcode mais recente (a Apple exige o SDK do iOS 26 ou mais novo)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+          SDK=$(xcodebuild -showsdks | grep -o 'iphoneos[0-9.]*' | sort -V | tail -1)
+          echo "SDK: $SDK"
+          case "$SDK" in iphoneos2[6-9]*|iphoneos[3-9][0-9]*) ;; *) echo "::error::Esta máquina não tem o Xcode 26 (SDK $SDK)."; exit 1;; esac
       - uses: actions/setup-node@v4
         if: steps.check.outputs.ready == 'true'
         with:
