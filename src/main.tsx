@@ -4,6 +4,7 @@ import { isNative } from './domain/platform';
 import { startLocale } from './i18n/dom';
 import { currentLocale } from './i18n/locale';
 import { setFeminine } from './i18n/ptBR';
+import { setMarket } from './domain/lots';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -22,6 +23,7 @@ import './styles.css';
 
 // idioma: aplica o vocabulário do país escolhido a todo o texto da app
 try { setFeminine(JSON.parse(localStorage.getItem('nefesh-life-v2') || '{}')?.ans?.sexo === 'f'); } catch { /* sem dados */ }
+setMarket(currentLocale() === 'pt-BR' ? 'BR' : 'PT'); // dose e embalagens do rótulo de cada país
 startLocale(currentLocale());
 
 // avisos automáticos de falhas (anónimos)

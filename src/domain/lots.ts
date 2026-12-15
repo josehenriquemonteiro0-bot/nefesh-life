@@ -25,6 +25,21 @@ export const PRODUCTS: Record<ProductId, Product> = {
   nibs: { id: 'nibs', name: 'Spirulina em palhinha (Nibs)', grams: 60, unit: '60 g', dailyMax: 3, dailyText: '1 colher de chá (3 g)' },
 };
 
+/**
+ * Os rótulos mudam de país para país. Portugal (valores acima): cápsulas 4/dia (2 g), pó e
+ * palhinha 60 g com 1 colher de chá (3 g)/dia. Brasil (rótulos dez/2026): cápsulas 4/dia (2 g),
+ * pó em frasco de 120 g com 1 dose de 2 g/dia (60 porções); a palhinha não é vendida no Brasil.
+ * Chamado no arranque da app com o país escolhido (a troca de país recarrega a app).
+ */
+let market: 'BR' | 'PT' = 'PT';
+export function setMarket(country: 'BR' | 'PT') {
+  market = country;
+  if (country === 'BR') {
+    PRODUCTS.caps = { ...PRODUCTS.caps, unit: '120 cápsulas (4 cápsulas = 2 g)' };
+    PRODUCTS.po = { ...PRODUCTS.po, grams: 120, unit: '120 g', dailyMax: 2, dailyText: '1 dose de 2 g' };
+  }
+}
+
 const spoons = (g: number) => {
   const c = g / 3;
   const whole = Math.floor(c + 1e-9);
@@ -39,6 +54,8 @@ const spoons = (g: number) => {
 export function doseText(units: number, format: ProductId = 'caps') {
   if (format === 'caps') return `${units} ${units === 1 ? 'cápsula' : 'cápsulas'}`;
   const g = units / 2;
+  // no Brasil o rótulo do pó fala em doses de 2 g, não em colheres
+  if (market === 'BR' && format === 'po') return `${String(g).replace('.', ',')} g (${g === 2 ? '1 dose' : `${String(g / 2).replace('.', ',')} doses`})`;
   return `${String(g).replace('.', ',')} g (${spoons(g)})`;
 }
 
