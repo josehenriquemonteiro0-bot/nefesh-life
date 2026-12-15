@@ -10,7 +10,11 @@
  */
 import type { AppState } from './types';
 
-export const TEST_MODE: boolean = (import.meta.env?.VITE_TEST_MODE as string | undefined)?.trim() !== 'false';
+import { viewAsFree } from '../testDate';
+
+const BUILD_TEST_MODE = (import.meta.env?.VITE_TEST_MODE as string | undefined)?.trim() !== 'false';
+/** Na cópia de teste da web, "Ver como: grátis" mostra a app como no lançamento sem Premium. */
+export const TEST_MODE: boolean = BUILD_TEST_MODE && !viewAsFree();
 
 export type Tier = 'free' | 'premium';
 

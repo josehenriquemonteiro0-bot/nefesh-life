@@ -1,6 +1,6 @@
 import { daysSince } from '../domain/dates';
 import { useStore } from '../state/store';
-import { isSim, isTestCopy, simAdvance, simDays, simEnter, simExit, simReset } from '../testDate';
+import { isSim, isTestCopy, setViewAs, simAdvance, simDays, simEnter, simExit, simReset, viewAsFree } from '../testDate';
 
 const ddmm = () => new Date().toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: '2-digit' });
 
@@ -17,8 +17,28 @@ export function SimBanner() {
   );
 }
 
+/** Cópia de teste da web: ver a app como no plano grátis ou com o Premium. */
+function ViewAs() {
+  if (!isTestCopy()) return null;
+  const free = viewAsFree();
+  return (
+    <section className="card">
+      <h2 style={{ marginTop: 0 }}>👀 Ver como: {free ? 'plano grátis' : 'Premium'}</h2>
+      <p className="small mute" style={{ marginTop: 0 }}>Só na cópia de teste. No plano grátis aparecem os limites e o ecrã de assinatura como no lançamento; com o Premium fica tudo aberto. Na web não há compras.</p>
+      <div className="row" style={{ gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+        <button className={`btn sm${free ? '' : ' ghost'}`} disabled={free} onClick={() => setViewAs('gratis')}>Plano grátis</button>
+        <button className={`btn sm${free ? ' ghost' : ''}`} disabled={!free} onClick={() => setViewAs('premium')}>Premium</button>
+      </div>
+    </section>
+  );
+}
+
 /** Painel de teste no Perfil (só com o modo simulação ligado, ou na cópia de teste). */
 export function SimPanel() {
+  return <><ViewAs /><SimCard /></>;
+}
+
+function SimCard() {
   if (!isSim() && !isTestCopy()) return null;
   if (!isSim()) {
     return (

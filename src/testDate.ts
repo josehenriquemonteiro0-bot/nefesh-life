@@ -27,6 +27,21 @@ const nativeApp = () => typeof window !== 'undefined' && !!(window as { Capacito
 export const isTestCopy = () => typeof location !== 'undefined' && !nativeApp() && /nefesh-life-v2|localhost|127\.0\.0\.1/.test(location.hostname);
 
 const hasStorage = typeof Storage !== 'undefined' && typeof localStorage !== 'undefined';
+
+/** "Ver como" na cópia de teste da web: 'gratis' mostra os limites do plano grátis; 'premium' (por omissão) tudo aberto. */
+export const VIEW_KEY = 'nefesh-life-ver-como';
+export function viewAsFree(): boolean {
+  if (!isTestCopy()) return false;
+  try {
+    const q = new URLSearchParams(location.search).get('ver');
+    if (q === 'gratis' || q === 'premium') localStorage.setItem(VIEW_KEY, q);
+    return localStorage.getItem(VIEW_KEY) === 'gratis';
+  } catch { return false; }
+}
+export function setViewAs(v: 'gratis' | 'premium') {
+  try { localStorage.setItem(VIEW_KEY, v); } catch { /* sem armazenamento */ }
+  const u = new URL(location.href); u.searchParams.delete('ver'); location.replace(u.toString());
+}
 const SP = hasStorage ? Storage.prototype : (null as unknown as Storage);
 const rawGet = hasStorage ? SP.getItem : null;
 const rawSet = hasStorage ? SP.setItem : null;
