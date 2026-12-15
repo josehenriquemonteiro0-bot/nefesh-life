@@ -11,7 +11,8 @@ import { homeVisibility } from '../domain/firstWeek';
 import type { Nav } from '../App';
 
 export function Mind({ go }: { go: Nav }) {
-  const { S, todayLog: l, updateToday, toast } = useStore();
+  const { S, todayLog: l, updateToday, update, toast } = useStore();
+  const setFe = (fe: 'sim' | 'nao') => update((d) => { if (d.ans) d.ans = { ...d.ans, fe }; });
   const [tech, setTech] = useState<Technique['id']>('coerencia');
   const [min, setMin] = useState(3);
   const [running, setRunning] = useState(false);
@@ -41,7 +42,14 @@ export function Mind({ go }: { go: Nav }) {
     <>
       {running && <BreathSession tech={techniqueOf(tech)} minutes={min} onEnd={finish} />}
       <h1>Mente</h1>
-      <ChaveDoDiaCard />
+      {S.ans?.fe === 'nao' ? (
+        <p className="small mute" style={{ margin: '0 0 10px' }}>A reflexão cristã diária está escondida. <button className="link small inline" onClick={() => setFe('sim')}>Mostrar a Chave do dia</button></p>
+      ) : (
+        <>
+          <ChaveDoDiaCard />
+          <p className="small mute" style={{ margin: '-6px 0 12px', textAlign: 'right' }}><button className="link small inline" onClick={() => setFe('nao')}>Não quero ver a reflexão cristã</button></p>
+        </>
+      )}
       {!homeVisibility(S).show.has('habitos') && <HabitsCard />}
       <section className="card hero">
         <p className="small" style={{ margin: 0, opacity: 0.8 }}>{longToday()}</p>

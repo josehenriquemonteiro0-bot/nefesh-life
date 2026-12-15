@@ -12,7 +12,8 @@ export const BODY_GOAL_LABEL = Object.fromEntries(BODY_GOALS) as Record<BodyGoal
 /** Objetivo para o corpo; avaliações antigas (sem a pergunta) deduzem-no do objetivo principal. */
 export function bodyGoalOf(a: Answers, bmiLevel?: string): BodyGoal {
   if (a.corpo) return a.corpo;
-  if (a.goal === 'peso') return bmiLevel === 'excesso' || bmiLevel === 'obesidade' ? 'perder-moderado' : 'perder-suave';
+  const lose = a.goal === 'peso' || !!a.extras?.includes('peso') || (a.pesoAlvo !== undefined && a.peso !== undefined && a.pesoAlvo < a.peso - 0.4);
+  if (lose) return bmiLevel === 'excesso' || bmiLevel === 'obesidade' ? 'perder-moderado' : 'perder-suave';
   return 'manter';
 }
 

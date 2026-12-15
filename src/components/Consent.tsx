@@ -31,7 +31,17 @@ export function Consent({ onAccept, onCancel, onLogin }: { onAccept: () => void;
   const [mk, setMk] = useState(false);
   return (
     <>
-      <h1>Antes de começar</h1>
+      <h1>Boas-vindas à NEFESH Life</h1>
+      <section className="card intro-app">
+        <p style={{ margin: '0 0 8px' }}><b>Um plano diário simples para a sua energia, sono e alimentação, com a Spirulina NEFESH.</b></p>
+        <ul className="small intro-list">
+          <li>📝 <b>1 minuto</b> de perguntas → o seu Índice NEFESH e a dose de Spirulina indicada no rótulo.</li>
+          <li>☀️ No Início, cada dia: a dose, a água, o check-in e o que fazer a seguir.</li>
+          <li>🎙️ Um assistente com IA para registar refeições, treinos e dúvidas por voz.</li>
+          <li>📈 A Evolução mostra o que está a mudar, semana a semana.</li>
+        </ul>
+      </section>
+      <h2 style={{ margin: '18px 0 8px' }}>Antes de começar</h2>
       <section className="card consent-short">
         <p className="small" style={{ margin: 0 }}>
           A avaliação pede alguma informação de saúde. Fica guardada neste telemóvel (e na sua conta, se criar uma), só é partilhada quando escolher, e pode ver, exportar ou apagar tudo no Perfil.

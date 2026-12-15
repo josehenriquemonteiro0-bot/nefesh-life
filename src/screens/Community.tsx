@@ -365,6 +365,7 @@ function LeagueView({ st }: { st: SocialState }) {
         <span className="small mute">termina domingo</span>
       </div>
       {!n && <p className="small mute">Ainda sem pontos esta semana. Cumpra um hábito para entrar na liga.</p>}
+      {n === 1 && list[0]?.me && <p className="small mute">Por enquanto só está você nesta liga. A comunidade está a começar: convide um amigo e comparem a semana.</p>}
       <ol className="rank">
         {list.map((m, i) => (
           <li key={m.id ?? i} className={`${m.me ? 'me' : ''} ${i < up && lg < LEAGUES.length - 1 ? 'up' : ''} ${i >= down ? 'down' : ''}`}>

@@ -45,7 +45,7 @@ export function MeditationLibrary() {
       {open && <MeditationPlayer m={open} onEnd={end} />}
       <div className="row">
         <h2 style={{ margin: 0 }}>🧘 Meditação</h2>
-        {(l.medit ?? 0) > 0 ? <span className="small neon">hoje: {l.medit} min ✓</span> : <PremiumTag f="meditacao" />}
+        {(l.medit ?? 0) > 0 ? <span className="small neon">hoje: {l.medit} min ✓</span> : full ? <PremiumTag f="meditacao" /> : <span className="small mute">{MEDITATIONS.filter((x) => x.free).length} grátis · 🔒 no Premium</span>}
       </div>
       <div className="chips" style={{ marginTop: 10 }} role="group" aria-label="Coleção">
         <button className={`chip sm ${col === 'sugerida' ? 'on' : ''}`} aria-pressed={col === 'sugerida'} onClick={() => setCol('sugerida')}>✨ Para agora</button>

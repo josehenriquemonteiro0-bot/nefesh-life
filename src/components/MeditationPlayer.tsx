@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { playAmbient, type AmbientPlayer } from '../domain/ambient';
-import { estimateSeconds, type Ambient, type Meditation } from '../domain/meditations';
+import { estimateSeconds, pauseScale, type Ambient, type Meditation } from '../domain/meditations';
 import { keepScreenOn, speak, stopSpeaking, ttsSupported, voiceLang } from '../domain/voice';
 import { useStore } from '../state/store';
 
@@ -66,7 +66,7 @@ export function MeditationPlayer({ m, onEnd }: { m: Meditation; onEnd: (minutes:
     const [text, pause] = m.steps[i];
     const next = () => {
       if (live.current.paused || live.current.done) return;
-      timer.current = window.setTimeout(() => run(i + 1), pause * 1000);
+      timer.current = window.setTimeout(() => run(i + 1), pause * pauseScale(m) * 1000);
     };
     if (ttsSupported()) speak(text, lang, next, 0.86);
     else timer.current = window.setTimeout(next, (text.split(/\s+/).length / 2.2) * 1000);

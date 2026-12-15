@@ -48,6 +48,12 @@ export interface Answers {
   medidasSaltadas?: boolean;
   prior?: string;
   safe?: string[];
+  /** outros objetivos além do principal (ex.: dormir melhor, perder peso); 'nenhuma' = só o principal */
+  extras?: string[];
+  /** peso que a pessoa quer alcançar (kg), quando o objetivo inclui perder peso */
+  pesoAlvo?: number;
+  /** conteúdo cristão (Chave do dia com versículo): 'sim' | 'nao'; sem resposta = mostra, como antes */
+  fe?: string;
 }
 
 export interface DayLog {
@@ -331,9 +337,15 @@ export interface Slot {
   n: number;
 }
 
-export type Question =
+export type Question = (
   | { id: keyof Answers; t: string; kind: 'text'; placeholder: string }
   | { id: keyof Answers; t: string; kind: 'num'; min: number; max: number; def: number; unit: string; step?: number; hint?: string }
   | { id: keyof Answers; t: string; kind: 'measures'; hint: string }
   | { id: keyof Answers; t: string; kind: 'scale'; labels: [string, string] }
-  | { id: keyof Answers; t: string; kind: 'options'; o: [string, string][]; multi?: boolean };
+  | { id: keyof Answers; t: string; kind: 'options'; o: [string, string][]; multi?: boolean }
+) & {
+  /** só pergunta quando isto é verdade (ex.: peso-alvo só para quem quer perder peso) */
+  when?: (a: Answers) => boolean;
+  /** valor inicial calculado a partir das respostas anteriores (campos numéricos) */
+  defOf?: (a: Answers) => number;
+};

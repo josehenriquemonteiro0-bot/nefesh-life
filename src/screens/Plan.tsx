@@ -68,7 +68,7 @@ function ProDoseForm() {
       </div>
     );
   if (!open)
-    return <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => setOpen(true)}>Um profissional indicou-me outra dose</button>;
+    return <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => setOpen(true)}>Um profissional me indicou outra dose</button>;
   return (
     <div className="card" style={{ marginTop: 12, background: 'var(--panel2)' }}>
       <h3>Dose indicada pelo seu profissional</h3>

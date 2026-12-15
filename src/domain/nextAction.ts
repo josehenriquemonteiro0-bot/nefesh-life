@@ -83,8 +83,9 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
   // 4. check-in ao fim do dia
   if (h >= 18 && !l.e) return { kind: 'checkin', title: 'Fazer o check-in', detail: '30 segundos: como foi o seu dia?', when: 'antes de dormir' };
   // 4b. o ritual da noite, na hora antes de deitar (só para quem escolheu a hora de deitar ou ligou o lembrete)
-  if (S.sleep && (S.sleep.ritualRemind || S.sleep.bed) && !l.ritual) {
-    const bed = validTime(S.sleep.bed) ? S.sleep.bed : DEFAULT_BED;
+  // (também para quem escolheu "dormir melhor" no cadastro, com a hora habitual)
+  if (((S.sleep && (S.sleep.ritualRemind || S.sleep.bed)) || S.ans?.extras?.includes('sono')) && !l.ritual) {
+    const bed = validTime(S.sleep?.bed) ? S.sleep!.bed! : DEFAULT_BED;
     let b = Number(bed.slice(0, 2)) + Number(bed.slice(3)) / 60;
     if (b < 12) b += 24;
     const hh = h < 12 ? h + 24 : h;

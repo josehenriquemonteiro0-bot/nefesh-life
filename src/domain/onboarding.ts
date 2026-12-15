@@ -9,8 +9,10 @@ import { daysSince, todayKey } from './dates';
 import type { Answers, AppState, AreaKey } from './types';
 
 /** Perguntas da avaliação inicial (e das reavaliações). */
-export const ESSENTIAL = ['name', 'goal', 'sexo', 'idade', 'altura', 'peso', 'ativ', 'sonoh', 'energia', 'stress', 'safe'] as const;
+export const ESSENTIAL = ['name', 'goal', 'extras', 'sexo', 'idade', 'altura', 'peso', 'pesoAlvo', 'ativ', 'sonoh', 'energia', 'stress', 'fe', 'safe'] as const;
 export const QUIZ = QUESTIONS.filter((q) => (ESSENTIAL as readonly string[]).includes(q.id));
+/** Perguntas para estas respostas (o peso-alvo só aparece a quem quer perder peso). */
+export const quizFor = (a: Answers | null | undefined) => QUIZ.filter((q) => !q.when || q.when(a ?? {}));
 
 type When = 'manha' | 'refeicao' | 'qualquer';
 /** Perguntas para depois, por ordem, com a altura do dia em que fazem mais sentido. */

@@ -98,6 +98,12 @@ export function BodyCard({ a, onReassess }: { a: Answers; onReassess?: () => voi
         </p>
       )}
       <p className="small" style={{ margin: '14px 0 0' }}>Objetivo: <b>{BODY_GOAL_LABEL[b.corpo]}</b></p>
+      {a.pesoAlvo !== undefined && a.peso !== undefined && a.pesoAlvo < a.peso && (
+        <p className="small" style={{ margin: '6px 0 0' }}>
+          Meta de peso: <b>{fmtNum(a.pesoAlvo)} kg</b> · faltam {fmtNum(Math.round((a.peso - a.pesoAlvo) * 10) / 10)} kg
+          <span className="mute"> (a 0,5 kg por semana, cerca de {Math.max(1, Math.ceil((a.peso - a.pesoAlvo) / 0.5))} semanas)</span>
+        </p>
+      )}
       {b.safety && <p className="small warn-t" style={{ margin: '6px 0 0' }}>{b.safety}</p>}
       {pro ? (
         <div className="target pro">

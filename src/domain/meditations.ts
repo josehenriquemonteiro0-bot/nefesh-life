@@ -409,7 +409,15 @@ export const MEDITATIONS: Meditation[] = [
 export const meditationById = (id: string) => MEDITATIONS.find((m) => m.id === id);
 
 /** Duração estimada (s): fala a ~2,2 palavras por segundo (voz lenta) + pausas. */
-export const estimateSeconds = (m: Meditation) => Math.round(m.steps.reduce((t, [txt, p]) => t + txt.split(/\s+/).length / 2.2 + p, 0));
+const speechSeconds = (m: Meditation) => m.steps.reduce((t, [txt]) => t + txt.split(/\s+/).length / 2.2, 0);
+const pauseSeconds = (m: Meditation) => m.steps.reduce((t, [, p]) => t + p, 0);
+/**
+ * Fator das pausas para a sessão durar o que anuncia (ex.: 10 min são 10 min): os textos
+ * mantêm-se e os silêncios para praticar esticam (ou encolhem) por igual.
+ */
+export const pauseScale = (m: Meditation) => Math.max(0.5, (m.minutes * 60 - speechSeconds(m)) / pauseSeconds(m));
+/** Duração real da sessão no leitor (segundos). */
+export const estimateSeconds = (m: Meditation) => Math.round(speechSeconds(m) + pauseSeconds(m) * pauseScale(m));
 
 /** Sessão sugerida para este momento (manhã, pausa, noite; stress alto → acalmar). */
 export function suggested(hour: number, stress?: number) {

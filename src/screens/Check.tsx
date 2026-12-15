@@ -85,7 +85,7 @@ export function Check({ onSaved }: { onSaved: () => void }) {
           className="btn full"
           disabled={!complete}
           onClick={() => {
-            toast('Check-in guardado.');
+            toast('Check-in guardado ✓ O resumo fica na Evolução.');
             onSaved();
           }}
         >

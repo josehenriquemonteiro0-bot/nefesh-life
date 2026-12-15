@@ -14,7 +14,7 @@ import { Nutrition } from './screens/Nutrition';
 import { Training } from './screens/Training';
 import { Consent } from './components/Consent';
 import { planFor } from './domain/plan';
-import { QUIZ, provisionalAreas } from './domain/onboarding';
+import { quizFor, provisionalAreas } from './domain/onboarding';
 import { daysSince, todayKey } from './domain/dates';
 import { indexOf, scores } from './domain/plan';
 import { blankState } from './domain/sample';
@@ -336,7 +336,7 @@ export function App() {
   let screen: JSX.Element | null;
   if (tab === 'quiz') {
     if (quiz && !S.consent) screen = <Consent onAccept={() => setQuiz({ ...quiz })} onCancel={cancelQuiz} onLogin={() => openAccount('quiz', 'entrar')} />;
-    else if (quiz && quiz.qi < QUIZ.length) screen = <Quiz state={quiz} setState={setQuiz} onCancel={cancelQuiz} />;
+    else if (quiz && quiz.qi < quizFor(quiz.draft).length) screen = <Quiz state={quiz} setState={setQuiz} onCancel={cancelQuiz} />;
     else if (quiz) screen = <Plan answers={quiz.draft} isNew go={go} onAdopt={adopt} onCancel={cancelQuiz} onReassess={() => startQuiz()} openScience={openScience} />;
     else screen = <Plan answers={S.ans} go={go} onReassess={() => startQuiz()} openScience={openScience} />;
   } else if (!S.ans && tab !== 'pros' && tab !== 'recipes' && tab !== 'nutri' && tab !== 'treino' && tab !== 'perfil' && tab !== 'conta' && tab !== 'social' && tab !== 'coach' && tab !== 'sono' && tab !== 'mente' && tab !== 'cuidados' && tab !== 'pro') {
@@ -344,7 +344,7 @@ export function App() {
   } else {
     screen = {
       home: <Home go={go} startQuiz={() => startQuiz()} onReset={resetDemo} openBottle={openBottle} openLogin={() => openAccount('quiz', 'entrar')} openHealth={openHealth} openSignup={() => openAccount('perfil', 'criar')} openScience={openScience} />,
-      check: <Check onSaved={() => go('evo')} />,
+      check: <Check onSaved={() => go('home')} />, // volta ao Início (antes saltava para a Evolução sem aviso)
       evo: <Evolution openReport={() => setReportOpen(true)} go={go} />,
       recipes: <Nutrition initial="receitas" />,
       nutri: <Nutrition />,

@@ -1,6 +1,6 @@
 import { DecimalInput } from '../components/DecimalInput';
 import { useEffect, useRef } from 'react';
-import { QUIZ as QUESTIONS } from '../domain/onboarding';
+import { quizFor } from '../domain/onboarding';
 import type { Answers } from '../domain/types';
 
 export interface QuizState {
@@ -10,7 +10,8 @@ export interface QuizState {
 
 export function Quiz({ state, setState, onCancel }: { state: QuizState; setState: (s: QuizState) => void; onCancel: () => void }) {
   const { draft, qi } = state;
-  const q = QUESTIONS[qi];
+  const QUESTIONS = quizFor(draft);
+  const q = QUESTIONS[Math.min(qi, QUESTIONS.length - 1)];
   const v = draft[q.id];
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -21,8 +22,8 @@ export function Quiz({ state, setState, onCancel }: { state: QuizState; setState
 
   const set = (patch: Partial<Answers>, advance = false) => setState({ draft: { ...draft, ...patch }, qi: advance ? qi + 1 : qi });
   const next = () => {
-    // garante o valor por omissão no campo numérico mesmo sem mexer no slider
-    if (q.kind === 'num' && v === undefined) set({ [q.id]: q.def }, true);
+    // garante o valor por omissão no campo numérico mesmo sem mexer nele
+    if (q.kind === 'num' && v === undefined) set({ [q.id]: q.defOf ? q.defOf(draft) : q.def }, true);
     else if (q.kind === 'num') set({ [q.id]: Math.max(q.min, Math.min(q.max, v as number)) }, true);
     else setState({ draft, qi: qi + 1 });
   };
@@ -48,7 +49,7 @@ export function Quiz({ state, setState, onCancel }: { state: QuizState; setState
   } else if (q.kind === 'num') {
     showNext = true;
     const step = q.step ?? 1;
-    const val = (v as number) ?? q.def;
+    const val = (v as number) ?? (q.defOf ? q.defOf(draft) : q.def);
     const clamp = (n: number) => Math.max(q.min, Math.min(q.max, Math.round(n / step) * step));
     body = (
       <>
@@ -66,7 +67,7 @@ export function Quiz({ state, setState, onCancel }: { state: QuizState; setState
           </label>
           <button className="btn ghost" aria-label="Mais" onClick={() => set({ [q.id]: clamp(val + step) })}>+</button>
         </div>
-        <input type="range" min={q.min} max={q.max} step={step} value={val} aria-label={`${q.t} (deslizar)`} onChange={(e) => set({ [q.id]: +e.target.value })} />
+        {/* sem régua deslizante: no telemóvel, ao rolar a página, o dedo mexia no valor (ex.: 68 passava a 69) */}
         {q.hint && <p className="small mute">{q.hint}</p>}
       </>
     );

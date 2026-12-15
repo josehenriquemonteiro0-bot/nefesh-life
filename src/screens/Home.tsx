@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FirstStepsCard, FirstWeekCard } from '../components/FirstSteps';
 import { FastingMini } from '../components/Fasting';
 import { MonthCelebration, showMonth } from '../components/MonthCelebration';
@@ -6,7 +6,7 @@ import { DayPanel, EnergyWeek, NextActionCard, TodayCarousel } from '../componen
 import { DiscoverCard, InsightCard, SmartShortcuts } from '../components/SmartHome';
 import { CARD_LABEL, collapsedCards, noteCard, type HomeCardId } from '../domain/smart';
 import { homeVisibility } from '../domain/firstWeek';
-import { QUIZ } from '../domain/onboarding';
+import { quizFor } from '../domain/onboarding';
 import { Bar, Glass, Ring } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { GLASS_ML, HABITS, PROS, SHOP_URL, STEP_GOAL, whatsappLink } from '../domain/content';
@@ -214,8 +214,14 @@ export function HabitsCard() {
   );
 }
 
+/** "Ver mais" do Início aberto ou fechado (só neste aparelho) */
+const MORE_KEY = 'nefesh-inicio-ver-mais';
+
 export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth, openSignup, openScience }: { go: Nav; startQuiz: () => void; onReset: () => void; openBottle: () => void; openLogin: () => void; openHealth: () => void; openSignup?: () => void; openScience?: () => void }) {
   const { S, update } = useStore();
+  const auth = useAuth();
+  const [more, setMoreState] = useState(() => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } });
+  const setMore = (v: boolean) => { setMoreState(v); try { localStorage.setItem(MORE_KEY, v ? '1' : '0'); } catch { /* sem armazenamento */ } };
   // Início adaptativo: começa a observar hoje (os cartões só se recolhem 14 dias depois)
   useEffect(() => { if (S.ans && !S.smart?.since && !S.sample) update((d) => { d.smart = { ...(d.smart ?? {}), since: todayKey() }; }); }, [S.ans, S.smart?.since]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -225,7 +231,7 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
         <SampleBanner onReset={onReset} />
         <section className="card hero">
           <h1>Descubra o seu Índice NEFESH e a sua dose ideal</h1>
-          <p>{QUIZ.length} perguntas, cerca de 1 minuto. No fim recebe a sua pontuação de bem-estar e um plano de Spirulina feito para si.</p>
+          <p>{quizFor(null).length} perguntas, cerca de 1 minuto. No fim recebe a sua pontuação de bem-estar e um plano de Spirulina feito para si.</p>
           <button className="btn" onClick={startQuiz}>Começar a avaliação</button>
         </section>
         <section className="card">
@@ -256,13 +262,11 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
       <h1>{greeting()}{S.ans.name ? `, ${S.ans.name}` : ''}</h1>
 
       {showMonth(S) && <MonthCelebration />}
-      <FirstStepsCard go={go} />
-      <FirstWeekCard />
+      {/* o essencial primeiro, sem rolar: dose, água, desafio e "A seguir" */}
       <DayPanel go={go} />
       <NextActionCard go={go} />
+      <FirstStepsCard go={go} />
       <SmartShortcuts go={go} />
-      <InsightCard />
-      <DiscoverCard go={go} />
       {low && (
         <section className="card">
           <div className="row">
@@ -279,16 +283,30 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
         </section>
       )}
       <FastingMini onOpen={() => go('nutri')} />
-      <TodayCarousel go={go} openScience={openScience} startQuiz={startQuiz} openSignup={openSignup} />
       <SpirulinaCheck />
 
-      {/* cartões opcionais: os que não usa há 14 dias recolhem-se em "Mais" (Início adaptativo) */}
-      <Adaptive id="energia" hidden={hide}><EnergyWeek go={go} /></Adaptive>
-      {vis.show.has('comunidade') && <Adaptive id="comunidade" hidden={hide}><StatusStrip go={go} /></Adaptive>}
-      {vis.show.has('passos') && <Adaptive id="passos" hidden={hide}><ActivityCard openHealth={openHealth} /></Adaptive>}
-      {vis.show.has('habitos') && <Adaptive id="habitos" hidden={hide}><HabitsCard /></Adaptive>}
-      {vis.show.has('pros') && <Adaptive id="pros" hidden={hide}><ProsCard go={go} /></Adaptive>}
-      <MoreCards hidden={hide} />
+      {!auth && !S.sample && openSignup && (
+        <p className="small mute no-account">☁️ Sem conta, os seus dados ficam só neste telemóvel. <button className="link small inline" onClick={openSignup}>Criar conta grátis</button></p>
+      )}
+      {/* o resto do dia fica em "Ver mais" (abre e fecha; lembra-se da escolha) */}
+      <button className="btn ghost full home-more" aria-expanded={more} onClick={() => setMore(!more)}>
+        {more ? 'Ver menos' : 'Ver mais: semana, receita, passos e hábitos'}
+      </button>
+      {more && (
+        <>
+          <FirstWeekCard />
+          <InsightCard />
+          <DiscoverCard go={go} />
+          <TodayCarousel go={go} openScience={openScience} startQuiz={startQuiz} openSignup={openSignup} />
+          {/* cartões opcionais: os que não usa há 14 dias recolhem-se em "Mais" (Início adaptativo) */}
+          <Adaptive id="energia" hidden={hide}><EnergyWeek go={go} /></Adaptive>
+          {vis.show.has('comunidade') && <Adaptive id="comunidade" hidden={hide}><StatusStrip go={go} /></Adaptive>}
+          {vis.show.has('passos') && <Adaptive id="passos" hidden={hide}><ActivityCard openHealth={openHealth} /></Adaptive>}
+          {vis.show.has('habitos') && <Adaptive id="habitos" hidden={hide}><HabitsCard /></Adaptive>}
+          {vis.show.has('pros') && <Adaptive id="pros" hidden={hide}><ProsCard go={go} /></Adaptive>}
+          <MoreCards hidden={hide} />
+        </>
+      )}
     </>
   );
 }
