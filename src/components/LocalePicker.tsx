@@ -39,7 +39,7 @@ export function LocaleCard() {
           </button>
         ))}
       </div>
-      <p className="small mute" style={{ margin: '8px 0 0' }} data-raw>A app passa a usar o vocabulário do país escolhido (por exemplo, celular ou telemóvel). Outros idiomas chegam em breve.</p>
+      <p className="small mute" style={{ margin: '8px 0 0' }} data-raw>O texto passa a usar o vocabulário do país escolhido (por exemplo, celular no Brasil e telemóvel em Portugal). Outros idiomas chegam em breve.</p>
     </section>
   );
 }

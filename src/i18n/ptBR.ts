@@ -321,6 +321,10 @@ const PAIRS: [string, string][] = [
   ['a app NEFESH', 'o app NEFESH'],
   // o seu / a sua → seu / sua
   ['o seu', 'seu'], ['a sua', 'sua'], ['os seus', 'seus'], ['as suas', 'suas'],
+  ['Envie-o aqui', 'Envie aqui'], ['Carregue-o aqui', 'Envie aqui'], ['para o ter sempre à mão', 'para ter sempre à mão'],
+  ['indica-lhe', 'indica para você'], ['pela App Store', 'pela App Store'], ['pela app Store', 'pela App Store'], ['na App Store', 'na App Store'],
+  ['faz-o progredir', 'faz você progredir'],
+  ['historial', 'histórico'], ['passada a texto', 'convertida em texto'],
   ['o meu', 'meu'], ['a minha', 'minha'], ['os meus', 'meus'], ['as minhas', 'minhas'],
   // toma (nome) → dose; o verbo "toma" (ela toma) fica
   ['toma em atraso', 'dose em atraso'], ['toma registada', 'dose registrada'], ['toma registrada', 'dose registrada'], ['toma marcada', 'dose marcada'],
