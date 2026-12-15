@@ -1,4 +1,4 @@
-import { premiumGate } from '../components/Paywall';
+import { openPaywall, premiumGate } from '../components/Paywall';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { PremiumTag } from '../components/PremiumTag';
@@ -10,6 +10,8 @@ import { useSocial } from '../domain/social';
 import { MemoryPanel, ProposalCard } from '../components/AssistantParts';
 import { commaDecimals, todayKey } from '../domain/dates';
 import { dailyQuota, TEST_MODE } from '../domain/features';
+import { AI_LIMITS, LIMITS_LINE, coachText } from '../domain/aiLimits';
+import { freeLeft, noteUse } from '../domain/aiUsage';
 import { ritualJustDone } from '../state/doses';
 import { useStore } from '../state/store';
 import { requestBreath, requestMeditation } from '../domain/mind';
@@ -90,6 +92,8 @@ export function Coach({ go }: { go: Nav }) {
     if (sim) { toast('Modo simulação: o assistente está desligado.'); return; }
     const t = raw.trim();
     if (!t || busy) return;
+    // plano grátis: as mensagens do dia acabaram
+    if (Number.isFinite(free) && freeLeft('coach') <= 0) { setErr(`Usou as ${coachText(AI_LIMITS.coach.free)} grátis de hoje. Amanhã há mais, ou assine o Premium para ${AI_LIMITS.coach.premium} por dia.`); openPaywall(); return; }
     // escreveu com o microfone ligado: desliga-o
     if (!viaVoice && rec.current) {
       rec.current.abort();
@@ -105,6 +109,7 @@ export function Coach({ go }: { go: Nav }) {
     setBusy(true);
     try {
       const r = await askCoach(S, withUser, { friends: S.community ? (social?.friends ?? []).map((f) => f.nick) : undefined });
+      noteUse('coach');
       if (r.limit !== undefined && r.remaining !== undefined) setQuota({ remaining: r.remaining, limit: r.limit });
       const key = todayKey();
       const before: DayLog | null = S.logs[key] ? structuredClone(S.logs[key]) : null;
@@ -420,9 +425,9 @@ export function Coach({ go }: { go: Nav }) {
       <p className="small mute" style={{ margin: '8px 0 0' }}>
         A voz é passada a texto pelo telemóvel ou pelo servidor da NEFESH, e o áudio não é guardado.{' '}
         {TEST_MODE
-          ? 'Fase de teste: aberto a todos (no plano grátis serão 5 mensagens por dia).'
+          ? `Fase de teste: aberto a todos. Depois do lançamento: ${LIMITS_LINE.coach}.`
           : Number.isFinite(free)
-            ? `Plano grátis: ${quota ? `${quota.remaining} de ${quota.limit}` : `${free}`} mensagens hoje.`
+            ? `Plano grátis: ${quota ? Math.min(quota.remaining, freeLeft('coach')) : freeLeft('coach')} de ${coachText(free)} hoje. Premium: ${AI_LIMITS.coach.premium} por dia.`
             : ''}
       </p>
       <p className="small mute" style={{ margin: '4px 0 0' }}>

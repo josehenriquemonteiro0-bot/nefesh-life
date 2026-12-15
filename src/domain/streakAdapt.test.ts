@@ -10,7 +10,7 @@ const add = (k: string, n: number) => { const d = new Date(`${k}T12:00:00`); d.s
 describe('sequência depois da semana de adaptação', () => {
   it('os dias da adaptação (menos tomas) continuam a contar quando a dose sobe', () => {
     const start = '2026-11-01';
-    const S = { ...blankState(), ans: { goal: 'energia', peso: 70, prior: 'nunca', safe: ['nenhuma'] }, planStart: start } as AppState;
+    const S = { ...blankState(), ans: { goal: 'energia', peso: 70, prior: 'nunca', safe: ['nenhuma'] }, followLabel: false, planStart: start } as AppState;
     const now = new Date(`${add(start, 9)}T20:00:00`);
     const nAdapt = slotsFor(S, new Date(`${start}T12:00:00`)).length;
     const nFull = slotsFor(S, now).length;

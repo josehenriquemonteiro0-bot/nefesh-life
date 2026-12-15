@@ -9,16 +9,19 @@
  * Funções: foto do prato, voz e leitura do plano exigem Premium; o assistente por escrito tem
  * 5 mensagens grátis por dia.
  */
+import { AI_LIMITS } from '../../src/domain/aiLimits';
 import { sessionUser } from './account';
 import { BUNDLE_ID, PRODUCTS, isTrialTx, premiumOf, verifyTransaction } from './appstore';
 import type { DB } from './social';
 
-export const FREE_COACH_DAILY = 5;
+export const FREE_COACH_DAILY = AI_LIMITS.coach.free;
+/** 1 foto do prato por dia no plano grátis (amostra da função que mais encanta). */
+export const FREE_PHOTO_DAILY = AI_LIMITS.foto.free;
 /** Aparelhos diferentes por dia que podem usar o mesmo Premium (a pessoa, o telemóvel e o tablet, por exemplo). */
 export const MAX_DEVICES = 3;
 /** Durante os 7 dias grátis a IA tem limites mais baixos (custo controlado; quem paga tem os limites normais). */
-export const TRIAL_COACH_DAILY = 15;
-export const TRIAL_PHOTO_DAILY = 5;
+export const TRIAL_COACH_DAILY = AI_LIMITS.coach.trial;
+export const TRIAL_PHOTO_DAILY = AI_LIMITS.foto.trial;
 export const PREMIUM_MESSAGE = 'Esta função faz parte do NEFESH Premium. Veja os planos no Perfil → NEFESH Premium.';
 
 interface KV {

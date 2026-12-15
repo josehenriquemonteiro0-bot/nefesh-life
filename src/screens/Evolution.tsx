@@ -6,7 +6,7 @@ import { MICRO, insightProgress } from '../domain/firstWeek';
 import { Bar, Columns, LineChart } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { STEP_GOAL } from '../domain/content';
-import { fmtNum, keyDaysAgo, shortDate, todayKey } from '../domain/dates';
+import { daysSince, fmtNum, keyDaysAgo, shortDate, todayKey } from '../domain/dates';
 import { indexOf, planFor } from '../domain/plan';
 import { adherence, badges, bestStreak, changeSinceStart, streak } from '../domain/stats';
 import { useStore } from '../state/store';
@@ -173,7 +173,7 @@ export function Evolution({ openReport, go }: { openReport: () => void; go?: (t:
 
       <div className="stats">
         <div className="stat"><b>{streak(S)}</b><span>{streak(S) === 1 ? 'dia seguido' : 'dias seguidos'} (sequência atual)</span></div>
-        <div className="stat"><b>{adherence(S, 30)}%</b><span>adesão 30 dias</span></div>
+        <div className="stat">{S.planStart && daysSince(S.planStart) < 2 ? <><b>—</b><span>adesão: ponto de partida</span></> : <><b>{adherence(S, 30)}%</b><span>adesão {Math.min(30, (S.planStart ? daysSince(S.planStart) : 29) + 1)} dias</span></>}</div>
         <div className="stat"><b>{got}/{bs.length}</b><span>conquistas</span></div>
       </div>
 
@@ -222,13 +222,13 @@ export function Evolution({ openReport, go }: { openReport: () => void; go?: (t:
       })()}
 
       <section className="card">
-        <div className="row"><h2 style={{ margin: 0 }}>Água</h2><span className="small mute">meta {gw} copos</span></div>
-        <Columns values={range(14).map((l) => l?.water || 0)} goal={gw} label={(v) => `${v} copos`} />
+        <div className="row"><h2 style={{ margin: 0 }}>Água</h2><span className="small mute">{`meta ${gw} copos`}</span></div>
+        <Columns values={range(14).map((l) => l?.water || 0)} goal={gw} label={(v) => `${v} ${v === 1 ? 'copo' : 'copos'}`} />
       </section>
 
       {range(14).some((l) => l?.steps !== undefined) && (
         <section className="card">
-          <div className="row"><h2 style={{ margin: 0 }}>Passos</h2><span className="small mute">meta {STEP_GOAL.toLocaleString('pt-PT')}</span></div>
+          <div className="row"><h2 style={{ margin: 0 }}>Passos</h2><span className="small mute">{`meta ${STEP_GOAL.toLocaleString('pt-PT')}`}</span></div>
           <Columns values={range(14).map((l) => l?.steps || 0)} goal={STEP_GOAL} variant="steps" label={(v) => `${v} passos`} />
         </section>
       )}

@@ -86,7 +86,7 @@ export function suggestTargets(p: { sexo?: string; idade?: number | null; altura
   const protein = Math.round(p.peso * (lose || gain ? 1.8 : 1.4));
   const fat = Math.round((kcal * 0.28) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return { kcal, protein, carbs, fat, fiber: p.sexo === 'm' ? 30 : 25, water: r1((p.peso * 35) / 1000) };
+  return { kcal, protein, carbs, fat, fiber: p.sexo === 'm' ? 30 : 25, water: r1(Math.round((p.peso * 35) / 250) * 0.25) }; // o mesmo número de copos do Início (copos de 250 ml)
 }
 
 export const emptyMeal = (key: NMealKey): NMeal => ({ key, label: NMEAL_LABEL[key], time: NMEALS.find((m) => m[0] === key)![2], options: [{ name: 'Opção A', items: [] }], notes: '' });

@@ -277,7 +277,7 @@ export function applyCoachActions(S: AppState, actions: CoachAction[], now = new
           S.gymLoads = { ...(S.gymLoads ?? {}), ...Object.fromEntries(Object.entries(loads).filter(([k]) => !k.startsWith('livre:'))) };
         }
         const keep = a.replace ? (l.workouts || []).filter((w) => w.sessionId !== 'coach') : l.workouts || [];
-        l.workouts = [...keep, { sessionId: 'coach', title: a.title || 'Treino', minutes, mvpa: a.intensity === 'leve' ? 0 : minutes, strength }];
+        l.workouts = [...keep, { sessionId: 'coach', title: a.title || 'Treino', minutes, mvpa: a.intensity === 'leve' && !/caminh|passeio|walk/i.test(a.title || '') ? 0 : minutes, strength }]; // a caminhada conta sempre para os 150 min
         l.t = Math.max(l.t ?? 0, INTENSITY[a.intensity] ?? 2);
         done.push(`💪 Treino: ${a.title || 'treino'}, ${minutes} min${ex.length ? ` · ${ex.map((e) => `${e.name}${e.sets && e.reps ? ` ${e.sets}×${e.reps}` : ''}${e.kg ? ` ${String(e.kg).replace('.', ',')} kg` : ''}`).join(', ')}` : ''}`);
         break;

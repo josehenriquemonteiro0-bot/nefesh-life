@@ -40,16 +40,28 @@ function FastingSetup({ initial, onClose }: { initial?: FastingSettings | null; 
   const { S, update, toast } = useStore();
   const [f, setF] = useState<FastingSettings>(initial ?? { on: true, protocol: '14:10', open: '10:00', since: todayKey(), spirulinaInWindow: true, reminders: true, lowDays: [1, 4] });
   const [weekend, setWeekend] = useState(!!initial?.weekendOpen);
+  // primeira ativação: a que horas foi a última refeição (o contador começa daí)
+  const [lastDay, setLastDay] = useState<'hoje' | 'ontem' | 'agora'>(new Date().getHours() < 14 ? 'ontem' : 'hoje');
+  const [lastTime, setLastTime] = useState(new Date().getHours() < 14 ? '21:00' : `${String(Math.max(0, new Date().getHours() - 1)).padStart(2, '0')}:00`);
   const safety = fastingSafety(S, f);
   const ok = canActivate(safety) && (f.protocol !== '5:2' || (f.lowDays ?? []).length === 2);
   const daily = f.protocol !== '5:2';
   const w = windowOn({ ...f, weekendOpen: undefined }, new Date());
   const consecutive = f.protocol === '5:2' && (f.lowDays ?? []).length === 2 && [1, 6].includes(Math.abs(f.lowDays![0] - f.lowDays![1]));
   const save = () => {
-    const nf: FastingSettings = { ...f, on: true, weekendOpen: weekend && daily ? f.weekendOpen ?? f.open : undefined, since: initial?.since ?? todayKey() };
+    const nf: FastingSettings = { ...f, on: true, weekendOpen: weekend && daily ? f.weekendOpen ?? f.open : undefined, since: initial?.since ?? todayKey(), activatedAt: initial?.activatedAt ?? new Date().toISOString() };
+    const now = new Date();
+    const last = new Date(now);
+    if (lastDay === 'ontem') last.setDate(last.getDate() - 1);
+    const [hh, mm] = lastTime.split(':').map(Number);
+    last.setHours(hh || 0, mm || 0, 0, 0);
     update((d) => {
       d.fasting = nf;
-      if (!initial) d.fastSessions = (d.fastSessions ?? []).filter((x) => x.end);
+      if (!initial) {
+        d.fastSessions = (d.fastSessions ?? []).filter((x) => x.end);
+        // conta a partir da última refeição que a pessoa indicou (nunca no futuro)
+        if (daily && lastDay !== 'agora' && last < now) startFast(d, last);
+      }
       // a toma diária da Spirulina passa para a abertura da janela
       if (daily && nf.spirulinaInWindow) {
         const r = d.reminder;
@@ -101,6 +113,24 @@ function FastingSetup({ initial, onClose }: { initial?: FastingSettings | null; 
             })}
           </div>
           <p className="small mute" style={{ margin: '6px 0 0' }}>Nesses dias: cerca de {S.ans?.sexo === 'm' ? 600 : 500} kcal, com proteína e legumes. {consecutive && <span className="warn-t">Melhor que não sejam seguidos.</span>}</p>
+        </>
+      )}
+
+      {daily && !initial && (
+        <>
+          <h3 style={{ margin: '14px 0 6px' }}>A sua última refeição</h3>
+          <div className="chips" role="group" aria-label="Última refeição">
+            {([['agora', 'Estou a comer agora'], ['hoje', 'Hoje'], ['ontem', 'Ontem']] as const).map(([k, t]) => (
+              <button key={k} className={`chip sm ${lastDay === k ? 'on' : ''}`} aria-pressed={lastDay === k} onClick={() => setLastDay(k)}>{t}</button>
+            ))}
+          </div>
+          {lastDay !== 'agora' && (
+            <label className="hin" style={{ width: 130, marginTop: 6 }}>
+              <span>Às</span>
+              <input type="time" value={lastTime} onChange={(e) => e.target.value && setLastTime(e.target.value)} aria-label="Hora da última refeição" />
+            </label>
+          )}
+          <p className="small mute" style={{ margin: '6px 0 0' }}>{lastDay === 'agora' ? 'O primeiro jejum começa quando a janela fechar.' : 'O contador do jejum começa a partir desta hora.'}</p>
         </>
       )}
 

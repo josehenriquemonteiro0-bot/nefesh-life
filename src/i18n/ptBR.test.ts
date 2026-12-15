@@ -10,7 +10,7 @@ describe('português do Brasil', () => {
     expect(toBR('Treino no ginásio ou em casa')).toBe('Treino na academia ou em casa');
     expect(toBR('Pequeno-almoço: sumo de laranja e bolachas')).toBe('Café da manhã: suco de laranja e biscoitos');
     expect(toBR('Esqueci a palavra-passe')).toBe('Esqueci a senha');
-    expect(toBR('A sua equipa e a sua alcunha')).toBe('A sua equipe e o seu apelido');
+    expect(toBR('A sua equipa e a sua alcunha')).toBe('Sua equipe e seu apelido');
     expect(toBR('Uma bolacha com natas')).toBe('Um biscoito com creme de leite');
   });
   it('registar, guardar e partilhar', () => {
@@ -43,5 +43,26 @@ describe('português do Brasil', () => {
     expect(toBR('atalho do iPhone')).toBe('atalho do iPhone');
     expect(toBR('')).toBe('');
     expect(toBR('123')).toBe('123');
+  });
+});
+
+describe('revisão Brasil (dez/2026)', () => {
+  it('troca as palavras de Portugal que ainda escapavam', async () => {
+    const { toBR: t } = await import('./ptBR');
+    expect(t('A app guarda a sua toma de hoje.')).toBe('O app guarda sua dose de hoje.');
+    expect(t('Toma em atraso: Spirulina')).toBe('Dose em atraso: Spirulina');
+    expect(t('Seguinte')).toBe('Continuar');
+    expect(t('Saltar')).toBe('Pular');
+    expect(t('Percebi')).toBe('Entendi');
+    expect(t('Um batido com espinafres e pipocas sem stress, fiável.')).toBe('Uma vitamina com espinafre e pipoca sem estresse, confiável.');
+    expect(t('1 copos de água')).toBe('1 copo de água');
+    expect(t('Quem toma anticoagulantes')).toBe('Quem toma anticoagulantes');
+  });
+  it('feminino quando a pessoa é mulher', async () => {
+    const m = await import('./ptBR');
+    m.setFeminine(true);
+    expect(m.toBR('Bem-vindo! Fique deitado.')).toBe('Bem-vinda! Fique deitada.');
+    m.setFeminine(false);
+    expect(m.toBR('Fique deitado.')).toBe('Fique deitado.');
   });
 });

@@ -44,7 +44,7 @@ import { accessOf, logAccess, purgeAccess, tokenOf } from './accesslog';
 import * as appstore from './appstore';
 import * as crashes from './crashes';
 import { aiClient, purgeUsage, usageSummary } from './aiusage';
-import { FREE_COACH_DAILY, PREMIUM_MESSAGE, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial } from './premiumGate';
+import { FREE_COACH_DAILY, FREE_PHOTO_DAILY, PREMIUM_MESSAGE, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial } from './premiumGate';
 export { originAllowed };
 
 /** Tentativas falhadas de entrar e contas novas, por dia. */
@@ -726,7 +726,8 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
 
     const path = url.pathname;
     // NEFESH Premium confirmado no servidor (só com PREMIUM_ENFORCED = "true")
-    const FREE_PATHS = new Set(['/falha', '/evento', '/rotulo', '/analises', '/receita', '/relatorio', '/dica', '/coach']);
+    // a foto do prato ('/') também abre no grátis, com 1 foto por dia
+    const FREE_PATHS = new Set(['/falha', '/evento', '/rotulo', '/analises', '/receita', '/relatorio', '/dica', '/coach', '/']);
     const gated = enforced(env);
     const premium = gated ? await hasPremium(env.DB, env.LIMITS as never, body as never) : true;
     if (gated && !premium && !FREE_PATHS.has(path)) return json({ error: PREMIUM_MESSAGE, premium: true }, 402, h);
@@ -799,7 +800,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     }
 
     const base = limitsOf(env);
-    const limits = trial ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
+    const limits = gated && !premium ? { ...base, device: FREE_PHOTO_DAILY, ip: FREE_PHOTO_DAILY * 4 } : trial ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
     const allowed = await check(env.LIMITS, limits, device, ip);
     if (!allowed.ok) return json({ error: LIMIT_MESSAGES[allowed.reason!], remaining: 0, limit: limits.device }, 429, h);
     const image = String(body.image ?? '');

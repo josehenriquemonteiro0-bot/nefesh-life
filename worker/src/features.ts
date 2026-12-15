@@ -2,6 +2,8 @@
  * Planos e feature flags no servidor (espelho de src/domain/features.ts).
  * TEST_MODE vem da variável do Worker (wrangler.toml): "true" abre tudo a todos.
  */
+import { AI_LIMITS } from '../../src/domain/aiLimits';
+
 export type Tier = 'free' | 'premium';
 
 export const SERVER_FEATURES: Record<string, { tier: Tier; enabled: boolean; freeDaily?: number }> = {
@@ -14,9 +16,9 @@ export const SERVER_FEATURES: Record<string, { tier: Tier; enabled: boolean; fre
   profissionais: { tier: 'free', enabled: true },
   metasProfissional: { tier: 'free', enabled: true },
   planosProfissional: { tier: 'free', enabled: true },
-  coach: { tier: 'premium', enabled: true, freeDaily: 5 },
+  coach: { tier: 'premium', enabled: true, freeDaily: AI_LIMITS.coach.free },
   voz: { tier: 'premium', enabled: true },
-  fotoPrato: { tier: 'premium', enabled: true },
+  fotoPrato: { tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.free },
   lerPlano: { tier: 'premium', enabled: true },
   treinoObjetivo: { tier: 'premium', enabled: true },
   treinoCompleto: { tier: 'premium', enabled: true },

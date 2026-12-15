@@ -2,6 +2,7 @@
  * Próxima ação do dia no Início: a coisa mais útil a fazer agora, pela hora e pelo que já foi feito.
  * Ordem: a toma de Spirulina em falta → a medicação da hora → a água atrasada → a refeição da hora → o check-in à noite → tudo feito.
  */
+import { todayKey } from './dates';
 import { planFor, slotPhrase, slotsFor } from './plan';
 import type { AppState, DayLog } from './types';
 import { medsToday } from './meds';
@@ -48,14 +49,16 @@ export function nextAction(S: AppState, l: DayLog, now = new Date()): NextAction
     return i === 0 && S.reminder ? S.reminder : `${String(slotHour(slots[i].l)).padStart(2, '0')}:00`;
   };
   // nunca mostra uma hora que já passou como "a seguir": passa a "em atraso"
-  const late = (t: string) => h - (Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60) > 0.25;
+  // no 1.º dia do plano nada está "em atraso": a pessoa acabou de se cadastrar
+  const firstDay = S.planStart === todayKey(now);
+  const late = (t: string) => !firstDay && h - (Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60) > 0.25;
   const total = slots.length;
   const ofN = (i: number) => (total > 1 ? ` · dose ${i + 1} de ${total}` : '');
   if (due >= 0) {
     const t = slotTime(due);
     return late(t)
       ? { kind: 'dose', slot: due, title: `Toma em atraso: Spirulina${slotPhrase(slots[due].l)}`, detail: `Ainda vai a tempo${ofN(due)}. Um toque para marcar quando tomar.`, when: `em atraso (era às ${t})` }
-      : { kind: 'dose', slot: due, title: `Tomar a Spirulina${slotPhrase(slots[due].l)}`, detail: `Um toque para marcar${ofN(due)}. É o centro do seu ritual.`, when: t };
+      : { kind: 'dose', slot: due, title: firstDay && !doses.some(Boolean) ? 'A sua primeira dose de Spirulina' : `Tomar a Spirulina${slotPhrase(slots[due].l)}`, detail: `Um toque para marcar${ofN(due)}. É o centro do seu ritual.`, when: firstDay && h - (Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60) > 0.25 ? 'hoje' : t };
   }
   // 1b. medicação ou suplemento já na hora e ainda por tomar (até 3 horas depois)
   const med = medsToday(S, l, now).find((t) => t.due && !t.taken && h - (Number(t.time.slice(0, 2)) + Number(t.time.slice(3)) / 60) <= 3);

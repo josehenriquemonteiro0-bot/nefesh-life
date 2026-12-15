@@ -141,7 +141,8 @@ export function weeklyReport(S: AppState, now = new Date()): WeekReport {
     const w = weekAdherence(S, 7, ref);
     if (w.pct !== null) nutricao = clamp(w.pct);
   }
-  if (nutricao === null && perDay.length) {
+  // com menos de 3 dias de registos não há nota (é o ponto de partida)
+  if (nutricao === null && perDay.length >= 3) {
     const per = perDay.map((d) => {
       const prot = Math.min(1, d.prot);
       if (S.hideCalories || !d.complete) return prot * 100;
@@ -156,7 +157,7 @@ export function weeklyReport(S: AppState, now = new Date()): WeekReport {
   const nights = logs.map((l) => l?.sleepH).filter((v): v is number => typeof v === 'number');
   const sleepAvg = mean(nights);
   let sono: number | null = null;
-  if (nights.length) {
+  if (nights.length >= 3) {
     const sd = nights.length >= 3 ? Math.sqrt(mean(nights.map((h) => (h - sleepAvg!) ** 2))!) : 0;
     sono = clamp(mean(nights.map((h) => Math.min(1, h / 7) * 100))! - Math.max(0, sd - 0.75) * 15);
   }

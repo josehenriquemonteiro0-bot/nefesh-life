@@ -10,7 +10,7 @@ import { askAccount, nextLaterQuestion } from '../domain/onboarding';
 import { getAuth } from '../domain/account';
 import { nextAction } from '../domain/nextAction';
 import { planFor, slotsFor } from '../domain/plan';
-import { RECIPES, SECTIONS } from '../domain/recipes';
+import { RECIPES_BOOK as RECIPES, SECTIONS } from '../domain/recipes';
 import { activityStreak } from '../domain/points';
 import { nextReassessment } from '../domain/progress';
 import { weeklyReport } from '../domain/weekReport';

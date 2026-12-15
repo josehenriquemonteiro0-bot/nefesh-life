@@ -43,6 +43,8 @@ export interface FastingSettings {
   /** prescrito por um profissional (NEFESH Pro) */
   by?: string;
   since: string;
+  /** quando foi ativado (ISO): antes da primeira refeição registada não se conta um jejum que já vinha de trás */
+  activatedAt?: string;
 }
 
 /** Jejuns feitos: início e fim (ISO). O em curso não tem fim. */
@@ -135,6 +137,8 @@ export function fastState(f: FastingSettings, sessions: FastSession[], now = new
   // se ainda não comeu, o jejum continua (com a meta cumprida) até à primeira refeição
   const prevClose = windowOn(f, new Date(w.open.getTime() - 864e5)).close;
   if (lastEnd && lastEnd > prevClose) return { kind: 'janela', closes: w.close, closeText: w.closeText, lastFast };
+  // acabou de ativar (sem dizer a última refeição): o primeiro jejum começa quando a janela fechar, não "nasce cumprido"
+  if (f.activatedAt && Date.parse(f.activatedAt) > prevClose.getTime()) return { kind: 'janela', closes: w.close, closeText: w.closeText, lastFast };
   return fasting(prevClose);
 }
 

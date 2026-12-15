@@ -995,3 +995,11 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .fw-list li.ok{opacity:.6}
 .fw-list li.ok .fs-check{background:var(--neon);border-color:var(--neon)}
 .fw-list li.next{background:var(--panel2)}
+
+/* assinatura: grátis × Premium */
+.compare { width: 100%; border-collapse: collapse; margin: 4px 0 12px; }
+.compare th { text-align: left; font-weight: 700; padding: 6px 4px; color: var(--gold, #c9a85c); }
+.compare td { padding: 6px 4px; border-top: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+.compare td:first-child { width: 44%; }
+.compare td:last-child { color: var(--neon, #00fe8a); }
+.plan-badge.muted { background: rgba(255,255,255,.08); color: inherit; opacity: .8; }

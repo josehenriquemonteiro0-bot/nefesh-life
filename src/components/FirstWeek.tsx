@@ -49,7 +49,7 @@ export function ChallengeCard({ go }: { go: Nav }) {
     <div className="challenge-body">
       <div className="row">
         <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>🎯 Desafio da semana · {AREA_NAME[c.area].toLowerCase()}</p>
-        <span className="small mute">dia {st.day} de 7</span>
+        <span className="small mute">{`dia ${st.day} de 7`}</span>
       </div>
       <h2 style={{ margin: '4px 0 4px' }}>{m.title}</h2>
       <div className="plan-dots" aria-label={`${c.done.length} de 7 dias feitos`}>{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < c.done.length ? 'done' : i === st.day - 1 ? 'now' : ''} />)}</div>

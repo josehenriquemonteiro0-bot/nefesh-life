@@ -144,6 +144,20 @@ const ROWS: Row[] = [
   ['bitoque', 'Bitoque (bife, ovo, batata, arroz)', 'Pratos', 190, 11, 15, 10, 'Prato (450 g)', 450],
   ['feijoada', 'Feijoada', 'Pratos', 150, 9, 11, 8, 'Prato (350 g)', 350],
   ['sushi', 'Sushi (peças variadas)', 'Pratos', 150, 6, 28, 2, '8 peças (200 g)', 200],
+  // comida do dia a dia no Brasil (valores aproximados, por 100 g)
+  ['panqueca', 'Panqueca simples', 'Pratos', 220, 6.5, 30, 8, 'Unidade (60 g)', 60],
+  ['panqueca_carne', 'Panqueca de carne', 'Pratos', 190, 10, 18, 9, 'Unidade (120 g)', 120],
+  ['panqueca_banana', 'Panqueca de banana e aveia', 'Pequeno-almoço', 160, 7, 24, 4, 'Unidade (80 g)', 80],
+  ['crepioca', 'Crepioca', 'Pequeno-almoço', 190, 8.5, 22, 7.5, 'Unidade (100 g)', 100],
+  ['pao_frances', 'Pão francês', 'Pequeno-almoço', 300, 8, 58.6, 3.1, 'Unidade (50 g)', 50],
+  ['mandioca', 'Mandioca cozida (aipim, macaxeira)', 'Cereais e féculas', 125, 0.6, 30, 0.3, 'Porção (100 g)', 100],
+  ['arroz_feijao', 'Arroz com feijão', 'Pratos', 130, 4.5, 24, 1.5, 'Prato (250 g)', 250],
+  ['estrogonofe', 'Estrogonofe de frango', 'Pratos', 160, 13, 5, 10, 'Porção (200 g)', 200],
+  ['acai_tigela', 'Açaí na tigela (com banana e granola)', 'Snacks e doces', 150, 2, 24, 5.5, 'Tigela (300 g)', 300],
+  ['brigadeiro', 'Brigadeiro', 'Snacks e doces', 410, 4, 60, 17, 'Unidade (20 g)', 20],
+  ['pastel', 'Pastel de feira', 'Snacks e doces', 330, 8, 33, 18, 'Unidade (100 g)', 100],
+  ['vitamina_banana', 'Vitamina de banana com leite', 'Bebidas', 75, 3, 13, 1.5, 'Copo (300 ml)', 300],
+  ['pipoca', 'Pipoca (sem manteiga)', 'Snacks e doces', 387, 13, 78, 4.5, 'Saco pequeno (25 g)', 25],
 ];
 
 export const FOODS: Food[] = ROWS.map(([id, name, cat, kcal, p, c, f, portion, grams]) => ({ id, name, cat, kcal, p, c, f, portion, grams }));

@@ -146,7 +146,9 @@ export const RECIPES: Recipe[] = [...FIRST.map((id) => byId.get(id)!), ...[...by
 
 const ORDER = new Map([...book.map((b) => b.id), 'bowl-nibs', 'overnight-nibs', 'tosta-nibs', 'salada-nibs'].map((id, i) => [id, i]));
 /** As receitas pela ordem do livro (secção a secção). */
-export const RECIPES_BOOK: Recipe[] = [...RECIPES].sort((a, b) => {
+// no Brasil não há Spirulina em palhinha (Nibs): essas receitas ficam só na versão de Portugal
+const forLocale = (r: Recipe) => !BR || !/Nibs/.test(r.form);
+export const RECIPES_BOOK: Recipe[] = [...RECIPES].filter(forLocale).sort((a, b) => {
   const sa = SECTIONS.findIndex(([s]) => s === a.kind), sb = SECTIONS.findIndex(([s]) => s === b.kind);
   return sa - sb || (ORDER.get(a.id) ?? 99) - (ORDER.get(b.id) ?? 99);
 });
@@ -161,7 +163,8 @@ export const GOLDEN_RULES = [
 
 /** Receita do dia, rodando por todas, com preferência pelo objetivo da pessoa. */
 export function recipeOfDay(goal: Goal | undefined, dayIndex: number) {
-  const pool = goal ? RECIPES.filter((r) => r.goals.includes(goal)) : RECIPES;
-  const list = pool.length ? pool : RECIPES;
+  const all = RECIPES.filter(forLocale);
+  const pool = goal ? all.filter((r) => r.goals.includes(goal)) : all;
+  const list = pool.length ? pool : all;
   return list[((dayIndex % list.length) + list.length) % list.length];
 }

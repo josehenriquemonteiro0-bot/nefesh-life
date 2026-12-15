@@ -12,6 +12,7 @@ import { daysSince, fmtNum, todayKey } from '../domain/dates';
 import { calcPlan, indexOf, scores, splitDose } from '../domain/plan';
 import type { Answers } from '../domain/types';
 import { useStore } from '../state/store';
+import { currentLocale } from '../i18n/locale';
 import type { Nav } from '../App';
 
 interface Props {
@@ -29,7 +30,7 @@ function FormatPicker() {
   const f = S.format ?? 'caps';
   return (
     <div className="seg seg-wide" role="group" aria-label="Como vai tomar a Spirulina">
-      {(Object.keys(PRODUCTS) as ProductId[]).map((k) => (
+      {(Object.keys(PRODUCTS) as ProductId[]).filter((k) => k !== 'nibs' || currentLocale() === 'pt-PT' || f === 'nibs').map((k) => (
         <button key={k} className={f === k ? 'on' : ''} aria-pressed={f === k} onClick={() => update((d) => { d.format = k; })}>
           {k === 'caps' ? 'Cápsulas' : k === 'po' ? 'Pó' : 'Palhinha'}
         </button>
@@ -44,11 +45,11 @@ function LabelChoice({ gStudy, label, following }: { gStudy: number; label: stri
     <div className="labelnote">
       <p className="small" style={{ margin: 0 }}>
         {following
-          ? `Está a seguir a recomendação geral do rótulo (${label}). A sua sugestão personalizada, baseada nos estudos, é de ${fmtNum(gStudy)} g por dia.`
-          : `Sugestão personalizada, baseada nos estudos para o seu objetivo. A recomendação geral do rótulo é ${label} por dia. Se tiver dúvidas, fale com um profissional.`}
+          ? <>Dose padrão: <b>a do rótulo ({label} por dia)</b>. A sua avaliação sugere {fmtNum(gStudy)} g por dia, com base nas doses usadas nos estudos para o seu objetivo. Qualquer dose acima do rótulo é só uma sugestão: confirme com o seu médico.</>
+          : <>Está a usar a <b>sugestão da sua avaliação ({fmtNum(gStudy)} g)</b>, acima do rótulo ({label} por dia). É uma sugestão: a dose do rótulo e, havendo acompanhamento, a indicação do seu médico vêm sempre primeiro.</>}
       </p>
       <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => update((d) => { d.followLabel = !following; })}>
-        {following ? 'Usar a sugestão personalizada' : 'Prefiro seguir o rótulo'}
+        {following ? `Usar a sugestão da avaliação (${fmtNum(gStudy)} g)` : 'Voltar à dose do rótulo'}
       </button>
     </div>
   );

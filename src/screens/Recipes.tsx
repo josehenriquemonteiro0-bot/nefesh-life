@@ -117,7 +117,7 @@ export function Recipes() {
   return (
     <>
       <h1>Receitas com Spirulina</h1>
-      <p className="mute">{RECIPES.length} receitas, do livro Nefesh na Cozinha e com Nibs. A Spirulina entra sempre no fim, fora do calor.</p>
+      <p className="mute">{RECIPES_BOOK.length} receitas, do livro Nefesh na Cozinha{RECIPES_BOOK.length < RECIPES.length ? '' : ' e com Nibs'}. A Spirulina entra sempre no fim, fora do calor.</p>
       {(() => {
         const rd = recipeOfDay(goal, daysSince('2026-01-01'));
         return (

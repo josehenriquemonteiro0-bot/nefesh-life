@@ -1,3 +1,4 @@
+import { setFeminine } from './i18n/ptBR';
 import type { AppState } from './domain/types';
 import { refreshNutriDay, sendNutriDays } from './domain/pro';
 import { activeFast, endFast, fastState, fastingReminders, isDaily, startFast } from './domain/fasting';
@@ -96,6 +97,8 @@ export function App() {
   // avisos de falhas: em que ecrã aconteceu
   useEffect(() => setCrashScreen(tab), [tab]);
   const [quiz, setQuiz] = useState<QuizState | null>(null);
+  // "deitada", "bem-vinda": o texto segue o género indicado no cadastro
+  setFeminine((quiz?.draft.sexo ?? S.ans?.sexo) === 'f');
   // abertura em cada utilização: boas-vindas completas sem plano, abertura curta com escolha com plano
   const [intro, setIntro] = useState<null | 'welcome' | 'return'>(S.ans ? 'return' : null);
   const setShowIntro = (v: boolean) => setIntro(v ? 'welcome' : null);
@@ -314,7 +317,8 @@ export function App() {
     const ev = { date: todayKey(), sc: first ? scores(ans) : liveScores(S, new Date(), ans), body: bodySnapshot(ans), ...(prov.length ? { prov } : {}) };
     if (first) {
       const fresh = blankState();
-      replace({ ...fresh, planStart: todayKey(), ans, evals: [ev], notifications: S.notifications, consent: S.consent, homeProgressive: true });
+      // a escolha de dose, o formato e a dose do profissional feitos no ecrã do plano mantêm-se
+      replace({ ...fresh, planStart: todayKey(), ans, evals: [ev], notifications: S.notifications, consent: S.consent, homeProgressive: true, followLabel: S.followLabel, format: S.format, proDose: S.proDose });
     } else {
       update((d) => {
         d.ans = ans;

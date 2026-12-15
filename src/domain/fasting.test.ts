@@ -131,3 +131,14 @@ describe('jejum pontual pelo assistente (sem configurar)', () => {
     expect(S.fastSessions ?? []).toHaveLength(0);
   });
 });
+
+describe('ativar o jejum ao meio-dia', () => {
+  it('não nasce com a meta cumprida', () => {
+    const now = new Date(2026, 11, 16, 12, 0);
+    const f = { on: true, protocol: '16:8' as const, open: '12:00', since: '2026-12-16', activatedAt: now.toISOString() };
+    expect(fastState(f, [], new Date(2026, 11, 16, 12, 5)).kind).toBe('janela');
+    // a última refeição indicada (ontem às 21:00) conta: 15 h, ainda não cumpriu as 16 h
+    const st = fastState(f, [{ start: new Date(2026, 11, 15, 21, 0).toISOString(), target: 16 }], new Date(2026, 11, 16, 12, 0));
+    expect(st.kind === 'jejum' && st.reached).toBe(false);
+  });
+});

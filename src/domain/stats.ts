@@ -135,9 +135,11 @@ export function average(S: AppState, from: number, to: number, f: 'e' | 's' | 'd
 }
 
 export function adherence(S: AppState, n = 14, now = new Date()) {
+  // só os dias desde o início do plano contam (no 1.º dia não pode dar 3%)
+  const days = S.planStart ? Math.max(1, Math.min(n, daysSince(S.planStart, now) + 1)) : n;
   let y = 0;
-  for (let i = 0; i < n; i++) if (tookOn(S, keyDaysAgo(i, now))) y++;
-  return Math.round((y / n) * 100);
+  for (let i = 0; i < days; i++) if (tookOn(S, keyDaysAgo(i, now))) y++;
+  return Math.round((y / days) * 100);
 }
 
 /** Variação (%) entre os primeiros 7 e os últimos 7 registos; precisa de pelo menos 10. */

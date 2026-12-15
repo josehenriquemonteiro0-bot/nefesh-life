@@ -54,7 +54,7 @@ export function ActivityCard({ openHealth }: { openHealth: () => void }) {
     <section className="card" data-tour="passos">
       <div className="row" style={{ marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>Passos de hoje</h2>
-        <span className="small mute">meta {STEP_GOAL.toLocaleString('pt-PT')}</span>
+        <span className="small mute">{`meta ${STEP_GOAL.toLocaleString('pt-PT')}`}</span>
       </div>
       <div className="health">
         <Ring value={steps} goal={STEP_GOAL} label="passos" />
@@ -64,7 +64,7 @@ export function ActivityCard({ openHealth }: { openHealth: () => void }) {
             <input inputMode="numeric" placeholder="ex.: 7500" value={l.steps ?? ''} onChange={(e) => setSteps(e.target.value)} aria-label="Passos de hoje" />
           </label>
           <div><b>{Math.round(p * 100)}%</b><span>da meta</span></div>
-          <div><b>{fmtNum(Math.round(steps * 0.0007 * 10) / 10)} km</b><span>aprox.</span></div>
+          <div><b>{`${fmtNum(Math.round(steps * 0.0007 * 10) / 10)} km`}</b><span>aprox.</span></div>
         </div>
       </div>
       {l.steps !== undefined && <p style={{ margin: '10px 0 0' }}><SourceTag l={l} f="steps" /></p>}

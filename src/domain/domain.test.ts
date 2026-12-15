@@ -9,9 +9,13 @@ const NOW = new Date(2026, 10, 19, 10, 0);
 
 describe('calcPlan', () => {
   it('sugere a dose dos estudos e mostra quando fica acima do rótulo', () => {
-    const c = calcPlan({ goal: 'energia', peso: 70 });
+    const c = calcPlan({ goal: 'energia', peso: 70 }, { followLabel: false });
     expect(c).toMatchObject({ g: 3, caps: 6, gStudy: 3, aboveLabel: true, capped: false, water: 10 });
-    expect(calcPlan({ goal: 'energia', peso: 70 }, { format: 'po' })).toMatchObject({ g: 3, aboveLabel: false });
+    expect(calcPlan({ goal: 'energia', peso: 70 }, { format: 'po', followLabel: false })).toMatchObject({ g: 3, aboveLabel: false });
+  });
+  it('por omissão a dose é a do rótulo (4 cápsulas = 2 g), sem semana de adaptação', () => {
+    const c = calcPlan({ goal: 'energia', peso: 70, prior: 'nunca' });
+    expect(c).toMatchObject({ g: 2, caps: 4, gStudy: 3, capped: true, aboveLabel: false, start: false });
   });
   it('segue o rótulo quando a pessoa prefere', () => {
     const c = calcPlan({ goal: 'energia', peso: 70 }, { followLabel: true });
@@ -28,7 +32,7 @@ describe('calcPlan', () => {
     expect(calcPlan({ goal: 'desporto' }, { pro: { ...pro, g: 20 } }).g).toBe(8);
   });
   it('marca a origem de cada passo e calcula g/kg', () => {
-    const c = calcPlan({ goal: 'desporto', peso: 85, ativ: '5+' });
+    const c = calcPlan({ goal: 'desporto', peso: 85, ativ: '5+' }, { followLabel: false });
     expect(c.why.map((w) => w.kind)).toEqual(['evidencia', 'criterio', 'criterio', 'rotulo']);
     expect(c.why[0].studies).toEqual(['kalafati2010']);
     expect(c.gPerKg).toBeCloseTo(7 / 85, 3);
@@ -38,8 +42,8 @@ describe('calcPlan', () => {
     expect(calcPlan({ goal: 'energia', safe: ['gravidez', 'renal'] }).flags).toEqual(['gravidez', 'renal']);
   });
   it('só faz semana de adaptação a quem não toma regularmente', () => {
-    expect(calcPlan({ prior: 'nunca' }).start).toBe(true);
-    expect(calcPlan({ prior: 'regular' }).start).toBe(false);
+    expect(calcPlan({ prior: 'nunca' }, { followLabel: false }).start).toBe(true);
+    expect(calcPlan({ prior: 'regular' }, { followLabel: false }).start).toBe(false);
   });
 });
 
@@ -62,7 +66,7 @@ describe('splitDose', () => {
     expect(splitDose(8, 'energia', 'po')).toHaveLength(1);
   });
   it('reduz para metade na primeira semana', () => {
-    const S: AppState = { ...blankState(NOW), ans: { goal: 'energia', peso: 70, prior: 'nunca' }, planStart: keyDaysAgo(2, NOW) };
+    const S: AppState = { ...blankState(NOW), ans: { goal: 'energia', peso: 70, prior: 'nunca' }, followLabel: false, planStart: keyDaysAgo(2, NOW) };
     expect(slotsFor(S, NOW)).toEqual([{ l: 'Manhã', n: 3 }]);
     S.planStart = keyDaysAgo(8, NOW);
     expect(slotsFor(S, NOW)).toEqual([{ l: 'Manhã', n: 3 }, { l: 'Almoço', n: 3 }]);
@@ -132,7 +136,7 @@ describe('estado de demonstração', () => {
     expect(changeSinceStart(S, 'e')).toBeGreaterThan(0);
     const r = report(S, NOW);
     expect(r).toContain('Nome: Ana');
-    expect(r).toContain('Dose atual: 3 g/dia (6 cápsulas');
+    expect(r).toContain('Dose atual: 2 g/dia (4 cápsulas');
     expect(r).toContain('Base científica: Johnson et al., 2016');
   });
 });

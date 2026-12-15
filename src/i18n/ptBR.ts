@@ -75,7 +75,7 @@ const PAIRS: [string, string][] = [
   ['descarregado', 'baixado'],
   ['carregue-o', 'envie-o'],
   ['carregue', 'envie'],
-  ['a sua alcunha', 'o seu apelido'],
+  ['a sua alcunha', 'seu apelido'],
   ['sua alcunha', 'seu apelido'],
   ['a alcunha', 'o apelido'],
   ['da alcunha', 'do apelido'],
@@ -314,7 +314,52 @@ const PAIRS: [string, string][] = [
   ['partilhada', 'compartilhada'],
   ['partilhá-lo', 'compartilhá-lo'],
   ['partilhá-la', 'compartilhá-la'],
+  // a app (feminino em Portugal) → o app
+  ['a app', 'o app'], ['da app', 'do app'], ['na app', 'no app'], ['à app', 'ao app'], ['pela app', 'pelo app'],
+  ['esta app', 'este app'], ['nesta app', 'neste app'], ['desta app', 'deste app'], ['uma app', 'um app'],
+  ['nossa app', 'nosso app'], ['sua app', 'seu app'], ['outra app', 'outro app'], ['as apps', 'os apps'], ['das apps', 'dos apps'],
+  ['a app NEFESH', 'o app NEFESH'],
+  // o seu / a sua → seu / sua
+  ['o seu', 'seu'], ['a sua', 'sua'], ['os seus', 'seus'], ['as suas', 'suas'],
+  // toma (nome) → dose; o verbo "toma" (ela toma) fica
+  ['toma em atraso', 'dose em atraso'], ['toma registada', 'dose registrada'], ['toma registrada', 'dose registrada'], ['toma marcada', 'dose marcada'],
+  ['toma feita', 'dose feita'], ['toma de hoje', 'dose de hoje'], ['toma de Spirulina', 'dose de Spirulina'], ['toma da Spirulina', 'dose da Spirulina'],
+  ['a toma', 'a dose'], ['da toma', 'da dose'], ['na toma', 'na dose'], ['à toma', 'à dose'], ['pela toma', 'pela dose'], ['cada toma', 'cada dose'],
+  ['uma toma', 'uma dose'], ['próxima toma', 'próxima dose'], ['primeira toma', 'primeira dose'], ['última toma', 'última dose'], ['sua toma', 'sua dose'],
+  ['esta toma', 'esta dose'], ['essa toma', 'essa dose'], ['desta toma', 'desta dose'], ['dessa toma', 'dessa dose'], ['1 toma', '1 dose'],
+  ['Horas da toma', 'Horário da dose'], ['tomas', 'doses'],
+  // botões
+  ['saltar', 'pular'], ['salte', 'pule'], ['saltou', 'pulou'], ['saltar a', 'pular a'],
+  ['percebi', 'entendi'], ['percebeu', 'entendeu'],
+  ['poupa', 'economiza'], ['poupe', 'economize'], ['poupar', 'economizar'], ['poupança', 'economia'],
+  // comida
+  ['um batido', 'uma vitamina'], ['o batido', 'a vitamina'], ['do batido', 'da vitamina'], ['no batido', 'na vitamina'], ['batidos', 'vitaminas'], ['batido', 'vitamina'],
+  ['espinafres', 'espinafre'], ['papas de aveia', 'mingau de aveia'], ['papas', 'mingau'], ['pipocas', 'pipoca'],
+  ['frutos vermelhos frescos', 'frutas vermelhas frescas'], ['frutos vermelhos congelados', 'frutas vermelhas congeladas'],
+  ['carne picada', 'carne moída'], ['bife de vaca', 'bife bovino'], ['brócolos', 'brócolis'], ['lacticínios', 'laticínios'],
+  ['chocolate negro', 'chocolate amargo'], ['sésamo', 'gergelim'], ['pequeno lanche', 'lanchinho'],
+  // ortografia
+  ['stress', 'estresse'], ['fiáveis', 'confiáveis'], ['fiável', 'confiável'],
+  ['crónicas', 'crônicas'], ['crónicos', 'crônicos'], ['crónica', 'crônica'], ['crónico', 'crônico'],
+  ['ajuda-o', 'ajuda você'], ['ajudá-lo', 'ajudar você'],
+  ['acompanha-o', 'acompanha você'], ['envia-lhe', 'envia para você'], ['por defeito', 'por padrão'], ['controlo', 'controle'],
+  ['não perceber', 'não entender'], ['num sítio', 'num lugar'], ['sítio', 'lugar'], ['mão-cheia', 'punhado'],
+  ['registe', 'registre'], ['facto de', 'fato de'], ['óptimo', 'ótimo'],
 ];
+
+/** Textos sozinhos (um botão) que mudam no Brasil. */
+const BUTTONS: Record<string, string> = { Seguinte: 'Continuar', Saltar: 'Pular', Percebi: 'Entendi', 'Percebi!': 'Entendi!' };
+
+/** Femininos, quando a pessoa indicou "mulher" no cadastro (só na versão do Brasil). */
+const FEM: [string, string][] = [
+  ['Bem-vindo', 'Bem-vinda'], ['bem-vindo', 'bem-vinda'], ['deitado', 'deitada'], ['sentado', 'sentada'], ['cansado', 'cansada'],
+  ['preparado', 'preparada'], ['motivado', 'motivada'], ['pronto para', 'pronta para'], ['sozinho', 'sozinha'], ['acordado', 'acordada'],
+  ['descansado', 'descansada'], ['concentrado', 'concentrada'], ['relaxado', 'relaxada'], ['ligado a', 'ligada a'], ['convidado', 'convidada'],
+];
+let feminine = false;
+/** A app indica o género da pessoa (para "deitada", "bem-vinda"…). */
+export function setFeminine(on: boolean) { feminine = on; }
+
 
 // ecrã + adjetivo com o artigo antes ("o ecrã ligado" → "a tela ligada")
 const ART: [string, string][] = [['o', 'a'], ['no', 'na'], ['do', 'da'], ['ao', 'à'], ['pelo', 'pela'], ['este', 'esta'], ['neste', 'nesta'], ['um', 'uma']];
@@ -330,6 +375,13 @@ const WORDS = new RegExp(
   `(?<![${L}\\d-])(${[...MAP.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![${L}\\d])`,
   'giu',
 );
+
+const FEM_MAP = new Map(FEM.map(([a, b]) => [a, b]));
+const FEM_RX = new RegExp(`(?<![${L}])(${FEM.map(([a]) => esc(a)).join('|')})(?![${L}])`, 'gu');
+
+/** "1 copos" → "1 copo" (o número vem de uma conta e a palavra ficou no plural). */
+const SING: Record<string, string> = { copos: 'copo', doses: 'dose', dias: 'dia', cápsulas: 'cápsula', minutos: 'minuto', horas: 'hora', mensagens: 'mensagem', fotos: 'foto', vezes: 'vez', semanas: 'semana', pessoas: 'pessoa', treinos: 'treino', refeições: 'refeição' };
+const ONE = new RegExp(`(?<![\\d,.])1 (${Object.keys(SING).join('|')})(?![${L}])`, 'gu');
 
 /** Mantém a maiúscula inicial (ou tudo em maiúsculas) do texto original. */
 function keepCase(from: string, to: string) {
@@ -362,6 +414,8 @@ const WHOLE: Record<string, string> = { Partilha: 'Compartilhamento', Partilhar:
 
 export function toBR(text: string): string {
   if (!text || !/[A-Za-zÀ-ÿ]/.test(text)) return text;
+  const btn = BUTTONS[text.trim()];
+  if (btn) return text.replace(text.trim(), btn);
   const whole = WHOLE[text.trim()];
   if (whole) return text.replace(text.trim(), whole);
   let t = text.replace(STATUS, (_m, sp: string, v: string) => {
@@ -371,5 +425,7 @@ export function toBR(text: string): string {
   t = t.replace(PROGRESSIVE, (_m, aux: string, v: string) => aux + gerund(v));
   t = t.replace(REGIST, '$1r');
   t = t.replace(WORDS, (m) => keepCase(m, MAP.get(m.toLowerCase()) ?? m));
+  t = t.replace(ONE, (_m, w: string) => `1 ${SING[w]}`);
+  if (feminine) t = t.replace(FEM_RX, (m) => FEM_MAP.get(m) ?? m);
   return t;
 }

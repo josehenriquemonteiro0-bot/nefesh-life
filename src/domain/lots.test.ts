@@ -51,10 +51,19 @@ describe('lote e nutrientes', () => {
   });
 });
 
+describe('dose do rótulo', () => {
+  it('quem começa agora toma 4 cápsulas (2 g) e o stock baixa 4', () => {
+    const now = new Date(2026, 10, 19, 16);
+    const S = { ...blankState(now), ans: { goal: 'energia' as const, peso: 70, prior: 'nunca' }, planStart: keyDaysAgo(0, now), stockStart: keyDaysAgo(0, now) };
+    S.logs[keyDaysAgo(0, now)] = { doses: [true] };
+    expect(stock(S, now).used).toBe(4);
+  });
+});
+
 describe('receitas', () => {
   it('a toma feita com receita não gasta cápsulas do stock', () => {
     const now = new Date(2026, 10, 19, 10);
-    const S = { ...blankState(now), ans: { goal: 'energia' as const, peso: 70, prior: 'regular' }, stockStart: keyDaysAgo(5, now) };
+    const S = { ...blankState(now), ans: { goal: 'energia' as const, peso: 70, prior: 'regular' }, followLabel: false, stockStart: keyDaysAgo(5, now) };
     S.logs[keyDaysAgo(1, now)] = { doses: [true, true] };
     S.logs[keyDaysAgo(0, now)] = { doses: [true, true], viaRecipe: { 0: 'verde-tropical' } };
     expect(stock(S, now).used).toBe(9);

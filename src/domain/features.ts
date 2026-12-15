@@ -11,6 +11,7 @@
 import type { AppState } from './types';
 
 import { viewAsFree } from '../testDate';
+import { AI_LIMITS, coachText, fotoText } from './aiLimits';
 
 const BUILD_TEST_MODE = (import.meta.env?.VITE_TEST_MODE as string | undefined)?.trim() !== 'false';
 /** Na cópia de teste da web, "Ver como: grátis" mostra a app como no lançamento sem Premium. */
@@ -42,9 +43,9 @@ export const FEATURES = {
   metasProfissional: { label: 'Metas definidas pelo nutricionista', tier: 'free', enabled: true },
   planosProfissional: { label: 'Guardar os planos do profissional', tier: 'free', enabled: true },
   // premium
-  coach: { label: 'Assistente de voz NEFESH', tier: 'premium', enabled: true, freeDaily: 5, freeNote: '5 mensagens por dia' },
+  coach: { label: 'Assistente de voz NEFESH', tier: 'premium', enabled: true, freeDaily: AI_LIMITS.coach.free, freeNote: coachText(AI_LIMITS.coach.free) + ' por dia' },
   voz: { label: 'Voz: registos e conversa', tier: 'premium', enabled: true },
-  fotoPrato: { label: 'Registo de refeição por foto', tier: 'premium', enabled: true },
+  fotoPrato: { label: 'Registo de refeição por foto', tier: 'premium', enabled: true, freeDaily: AI_LIMITS.foto.free, freeNote: fotoText(AI_LIMITS.foto.free) + ' por dia' },
   lerPlano: { label: 'Leitura do plano do profissional com IA', tier: 'premium', enabled: true },
   treinoObjetivo: { label: 'Treino adaptado ao objetivo', tier: 'premium', enabled: true, freeNote: 'básico' },
   treinoCompleto: { label: 'Treino completo (séries, cargas, histórico)', tier: 'premium', enabled: true, freeNote: 'básico' },

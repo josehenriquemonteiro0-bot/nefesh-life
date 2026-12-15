@@ -38,16 +38,16 @@ export interface PlanOptions {
   format?: ProductId;
   /** dose indicada por um profissional de saúde, que substitui a sugestão */
   pro?: ProDose | null;
-  /** a pessoa prefere seguir a recomendação geral do rótulo */
+  /** dose do rótulo (por omissão); false = a pessoa escolheu a sugestão da avaliação, acima do rótulo */
   followLabel?: boolean;
 }
 
 /**
- * Política de dose da app (decisão da NEFESH):
- * - 'estudos': sugere a dose personalizada baseada nos estudos, mesmo acima do rótulo,
- *   mostrando o rótulo como referência e permitindo à pessoa seguir o rótulo.
- * - 'rotulo': a dose nunca passa a recomendação do rótulo sem indicação profissional.
- * Rever com o departamento jurídico/regulatório antes do lançamento.
+ * Política de dose da app (decisão da NEFESH, dez/2026):
+ * - por omissão a dose é a do rótulo do produto;
+ * - a avaliação calcula uma sugestão personalizada (baseada nos estudos) que, se ficar acima do rótulo,
+ *   aparece como opção secundária, com o aviso de que o rótulo e a indicação do médico vêm primeiro;
+ * - 'rotulo' desliga de vez a sugestão acima do rótulo (só com indicação profissional).
  */
 export const DOSE_POLICY: 'estudos' | 'rotulo' = 'estudos';
 
@@ -91,7 +91,7 @@ export function calcPlan(a: Answers, opts: PlanOptions = {}): Plan {
   let final: number;
   let capped = false;
   const aboveLabel = gStudy > product.dailyMax;
-  const followLabel = DOSE_POLICY === 'rotulo' || !!opts.followLabel;
+  const followLabel = DOSE_POLICY === 'rotulo' || opts.followLabel !== false;
   if (opts.pro) {
     final = Math.max(0.5, Math.min(ABS_MAX, Math.round(opts.pro.g * 2) / 2));
     why.push({
@@ -108,7 +108,7 @@ export function calcPlan(a: Answers, opts: PlanOptions = {}): Plan {
       value: capped ? `${fmtNum(final)} g` : 'dentro',
       kind: 'rotulo',
       note: capped
-        ? `Escolheu seguir o rótulo de ${product.name}: ${product.dailyText} por dia. A sugestão baseada nos estudos seria ${fmtNum(gStudy)} g.`
+        ? `Dose padrão do rótulo de ${product.name}: ${product.dailyText} por dia. A sugestão da sua avaliação, baseada nos estudos, seria ${fmtNum(gStudy)} g.`
         : `Fica dentro da recomendação diária do rótulo de ${product.name} (${product.dailyText}).`,
     });
   } else {
@@ -118,7 +118,7 @@ export function calcPlan(a: Answers, opts: PlanOptions = {}): Plan {
       value: product.dailyText.replace(/ \(.*\)/, ''),
       kind: 'rotulo',
       note: aboveLabel
-        ? `O rótulo indica ${product.dailyText} por dia como uso geral, igual para todos. A sua sugestão é personalizada e segue as doses usadas nos estudos para o seu objetivo e o seu perfil.`
+        ? `O rótulo indica ${product.dailyText} por dia como uso geral. Escolheu a sugestão da sua avaliação, baseada nas doses dos estudos para o seu objetivo: é uma sugestão, e a dose do rótulo e a indicação do seu médico vêm sempre primeiro.`
         : `A sua sugestão fica dentro da recomendação geral do rótulo (${product.dailyText}).`,
     });
   }
@@ -133,7 +133,8 @@ export function calcPlan(a: Answers, opts: PlanOptions = {}): Plan {
     gPerKg: Math.round((final / p) * 1000) / 1000,
     why,
     flags: (a.safe || []).filter((x) => x !== 'nenhuma'),
-    start: a.prior !== 'regular',
+    // semana de adaptação só quando a dose passa o rótulo (a dose do rótulo já é a dose de base)
+    start: a.prior !== 'regular' && final > product.dailyMax,
     when: WHEN[goal],
     water: Math.round((p * 35) / 250),
   };

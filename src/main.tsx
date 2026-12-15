@@ -3,6 +3,7 @@ import { PHOTO_API } from './domain/photo';
 import { isNative } from './domain/platform';
 import { startLocale } from './i18n/dom';
 import { currentLocale } from './i18n/locale';
+import { setFeminine } from './i18n/ptBR';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -20,6 +21,7 @@ import '@fontsource/manrope/700.css';
 import './styles.css';
 
 // idioma: aplica o vocabulário do país escolhido a todo o texto da app
+try { setFeminine(JSON.parse(localStorage.getItem('nefesh-life-v2') || '{}')?.ans?.sexo === 'f'); } catch { /* sem dados */ }
 startLocale(currentLocale());
 
 // avisos automáticos de falhas (anónimos)

@@ -69,3 +69,14 @@ describe('próxima ação: água e desafio da semana', () => {
     expect(nextAction(S, { doses: [true, true], water: 10 }, new Date('2026-11-21T13:30:00')).kind).not.toBe('desafio');
   });
 });
+
+describe('1.º dia à tarde', () => {
+  it('quem se cadastra à tarde não vê "em atraso"', async () => {
+    const { blankState } = await import('./sample');
+    const now = new Date(2026, 11, 16, 15, 30);
+    const S = { ...blankState(now), ans: { goal: 'energia' as const, peso: 68, prior: 'nunca' }, planStart: '2026-12-16', reminder: '08:30' };
+    const r = nextAction(S, {}, now);
+    expect(r.title).not.toMatch(/atraso/i);
+    expect(r.when).toBe('hoje');
+  });
+});
