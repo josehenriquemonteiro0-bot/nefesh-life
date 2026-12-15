@@ -24,7 +24,7 @@ export function PrivacyCard() {
         <span className="consent-state on">✓</span>
         <span className="small">
           <b>Personalizar a app</b> · necessário<br />
-          <span className="mute">{CONSENT_TEXT.personal} {S.consent ? `Aceite a ${S.consent.split('-').reverse().join('/')}.` : ''} Para o retirar, apague os seus dados (em baixo).</span>
+          <span className="mute">{CONSENT_TEXT.personal} {S.consent ? `Aceite em ${S.consent.split('-').reverse().join('/')}.` : ''} Para o retirar, apague os seus dados (em baixo).</span>
         </span>
       </div>
 

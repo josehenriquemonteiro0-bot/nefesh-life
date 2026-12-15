@@ -324,7 +324,7 @@ const PAIRS: [string, string][] = [
   ['Envie-o aqui', 'Envie aqui'], ['Carregue-o aqui', 'Envie aqui'], ['para o ter sempre à mão', 'para ter sempre à mão'],
   ['indica-lhe', 'indica para você'], ['pela App Store', 'pela App Store'], ['pela app Store', 'pela App Store'], ['na App Store', 'na App Store'],
   ['faz-o progredir', 'faz você progredir'],
-  ['historial', 'histórico'], ['Atualizámos', 'Atualizamos'], ['passada a texto', 'convertida em texto'],
+  ['historial', 'histórico'], ['Atualizámos', 'Atualizamos'], ['a app fechada', 'o app fechado'], ['stock dura', 'estoque dura'], ['stock acaba', 'estoque acaba'], ['Recebe o lembrete', 'Receba o lembrete'], ['começa logo a pagar', 'já começa a ser cobrado'], ['Aceite em', 'Aceito em'], ['Para o retirar', 'Para retirá-lo'], ['(em baixo)', '(abaixo)'], ['à hora indicada', 'no horário indicado'], ['passada a texto', 'convertida em texto'],
   ['o meu', 'meu'], ['a minha', 'minha'], ['os meus', 'meus'], ['as minhas', 'minhas'],
   // toma (nome) → dose; o verbo "toma" (ela toma) fica
   ['toma em atraso', 'dose em atraso'], ['toma registada', 'dose registrada'], ['toma registrada', 'dose registrada'], ['toma marcada', 'dose marcada'],

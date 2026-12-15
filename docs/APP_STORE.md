@@ -249,7 +249,8 @@ Contact: contato@nefeshglobal.com
 3. Na anual: **Subscription Prices → Introductory Offers → +** → todos os países → **Free Trial** → **1 week**.
 4. Em cada assinatura, **Localization** (Portuguese (Brazil) e Portuguese (Portugal)):
    - Display Name: `Premium Anual` / `Premium Mensal`
-   - Description: `Assistente, foto do prato, treino e meditações` (máx. 55 caracteres)
+   - Description: `Assistente, foto do prato, treino e meditações` (máx. 55 caracteres; os limites
+     de uso estão no ecrã de assinatura e nos Termos, §8)
 5. **Review Information**: uma captura do ecrã de assinatura (Perfil → Conhecer o Premium) e a nota
    `Opens from Profile → "Conhecer o Premium".`
 6. No grupo, **App Store Localization**: Subscription Group Display Name `NEFESH Premium` (nas duas línguas).
@@ -295,7 +296,8 @@ da família continua com tudo aberto.
    de demonstração da revisão da Apple (cada pessoa precisa de ter conta).
 2. Em `worker/wrangler.toml`, mudar `PREMIUM_ENFORCED = "false"` para `"true"` e publicar.
    A partir daí, a foto do prato, a voz e a leitura do plano exigem Premium também no servidor, e o
-   assistente por escrito fica com 5 mensagens grátis por dia para quem não tem Premium.
+   assistente fica com 3 mensagens grátis por dia e a foto do prato com 3 por semana para quem não tem Premium
+   (mais os 3 dias de boas-vindas; ver `src/domain/aiLimits.ts`).
 
 **Como funciona por dentro:** o iPhone compra pela Apple (StoreKit 2, `ios/App/App/StorePlugin.swift`) e envia
 a transação assinada ao servidor, que a confirma com o certificado raiz da Apple (`worker/src/appstore.ts`)
