@@ -11,6 +11,7 @@ import { techniqueOf } from '../domain/mind';
 import { useStore } from '../state/store';
 import { openPaywall } from './Paywall';
 import { BreathSession } from './BreathSession';
+import { WordSearchGame } from './WordSearch';
 
 /** minutos seguidos nesta sessão (em memória: recomeça ao fim de 5 min sem jogar) */
 let streak = { ms: 0, last: 0 };
@@ -22,7 +23,7 @@ const Stars = ({ n }: { n: number }) => (
   <span className="attn-stars" aria-label={`${n} de 3 estrelas`}>{[1, 2, 3].map((i) => <span key={i} className={i <= n ? 'on' : ''}>★</span>)}</span>
 );
 
-/** Cartão da Mente: progresso dos três exercícios e o botão para treinar. */
+/** Cartão da Mente: progresso dos exercícios e o botão para treinar. */
 export function AttentionCard() {
   const { S, todayLog } = useStore();
   const [open, setOpen] = useState(false);
@@ -70,10 +71,10 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
   const full = canAccess(S, 'atencao');
   const info = GAMES.find((g) => g.id === game)!;
 
-  /** soma o tempo jogado (no máximo 4 min por fase, para não contar o telemóvel pousado) */
+  /** soma o tempo jogado (no máximo 4 min por fase, 8 no Caça-palavras, para não contar o telemóvel pousado) */
   const addTime = () => {
     if (started.current === null) return 0;
-    const ms = Math.min(4 * 60_000, Date.now() - started.current);
+    const ms = Math.min((game === 'palavras' ? 8 : 4) * 60_000, Date.now() - started.current);
     started.current = null;
     const prevStreak = streak.ms;
     streak = streakMs(streak, Date.now(), ms);
@@ -132,7 +133,7 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           <p className="small" style={{ margin: '10px 0 2px' }}>{info.how}</p>
-          <p className="small mute" style={{ margin: '0 0 12px' }}>Treina a {info.trains}. Cada fase leva 1 a 2 minutos.</p>
+          <p className="small mute" style={{ margin: '0 0 12px' }}>Treina a {info.trains}. Cada fase leva {game === 'palavras' ? '2 a 4' : '1 a 2'} minutos.</p>
           <div className="attn-map">
             {Array.from({ length: LEVELS }, (_, i) => i + 1).map((l) => {
               const st = starsOf(a, k, l);
@@ -158,6 +159,7 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
           {game === 'sequencia' && <SeqGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
           {game === 'pares' && <ParesGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
           {game === 'foco' && <FocoGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
+          {game === 'palavras' && <WordSearchGame key={view.key} t={tier} level={view.level} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
         </>
       )}
 

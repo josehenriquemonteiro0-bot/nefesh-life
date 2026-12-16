@@ -1,5 +1,5 @@
 /**
- * Exercícios de atenção (Mente): três exercícios com fases, estrelas,
+ * Exercícios de atenção (Mente): quatro exercícios com fases, estrelas,
  * dificuldade que se ajusta à pessoa e um limite de tempo saudável.
  *
  * Sem promessas de saúde: treinam a atenção e a memória de curto prazo
@@ -8,12 +8,13 @@
  */
 import type { AppState, DayLog } from './types';
 
-export type GameId = 'sequencia' | 'pares' | 'foco';
+export type GameId = 'sequencia' | 'pares' | 'foco' | 'palavras';
 
 export const GAMES: { id: GameId; name: string; trains: string; how: string; icon: string }[] = [
   { id: 'sequencia', name: 'Sequência', trains: 'memória de curto prazo', how: 'Veja a ordem em que os quadrados acendem e repita-a.', icon: '🔷' },
   { id: 'pares', name: 'Pares', trains: 'memória visual', how: 'Vire duas cartas de cada vez e encontre os pares com o menor número de jogadas.', icon: '🃏' },
   { id: 'foco', name: 'Foco', trains: 'atenção e controlo dos impulsos', how: 'Toque só no alvo indicado e deixe passar todos os outros.', icon: '🎯' },
+  { id: 'palavras', name: 'Caça-palavras', trains: 'procura visual e a memória', how: 'Encontre as palavras do tema na grelha: toque na primeira e na última letra, ou arraste o dedo. No Médio e no Difícil, memorize a lista antes de ela ficar escondida.', icon: '🔤' },
 ];
 
 export type Tier = 'iniciante' | 'medio' | 'dificil';

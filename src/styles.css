@@ -1048,3 +1048,13 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .attn-stage.bad{border-color:#ff6b6b}
 .attn-tiers{display:flex;gap:6px;margin-top:10px}
 .day-panel{flex-wrap:wrap}.day-index{flex-basis:100%;margin:0;padding-top:8px;border-top:1px solid var(--line)}
+.ws{gap:10px}
+.ws-grid{display:grid;gap:2px;width:100%;max-width:380px;touch-action:none;-webkit-user-select:none;user-select:none}
+.ws-cell{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;background:var(--panel);font-weight:700;font-size:clamp(12px,4.2vw,18px);cursor:pointer;transition:background .1s}
+.ws-cell.sel{background:var(--neon)!important;color:#00140d}
+.ws-cell.bad{background:#ff6b6b88!important}
+.ws-list{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:380px}
+.ws-list li{font-size:13px;font-weight:700;padding:4px 9px;border-radius:9px;background:var(--panel2);letter-spacing:.02em}
+.ws-list li.found{text-decoration:line-through;opacity:.55}
+.ws-list li.hidden{color:var(--mute,#8aa);font-weight:500}
+.ws-list.big li{font-size:16px;padding:6px 12px}
