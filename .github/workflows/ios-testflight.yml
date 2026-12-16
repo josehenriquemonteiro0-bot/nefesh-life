@@ -16,6 +16,12 @@ on:
         description: 'Versão que as pessoas veem (ex.: 1.0)'
         required: false
         default: '1.2'
+      runner:
+        description: 'Máquina Mac do GitHub (trocar quando uma estiver sem capacidade)'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options: ['macos-15-intel', 'macos-15', 'macos-26']
 
 permissions:
   contents: read
@@ -26,8 +32,8 @@ concurrency:
 
 jobs:
   testflight:
-    # as máquinas Mac M1+ (arm64) do GitHub andam esgotadas; as Intel também assinam e enviam
-    runs-on: macos-15-intel
+    # a máquina escolhe-se no envio: as do GitHub ficam às vezes sem capacidade (Intel, M1 ou macOS 26)
+    runs-on: ${{ github.event.inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
