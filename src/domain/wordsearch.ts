@@ -192,3 +192,23 @@ export function palavrasStars(t: Tier, words: number, ms: number, peeks: number)
   const target = words * 15_000;
   return ms <= target ? 3 : ms <= target * 2 ? 2 : 1;
 }
+
+/**
+ * Tocar letra a letra: junta a letra ao caminho se for vizinha da última e seguir
+ * a mesma direção. Tocar outra vez na última letra apaga-a; uma letra fora do
+ * caminho começa uma palavra nova.
+ */
+export function tapPath(size: number, path: number[], c: number): number[] {
+  if (!path.length) return [c];
+  const last = path[path.length - 1];
+  if (c === last) return path.slice(0, -1);
+  const dr = Math.floor(c / size) - Math.floor(last / size), dc = (c % size) - (last % size);
+  const neighbour = Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
+  if (!neighbour || path.includes(c)) return [c];
+  if (path.length === 1) return [...path, c];
+  const step = last - path[path.length - 2];
+  return c - last === step ? [...path, c] : [c];
+}
+
+/** O caminho tocado é uma palavra ainda por encontrar? (nos dois sentidos) */
+export const matchPath = (pz: Puzzle, path: number[], found: Set<string>) => (path.length >= 2 ? matchSelection(pz, path, found) : null);

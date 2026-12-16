@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, TIERS, GAMES } from './attention';
-import { THEMES, countOccurrences, lineCells, makePuzzle, matchSelection, palavrasParams, palavrasStars, plain, themeFor } from './wordsearch';
+import { THEMES, countOccurrences, lineCells, makePuzzle, matchPath, matchSelection, tapPath, palavrasParams, palavrasStars, plain, themeFor } from './wordsearch';
 import { toBR } from '../i18n/ptBR';
 
 const rng = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -92,5 +92,29 @@ describe('caça-palavras', () => {
     expect(themeFor(1).id).not.toBe(themeFor(2).id);
     expect(themeFor(1, 'iniciante').id).not.toBe(themeFor(1, 'medio').id);
     expect(themeFor(1 + THEMES.length).id).toBe(themeFor(1).id);
+  });
+});
+
+describe('caça-palavras: tocar letra a letra', () => {
+  it('junta letras vizinhas na mesma direção e encontra a palavra', () => {
+    const pz = makePuzzle(5, 5, rng(11), 'iniciante');
+    const q = pz.placed[0];
+    let path: number[] = [];
+    let hit = null;
+    for (const c of q.cells) { path = tapPath(pz.size, path, c); hit = matchPath(pz, path, new Set()); }
+    expect(hit?.word).toBe(q.word);
+    // também de trás para a frente
+    path = [];
+    for (const c of [...q.cells].reverse()) { path = tapPath(pz.size, path, c); hit = matchPath(pz, path, new Set()); }
+    expect(hit?.word).toBe(q.word);
+  });
+  it('tocar outra vez na última letra apaga-a; letra fora do caminho recomeça', () => {
+    expect(tapPath(8, [], 0)).toEqual([0]);
+    expect(tapPath(8, [0], 1)).toEqual([0, 1]);
+    expect(tapPath(8, [0, 1], 2)).toEqual([0, 1, 2]);
+    expect(tapPath(8, [0, 1, 2], 2)).toEqual([0, 1]);
+    expect(tapPath(8, [0, 1], 9)).toEqual([9]); // mudou de direção
+    expect(tapPath(8, [0, 1], 30)).toEqual([30]); // longe
+    expect(tapPath(8, [0], 9)).toEqual([0, 9]); // diagonal
   });
 });

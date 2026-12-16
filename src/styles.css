@@ -1058,3 +1058,5 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .ws-list li.found{text-decoration:line-through;opacity:.55}
 .ws-list li.hidden{color:var(--mute,#8aa);font-weight:500}
 .ws-list.big li{font-size:16px;padding:6px 12px}
+.ws-typed{min-height:26px;display:flex;align-items:center;justify-content:center;gap:12px}
+.ws-typed b{font-size:18px;letter-spacing:.08em;color:var(--neon)}

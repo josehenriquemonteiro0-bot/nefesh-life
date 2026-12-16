@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tier } from '../domain/attention';
-import { lineCells, makePuzzle, matchSelection, palavrasParams, palavrasStars, type Placed } from '../domain/wordsearch';
+import { lineCells, makePuzzle, matchPath, matchSelection, palavrasParams, palavrasStars, tapPath, type Placed } from '../domain/wordsearch';
 
 /** cores das palavras encontradas (com transparência sobre a grelha) */
 const FOUND = ['#00fe8a55', '#5ec8f255', '#ffb36b55', '#ff7eb655', '#c9a6ff55', '#ffe06655'];
@@ -11,7 +11,7 @@ const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** Caça-palavras: tocar na primeira e na última letra, ou arrastar o dedo. */
+/** Caça-palavras: tocar nas letras uma a uma, pela ordem, ou arrastar o dedo. */
 export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: number; t: Tier; onEnd: (stars: number) => void }) {
   const p = palavrasParams(d, t);
   const pz = useMemo(() => makePuzzle(level, d, Math.random, t), [level, d, t]);
@@ -19,7 +19,8 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
   const [phase, setPhase] = useState<'memorizar' | 'jogo' | 'fim'>(memory ? 'memorizar' : 'jogo');
   const [memLeft, setMemLeft] = useState(p.memorizeMs);
   const [found, setFound] = useState<Placed[]>([]);
-  const [pending, setPending] = useState<number | null>(null);
+  /** letras tocadas uma a uma */
+  const [path, setPath] = useState<number[]>([]);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const [bad, setBad] = useState<number[]>([]);
   const [peeks, setPeeks] = useState(0);
@@ -53,15 +54,7 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
     setPhase('jogo');
   };
 
-  const check = (a: number, b: number) => {
-    const cells = lineCells(pz.size, a, b);
-    if (!cells || cells.length < 2) return;
-    const hit = matchSelection(pz, cells, foundSet);
-    if (!hit) {
-      setBad(cells);
-      window.setTimeout(() => setBad([]), 450);
-      return;
-    }
+  const win = (hit: Placed) => {
     const next = [...found, hit];
     setFound(next);
     if (next.length === pz.placed.length) {
@@ -69,6 +62,21 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
       const ms = Date.now() - (startedAt.current ?? Date.now());
       window.setTimeout(() => onEnd(palavrasStars(t, pz.placed.length, ms, peeks)), 700);
     }
+  };
+  /** arrastar: verifica a linha entre a primeira e a última letra */
+  const check = (a: number, b: number) => {
+    const cells = lineCells(pz.size, a, b);
+    if (!cells || cells.length < 2) return;
+    const hit = matchSelection(pz, cells, foundSet);
+    if (hit) return win(hit);
+    setBad(cells);
+    window.setTimeout(() => setBad([]), 450);
+  };
+  /** tocar: junta a letra e verifica se já forma uma palavra */
+  const tap = (c: number) => {
+    const next = tapPath(pz.size, path, c);
+    const hit = matchPath(pz, next, foundSet);
+    if (hit) { setPath([]); win(hit); } else setPath(next);
   };
 
   const cellAt = (x: number, y: number) => {
@@ -94,11 +102,8 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
     dragging.current = false;
     const { from, to } = drag;
     setDrag(null);
-    if (from !== to) { setPending(null); check(from, to); return; }
-    // toque simples: primeira letra, depois a última
-    if (pending === null) setPending(from);
-    else if (pending === from) setPending(null);
-    else { check(pending, from); setPending(null); }
+    if (from !== to) { setPath([]); check(from, to); return; }
+    tap(from);
   };
 
   const peek = () => {
@@ -108,7 +113,7 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
     window.setTimeout(() => setPeeking(false), PEEK_MS);
   };
 
-  const selCells = new Set(drag ? lineCells(pz.size, drag.from, drag.to) ?? [] : pending !== null ? [pending] : []);
+  const selCells = new Set(drag && drag.from !== drag.to ? lineCells(pz.size, drag.from, drag.to) ?? [] : path);
   const badCells = new Set(bad);
   const cellColor = new Map<number, string>();
   found.forEach((f, n) => f.cells.forEach((c) => cellColor.set(c, FOUND[n % FOUND.length])));
@@ -134,6 +139,14 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
             {!memory && phase === 'jogo' && <> · {mmss(elapsed)}</>}
             {memory && peeks > 0 && <> · viu a lista {peeks}×</>}
           </p>
+          <div className="ws-typed" aria-live="polite">
+            {phase === 'jogo' && path.length > 0 ? (
+              <>
+                <b data-raw>{path.map((c) => pz.grid[c]).join(' ')}</b>
+                <button className="link small inline" onClick={() => setPath([])}>Limpar</button>
+              </>
+            ) : phase === 'jogo' && found.length === 0 ? <span className="small mute">Toque nas letras uma a uma, pela ordem</span> : null}
+          </div>
           <div
             className="ws-grid"
             data-raw
@@ -162,7 +175,6 @@ export function WordSearchGame({ level, d, t, onEnd }: { level: number; d: numbe
               <button className="btn ghost sm" onClick={() => { setPhase('fim'); onEnd(0); }}>Desistir</button>
             </div>
           )}
-          {pending !== null && phase === 'jogo' && <p className="small mute" style={{ margin: 0 }}>Agora toque na última letra da palavra.</p>}
         </>
       )}
     </div>
