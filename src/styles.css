@@ -1002,7 +1002,7 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .compare td { padding: 6px 4px; border-top: 1px solid rgba(255,255,255,.08); vertical-align: top; }
 .compare td:first-child { width: 44%; }
 .compare td:last-child { color: var(--neon, #00fe8a); }
-.plan-badge.muted { background: rgba(255,255,255,.08); color: inherit; opacity: .8; }
+.plan-badge.muted { background: var(--line); color: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
 
 /* ecrã de entrada (o que a app faz) */
 .intro-list { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
