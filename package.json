@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "build:native": "tsc -b && vite build --outDir dist-native --base ./",
-    "ios:sync": "npm run build:native && cap sync ios"
+    "ios:sync": "npm run build:native && cap sync ios",
+    "check:barra": "node scripts/barra-inferior.cjs"
   },
   "dependencies": {
     "@capacitor/core": "8.6.0",
