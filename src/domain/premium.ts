@@ -7,7 +7,7 @@ import type { PremiumInfo } from './features';
 
 export const PLANS = {
   anual: { id: 'com.nefesh.life.premium.anual', label: 'Anual', trialDays: 7 },
-  mensal: { id: 'com.nefesh.life.premium.mensal', label: 'Mensal', trialDays: 0 },
+  mensal: { id: 'com.nefesh.life.premium.mensal', label: 'Mensal', trialDays: 7 },
 } as const;
 export type Plan = keyof typeof PLANS;
 export const planOf = (productId: string): Plan | null => (productId === PLANS.anual.id ? 'anual' : productId === PLANS.mensal.id ? 'mensal' : null);

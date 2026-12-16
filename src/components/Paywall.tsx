@@ -3,6 +3,7 @@
  * Segue as regras da Apple para assinaturas: preço e período claros, período grátis explicado,
  * renovação automática, como cancelar, Termos e Privacidade, e "Restaurar compras".
  */
+import { whatsappLink } from '../domain/content';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { FEATURES, TEST_MODE, canAccess, dailyQuota, premiumOf, type Feature } from '../domain/features';
 import { AI_LIMITS, FAIR_USE_LINE, WELCOME_LINE, coachText, fotoText } from '../domain/aiLimits';
@@ -46,7 +47,7 @@ export function CompareTable() {
 }
 
 /** A mesma frase sobre o período grátis em todo o lado. */
-export const TRIAL_LINE = `7 dias grátis só no plano anual; o mensal começa logo a pagar. Nos 7 dias grátis: ${AI_LIMITS.coach.trial} mensagens ao assistente e ${fotoText(AI_LIMITS.foto.trial)} do prato por dia.`;
+export const TRIAL_LINE = `7 dias grátis para experimentar, no mensal e no anual. Sem cobrança nos 7 dias. Cancele quando quiser. Nos 7 dias grátis: ${AI_LIMITS.coach.trial} mensagens ao assistente e ${fotoText(AI_LIMITS.foto.trial)} do prato por dia.`;
 
 export function PaywallHost() {
   const isOpen = usePaywallOpen();
@@ -153,7 +154,7 @@ function Paywall({ onClose }: { onClose: () => void }) {
                 <small>{native && !loading && !storeDown ? `equivale a ${money(deal.perMonth, a.currency)} por mês · ` : ''}poupa {deal.saving}%</small>
               </button>
               <button role="radio" aria-checked={plan === 'mensal'} className={`plan ${plan === 'mensal' ? 'on' : ''}`} onClick={() => setPlan('mensal')}>
-                <span className="plan-badge muted">sem dias grátis</span>
+                <span className={`plan-badge ${m.trial ? '' : 'muted'}`}>{m.trial ? `${m.trial} dias grátis` : 'sem compromisso'}</span>
                 <b>Mensal</b>
                 <span>{m.text} por mês</span>
                 <small>sem compromisso</small>
@@ -166,7 +167,7 @@ function Paywall({ onClose }: { onClose: () => void }) {
                 {busy ? 'Um momento…' : loading ? 'A carregar os preços…' : chosen.trial ? `Começar ${chosen.trial} dias grátis` : 'Assinar'}
               </button>
             ) : (
-              <p className="small" style={{ marginTop: 12 }}><b>Como assinar:</b> no iPhone, dentro do app NEFESH Life (pagamento pela App Store). No Android, o app chega em breve: até lá pode usar o plano grátis. Nesta página não há pagamento. Se já assinou no iPhone, entre com a mesma conta NEFESH e toque em "Restaurar compras".</p>
+              <p className="small" style={{ marginTop: 12 }}><b>Como assinar:</b> no iPhone, dentro do app NEFESH Life (pagamento pela App Store). No Android, o app ainda não está disponível: pode usar esta versão no navegador, com o plano grátis, e <a href={whatsappLink('Olá NEFESH! Quero entrar na lista de espera da app NEFESH Life para Android.')} target="_blank" rel="noopener">entrar na lista de espera pelo WhatsApp</a> para ser avisado quando chegar. Nesta página não há pagamento. Se já assinou no iPhone, entre com a mesma conta NEFESH e toque em "Restaurar compras".</p>
             )}
             <p className="small mute" style={{ marginTop: 10 }}>
               {chosen.trial

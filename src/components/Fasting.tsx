@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { targetsFor } from '../domain/body';
 import { todayKey } from '../domain/dates';
 import {
-  PROTOCOLS, activeFast, canActivate, endFast, fastState, fastSummary, fastingSafety, isDaily, lowDayToday, mealPlan, protocolOf, proteinPerMeal, setFastStart, startFast, windowOn,
+  PROTOCOLS, activeFast, canActivate, confirmFast, endFast, fastState, fastSummary, fastingSafety, isDaily, lowDayToday, mealPlan, protocolOf, proteinPerMeal, setFastStart, startFast, windowOn,
   type FastProtocol, type FastingSettings,
 } from '../domain/fasting';
 import { useStore } from '../state/store';
@@ -270,14 +270,25 @@ export function FastingCard() {
           </div>
         </div>
       ) : st.kind === 'jejum' ? (
+        <>
         <div className="health" style={{ marginTop: 10 }}>
           <FastRing hours={st.hours} target={st.target} />
           <div>
-            <p style={{ margin: 0, font: '600 20px Sora' }}>{st.reached ? 'Meta cumprida ✓' : `Em jejum há ${hm(st.hours)}`}</p>
-            <p className="small" style={{ margin: '2px 0 0' }}>{st.reached ? `${hm(st.hours)} de jejum. Pode comer quando quiser.` : `Meta de ${th(st.target)} às ${clock(st.endsAt)}`}</p>
+            <p style={{ margin: 0, font: '600 20px Sora' }}>{st.reached && !st.unconfirmed ? 'Meta cumprida ✓' : `Em jejum há ${hm(st.hours)}`}</p>
+            <p className="small" style={{ margin: '2px 0 0' }}>{st.unconfirmed ? `Meta de ${th(st.target)} às ${clock(st.endsAt)}, se a última refeição foi às ${clock(st.since)}` : st.reached ? `${hm(st.hours)} de jejum. Pode comer quando quiser.` : `Meta de ${th(st.target)} às ${clock(st.endsAt)}`}</p>
             <p className="small mute" style={{ margin: '2px 0 0' }}>Começou às {clock(st.since)} · a janela abre às {w.openText}</p>
           </div>
         </div>
+        {st.unconfirmed && (
+          <div className="fast-confirm" style={{ marginTop: 10 }}>
+            <p className="small" style={{ margin: '0 0 6px' }}>A app começou a contar às <b>{clock(st.since)}</b>, quando a janela fechou. Foi essa a sua última refeição?</p>
+            <div className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
+              <button className="btn sm" onClick={() => { update((d) => confirmFast(d, st.since)); toast('Jejum confirmado. 🌙'); }}>Sim, foi</button>
+              <button className="btn ghost sm" onClick={() => setAdjust(true)}>Comi a outra hora</button>
+            </div>
+          </div>
+        )}
+        </>
       ) : (
         <div style={{ marginTop: 10 }}>
           <p style={{ margin: 0, font: '600 20px Sora' }}>Janela aberta até às {st.closeText}</p>
@@ -288,8 +299,8 @@ export function FastingCard() {
         {st.kind === 'jejum' ? (
           <>
             <button className="btn ghost sm" onClick={() => {
-              update((d) => { if (!(d.fastSessions ?? []).some((s) => !s.end)) startFast(d, st.since); endFast(d); });
-              toast(st.reached ? `Jejum de ${hm(st.hours)} ✓` : `Jejum terminado (${hm(st.hours)}).`);
+              update((d) => { if (!(d.fastSessions ?? []).some((s) => !s.end)) startFast(d, st.since, undefined, !!st.unconfirmed); endFast(d); });
+              toast(st.unconfirmed ? `Jejum terminado. Sem confirmar a última refeição, não conta para a meta.` : st.reached ? `Jejum de ${hm(st.hours)} ✓` : `Jejum terminado (${hm(st.hours)}).`);
             }}>Terminar o jejum</button>
             <button className="btn ghost sm" onClick={() => setAdjust(!adjust)}>Ajustar o início</button>
           </>
@@ -299,7 +310,7 @@ export function FastingCard() {
       </div>}
       {adjust && st.kind === 'jejum' && (
         <label className="hin" style={{ width: 170, marginTop: 8 }}>
-          <span>Comecei às</span>
+          <span>A última refeição foi às</span>
           <input type="time" defaultValue={clock(st.since)} onChange={(e) => {
             const [h, m] = e.target.value.split(':').map(Number);
             if (Number.isNaN(h)) return;
@@ -341,7 +352,7 @@ export function FastingMini({ onOpen }: { onOpen: () => void }) {
     text = `Hoje é dia de ${low} kcal (jejum 5:2)`;
   } else {
     const st = fastState(f, S.fastSessions ?? [], now);
-    text = st.kind === 'jejum' ? (st.reached ? `Jejum cumprido: ${hm(st.hours)} ✓` : `Em jejum há ${hm(st.hours)} · meta às ${clock(st.endsAt)}`) : st.kind === 'janela' ? `Janela aberta até às ${st.closeText}` : 'Jejum: diga quando foi a última refeição';
+    text = st.kind === 'jejum' ? (st.unconfirmed ? 'Jejum: confirme a hora da última refeição' : st.reached ? `Jejum cumprido: ${hm(st.hours)} ✓` : `Em jejum há ${hm(st.hours)} · meta às ${clock(st.endsAt)}`) : st.kind === 'janela' ? `Janela aberta até às ${st.closeText}` : 'Jejum: diga quando foi a última refeição';
   }
   return (
     <button className="status-strip fast-mini" onClick={onOpen} aria-label="Abrir o jejum na Nutrição">

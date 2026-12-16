@@ -382,12 +382,12 @@ const PAIRS: [string, string][] = [
 /** Textos sozinhos (um botão) que mudam no Brasil. */
 const BUTTONS: Record<string, string> = { Seguinte: 'Continuar', Saltar: 'Pular', Percebi: 'Entendi', 'Percebi!': 'Entendi!' };
 
-/** Femininos, quando a pessoa indicou "mulher" no cadastro (só na versão do Brasil). */
+/** Femininos, quando a pessoa indicou "mulher" no cadastro (nas duas versões, Brasil e Portugal). */
 const FEM: [string, string][] = [
   ['Bem-vindo', 'Bem-vinda'], ['bem-vindo', 'bem-vinda'], ['deitado', 'deitada'], ['sentado', 'sentada'], ['cansado', 'cansada'],
   ['preparado', 'preparada'], ['motivado', 'motivada'], ['pronto para', 'pronta para'], ['sozinho', 'sozinha'], ['acordado', 'acordada'],
   ['descansado', 'descansada'], ['concentrado', 'concentrada'], ['relaxado', 'relaxada'], ['ligado a', 'ligada a'], ['convidado', 'convidada'],
-  ['Não, obrigado', 'Não, obrigada'], ['estressado', 'estressada'],
+  ['Não, obrigado', 'Não, obrigada'], ['estressado', 'estressada'], ['stressado', 'stressada'],
 ];
 let feminine = false;
 /** A app indica o género da pessoa (para "deitada", "bem-vinda"…). */
@@ -411,6 +411,11 @@ const WORDS = new RegExp(
 
 const FEM_MAP = new Map(FEM.map(([a, b]) => [a, b]));
 const FEM_RX = new RegExp(`(?<![${L}])(${FEM.map(([a]) => esc(a)).join('|')})(?![${L}])`, 'gu');
+
+/** Só os femininos (versão de Portugal, para quem indicou "mulher"). */
+export function toFem(text: string): string {
+  return feminine && text ? text.replace(FEM_RX, (m) => FEM_MAP.get(m) ?? m) : text;
+}
 
 /** "1 copos" → "1 copo" (o número vem de uma conta e a palavra ficou no plural). */
 const SING: Record<string, string> = { copos: 'copo', doses: 'dose', dias: 'dia', cápsulas: 'cápsula', minutos: 'minuto', horas: 'hora', mensagens: 'mensagem', fotos: 'foto', vezes: 'vez', semanas: 'semana', pessoas: 'pessoa', treinos: 'treino', refeições: 'refeição' };
@@ -443,7 +448,7 @@ const STATUS = new RegExp(`^(\\s*)A\\s+([a-zà-ÿ]+(?:ar|er|ir))(?![${L}-])(?=[^
 
 /** Converte um texto de português de Portugal para português do Brasil. */
 /** Textos que, sozinhos (um botão ou um título), têm outra tradução. */
-const WHOLE: Record<string, string> = { Partilha: 'Compartilhamento', Partilhar: 'Compartilhar', 'Toma anticoagulantes ou imunossupressores': 'Você toma anticoagulantes ou imunossupressores' };
+const WHOLE: Record<string, string> = { Partilha: 'Compartilhamento', Partilhar: 'Compartilhar', 'Toma anticoagulantes ou imunossupressores': 'Você toma anticoagulantes ou imunossupressores', 'Já toma Spirulina ou quer começar?': 'Você já toma Spirulina ou quer começar?' };
 
 export function toBR(text: string): string {
   if (!text || !/[A-Za-zÀ-ÿ]/.test(text)) return text;

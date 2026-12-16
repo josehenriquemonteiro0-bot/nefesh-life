@@ -47,6 +47,8 @@ export interface Answers {
   /** a pessoa saltou as medidas na pergunta do dia (não voltar a pedir) */
   medidasSaltadas?: boolean;
   prior?: string;
+  /** já toma Spirulina ou quer começar (sem frasco ainda) */
+  inicio?: 'ja' | 'comecar';
   safe?: string[];
   /** outros objetivos além do principal (ex.: dormir melhor, perder peso); 'nenhuma' = só o principal */
   extras?: string[];

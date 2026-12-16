@@ -1,4 +1,5 @@
 import { AboutCard } from '../components/AboutCard';
+import { noBottleYet } from '../components/SpirulinaStart';
 import { PremiumCard } from '../components/Paywall';
 import { LocaleCard } from '../components/LocalePicker';
 import { isNative } from '../domain/platform';
@@ -232,13 +233,17 @@ export function Profile({ startQuiz, replayIntro, openBottle, openReport, printR
       <section className="card">
         <div className="row">
           <h2 style={{ margin: 0 }}>Spirulina e reposição</h2>
-          <span className="mute small">{c.format === 'caps' ? st.left : fmtNum(st.left / 2)} de {stockText(S.stockCaps, c.format)}</span>
+          {!noBottleYet(S) && <span className="mute small">{c.format === 'caps' ? st.left : fmtNum(st.left / 2)} de {stockText(S.stockCaps, c.format)}</span>}
         </div>
+        {noBottleYet(S) ? (
+          <p className="small mute">Ainda sem frasco registado. Quando tiver um, toque em "Ler QR do frasco": a app conta o que tem e avisa 7 dias antes de acabar.</p>
+        ) : (<>
         <Bar pct={st.pct} variant={low ? 'low' : undefined} />
         <p className={`small ${low ? '' : 'mute'}`}>
           {low ? `O seu stock acaba em ${st.days} ${st.days === 1 ? 'dia' : 'dias'}` : `Ao seu ritmo, o seu stock dura mais ${st.days} dias`}{st.rate < 1 ? ` (toma em ${Math.round(st.rate * 100)}% dos dias; a tomar todos os dias seriam ${st.planDays})` : ''}.{S.notifications ? ' Avisamos por notificação 7 dias antes de acabar.' : ''}
           {lastLot ? ` Lote ${lastLot.code}: ${lastLot.values.filter((v) => v.pos === 'acima').map((v) => v.label).join(', ')} acima da referência.` : ''}
         </p>
+        </>)}
         <div className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
           <a className="btn sm" href={whatsappLink(reorderText(S))} target="_blank" rel="noopener">Encomendar pelo WhatsApp</a>
           <a className="btn ghost sm" href={SHOP_URL} target="_blank" rel="noopener">Loja online</a>

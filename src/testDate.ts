@@ -62,7 +62,9 @@ function allKeys(): string[] {
   return out;
 }
 
-interface SimState { days: number; since: string }
+interface SimState { days: number; since: string; /** último arranque em simulação */ last?: string }
+/** uma simulação esquecida (12 h sem abrir a app) termina sozinha: a próxima pessoa nunca vê o perfil de teste */
+const SIM_IDLE_MS = 12 * 3600e3;
 
 function readSim(): SimState | null {
   try {
@@ -156,8 +158,20 @@ function boot() {
   } catch {
     /* sem armazenamento: sem simulação */
   }
-  active = readSim();
-  if (!active) return;
+  const cur = readSim();
+  if (!cur) return;
+  try {
+    const last = Date.parse(cur.last ?? cur.since);
+    if (Number.isFinite(last) && Date.now() - last > SIM_IDLE_MS) {
+      clearBox();
+      remove(SIM_KEY);
+      return;
+    }
+    set(SIM_KEY, JSON.stringify({ ...cur, last: new Date().toISOString() }));
+  } catch {
+    /* sem armazenamento */
+  }
+  active = cur;
 
   // 1. data interna
   if (active.days) {

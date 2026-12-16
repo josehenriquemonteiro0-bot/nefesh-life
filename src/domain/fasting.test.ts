@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canActivate, endFast, ensureSession, fastDays, fastState, fastingReminders, fastingSafety, lowDayToday, mealPlan, proteinPerMeal, startFast, windowOn, type FastingSettings } from './fasting';
+import { canActivate, endFast, ensureSession, fastDays, fastState, fastingReminders, fastingSafety, lowDayToday, mealPlan, proteinPerMeal, startFast, windowOn, type FastingSettings, confirmFast } from './fasting';
 import type { AppState } from './types';
 
 const f168: FastingSettings = { on: true, protocol: '16:8', open: '12:00', since: '2026-11-01', activatedAt: '2026-11-01T08:00:00', reminders: true };
@@ -41,6 +41,13 @@ describe('jejum intermitente', () => {
     const S = base();
     expect(ensureSession(S, at('2026-11-23T09:00:00'))).toBe(true);
     expect(ensureSession(S, at('2026-11-23T09:30:00'))).toBe(false);
+    // início deduzido (fecho da janela): sem confirmar a última refeição, não conta como cumprido
+    expect(fastState(f168, S.fastSessions!, at('2026-11-23T09:30:00'))).toMatchObject({ kind: 'jejum', unconfirmed: true });
+    const sem = structuredClone(S);
+    endFast(sem, at('2026-11-23T12:30:00'));
+    expect(fastDays(sem, 7, at('2026-11-23T13:00:00'))).toEqual([]);
+    confirmFast(S, new Date(S.fastSessions![0].start));
+    expect(fastState(f168, S.fastSessions!, at('2026-11-23T09:30:00'))).toMatchObject({ kind: 'jejum', unconfirmed: false });
     const r = endFast(S, at('2026-11-23T12:30:00'))!;
     expect(r.reached).toBe(true);
     expect(Math.round(r.hours * 10) / 10).toBe(16.5);

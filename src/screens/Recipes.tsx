@@ -47,7 +47,7 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
             <p className="small mute" style={{ margin: 0 }}>Spirulina por porção</p>
             <b className="idx-mini">{fmtNum(r.grams)} g</b>
           </div>
-          <p className="small mute" style={{ margin: 0, textAlign: 'right' }}>≈ {caps} {caps === 1 ? 'cápsula' : 'cápsulas'}<br />de 500 mg</p>
+          <p className="small mute" style={{ margin: 0, textAlign: 'right' }}>≈ {fmtNum(Math.round(caps * 10) / 10)} {caps === 1 ? 'cápsula' : 'cápsulas'}<br />de 500 mg</p>
         </div>
         {S.ans && next >= 0 && (
           <>

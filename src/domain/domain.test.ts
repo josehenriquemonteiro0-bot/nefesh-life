@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { daysSince, keyDaysAgo, todayKey } from './dates';
 import { calcPlan, indexOf, scores, slotsFor, splitDose } from './plan';
 import { blankState, sampleState } from './sample';
+import { CAPS_PER_BOTTLE } from './content';
 import { adherence, pace, bestStreak, changeSinceStart, report, stock, streak, took } from './stats';
 import type { AppState } from './types';
 
@@ -75,7 +76,7 @@ describe('splitDose', () => {
 
 describe('estatísticas', () => {
   // estes testes usam a dose do rótulo (4 cápsulas, 1 toma) para simplificar
-  const base = (): AppState => ({ ...blankState(NOW), followLabel: true, ans: { goal: 'energia', peso: 70, prior: 'regular' }, planStart: keyDaysAgo(20, NOW), stockStart: keyDaysAgo(20, NOW) });
+  const base = (): AppState => ({ ...blankState(NOW), followLabel: true, ans: { goal: 'energia', peso: 70, prior: 'regular' }, planStart: keyDaysAgo(20, NOW), stockStart: keyDaysAgo(20, NOW), stockCaps: CAPS_PER_BOTTLE });
 
   it('conta a sequência sem quebrar por hoje ainda não estar feito', () => {
     const S = base();

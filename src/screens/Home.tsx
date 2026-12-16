@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { SpirulinaStartCard } from '../components/SpirulinaStart';
 import { FirstStepsCard, FirstWeekCard } from '../components/FirstSteps';
 import { FastingMini } from '../components/Fasting';
 import { MonthCelebration, showMonth } from '../components/MonthCelebration';
@@ -158,7 +159,7 @@ export function WaterCard() {
   const w = l.water || 0;
   const setWater = (n: number) => {
     updateToday((t) => { t.water = Math.max(0, n); });
-    if (n === goalW && w < goalW) toast('Meta de água cumprida.');
+    if (n === goalW && w < goalW) toast(`Meta de água cumprida: ${goalW} copos hoje. 💧`);
   };
   return (
     <section className="card" data-tour="agua">
@@ -284,6 +285,7 @@ export function Home({ go, startQuiz, onReset, openBottle, openLogin, openHealth
           </div>
         </section>
       )}
+      <SpirulinaStartCard openBottle={openBottle} />
       <FastingMini onOpen={() => go('nutri')} />
       <SpirulinaCheck />
 

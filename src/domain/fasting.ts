@@ -48,7 +48,8 @@ export interface FastingSettings {
 }
 
 /** Jejuns feitos: início e fim (ISO). O em curso não tem fim. */
-export interface FastSession { start: string; end?: string; target: number }
+/** auto: início deduzido pela app (fecho da janela), ainda não confirmado pela pessoa: não conta como cumprido */
+export interface FastSession { start: string; end?: string; target: number; auto?: boolean }
 
 /** Prescrição de um nutricionista/médico (NEFESH Pro), à espera de a pessoa ativar. */
 export interface FastingRx { protocol: FastProtocol; open: string; lowDays?: number[]; notes?: string; by: string; at: string }
@@ -109,7 +110,8 @@ export function currentWindow(f: FastingSettings, now = new Date()) {
 
 /** Estado agora: em jejum (desde quando, meta) ou com a janela aberta (até quando). */
 export type FastState =
-  | { kind: 'jejum'; since: Date; target: number; hours: number; endsAt: Date; reached: boolean }
+  /** unconfirmed: o início foi deduzido (fecho da janela) e a pessoa ainda não confirmou a última refeição */
+  | { kind: 'jejum'; since: Date; target: number; hours: number; endsAt: Date; reached: boolean; unconfirmed?: boolean }
   | { kind: 'janela'; closes: Date; closeText: string; lastFast?: { hours: number; reached: boolean } }
   /** ainda por começar: a pessoa ainda não disse quando foi a última refeição (o jejum não nasce cumprido) */
   | { kind: 'inicio' };
@@ -121,7 +123,7 @@ export function fastState(f: FastingSettings, sessions: FastSession[], now = new
   if (active) {
     const since = new Date(active.start);
     const hours = (now.getTime() - since.getTime()) / 3600e3;
-    return { kind: 'jejum', since, target: active.target, hours, endsAt: new Date(since.getTime() + active.target * 3600e3), reached: hours >= active.target };
+    return { kind: 'jejum', since, target: active.target, hours, endsAt: new Date(since.getTime() + active.target * 3600e3), reached: hours >= active.target, unconfirmed: !!active.auto };
   }
   const w = currentWindow(f, now);
   const last = [...sessions].reverse().find((s) => s.end);
@@ -129,7 +131,8 @@ export function fastState(f: FastingSettings, sessions: FastSession[], now = new
   const lastFast = last ? { hours: (Date.parse(last.end!) - Date.parse(last.start)) / 3600e3, reached: (Date.parse(last.end!) - Date.parse(last.start)) / 3600e3 >= last.target } : undefined;
   const fasting = (since: Date): FastState => {
     const hours = (now.getTime() - since.getTime()) / 3600e3;
-    return { kind: 'jejum', since, target, hours, endsAt: new Date(since.getTime() + target * 3600e3), reached: hours >= target };
+    // sem jejum em curso registado: o início é o fecho da janela (ou o último petisco), por confirmar
+    return { kind: 'jejum', since, target, hours, endsAt: new Date(since.getTime() + target * 3600e3), reached: hours >= target, unconfirmed: true };
   };
   if (now >= w.close) {
     // depois de a janela fechar: em jejum desde o fecho (ou desde o último petisco registado depois do fecho)
@@ -164,15 +167,22 @@ export function ensureSession(S: AppState, now = new Date()): boolean {
   const st = fastState(f!, sessions, now);
   if (st.kind !== 'jejum') return false;
   if (sessions.some((s) => s.start === st.since.toISOString())) return false;
-  S.fastSessions = [...sessions, { start: st.since.toISOString(), target: st.target }].slice(-90);
+  S.fastSessions = [...sessions, { start: st.since.toISOString(), target: st.target, auto: true }].slice(-90);
   return true;
 }
 
+/** A pessoa confirma que a última refeição foi à hora mostrada (o jejum passa a contar). */
+export function confirmFast(S: AppState, since: Date) {
+  const sessions = S.fastSessions ?? [];
+  if (sessions.some((s) => !s.end)) S.fastSessions = sessions.map((s) => (s.end ? s : { ...s, auto: undefined }));
+  else startFast(S, since);
+}
+
 /** Começar o jejum (agora ou a uma hora indicada). Sem jejum configurado é um jejum pontual (meta indicada ou 16 h). */
-export function startFast(S: AppState, at = new Date(), target?: number) {
+export function startFast(S: AppState, at = new Date(), target?: number, auto = false) {
   const sessions = (S.fastSessions ?? []).filter((s) => s.end);
   const t = target && target > 0 ? Math.min(48, target) : isDaily(S.fasting) ? protocolOf(S.fasting!.protocol).fast : 16;
-  S.fastSessions = [...sessions, { start: at.toISOString(), target: t }].slice(-90);
+  S.fastSessions = [...sessions, { start: at.toISOString(), target: t, ...(auto ? { auto: true } : {}) }].slice(-90);
 }
 
 /** Jejum explícito em curso (pontual ou do protocolo), se houver. */
@@ -198,7 +208,7 @@ export function endFast(S: AppState, at = new Date()): { hours: number; reached:
 
 /** Ajustar a hora de início do jejum em curso. */
 export function setFastStart(S: AppState, at: Date) {
-  S.fastSessions = (S.fastSessions ?? []).map((s) => (s.end ? s : { ...s, start: at.toISOString() }));
+  S.fastSessions = (S.fastSessions ?? []).map((s) => (s.end ? s : { ...s, start: at.toISOString(), auto: undefined }));
 }
 
 /* ───────── refeições, metas e Spirulina ───────── */
@@ -250,7 +260,8 @@ export function fastDays(S: Pick<AppState, 'fastSessions'>, n = 7, now = new Dat
   const from = addDaysKey(todayKey(now), -(n - 1));
   const by = new Map<string, FastDay>();
   for (const s of S.fastSessions ?? []) {
-    if (!s.end) continue;
+    // sem confirmação da última refeição, o jejum não conta
+    if (!s.end || s.auto) continue;
     const date = dayKey(new Date(s.end));
     if (date < from) continue;
     const hours = Math.round(((Date.parse(s.end) - Date.parse(s.start)) / 3600e3) * 10) / 10;

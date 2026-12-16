@@ -2,7 +2,7 @@
  * Idioma da app. Hoje: português de Portugal (texto original) e português do Brasil.
  * Para juntar outro idioma: acrescentar a LOCALES e um conversor/tradução em convertText.
  */
-import { toBR } from './ptBR';
+import { toBR, toFem } from './ptBR';
 
 export type Locale = 'pt-PT' | 'pt-BR';
 
@@ -35,7 +35,16 @@ export function storedLocale(): Locale | null {
 export const currentLocale = (): Locale => storedLocale() ?? guessLocale();
 
 /** Guarda a escolha. Recarrega a app para todos os textos mudarem de uma vez. */
+/** A app regista aqui o que guardar antes de recarregar (separador e avaliação a meio). */
+let beforeReload: (() => void) | null = null;
+export const onLocaleReload = (fn: (() => void) | null) => { beforeReload = fn; };
+
 export function setLocale(l: Locale, reload = true) {
+  try {
+    if (reload) beforeReload?.();
+  } catch {
+    /* nada a guardar */
+  }
   try {
     store()?.setItem(KEY, l);
   } catch {
@@ -47,5 +56,5 @@ export function setLocale(l: Locale, reload = true) {
 
 /** Texto no idioma escolhido (o texto da app está escrito em português de Portugal). */
 export function convertText(t: string, l: Locale = currentLocale()) {
-  return l === 'pt-BR' ? toBR(t) : t;
+  return l === 'pt-BR' ? toBR(t) : toFem(t);
 }

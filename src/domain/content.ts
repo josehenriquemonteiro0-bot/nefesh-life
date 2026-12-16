@@ -38,6 +38,7 @@ export const GOAL_LABEL: Record<Goal, string> = {
 
 export const QUESTIONS: Question[] = [
   { id: 'name', t: 'Como gosta de ser tratado(a)?', kind: 'text', placeholder: 'O seu primeiro nome' },
+  { id: 'inicio', t: 'Já toma Spirulina ou quer começar?', kind: 'options', o: [['ja', 'Já tomo Spirulina'], ['comecar', 'Quero começar']] },
   { id: 'goal', t: 'Qual é o seu objetivo principal?', kind: 'options', o: GOALS },
   {
     id: 'extras',

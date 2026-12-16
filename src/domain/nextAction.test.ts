@@ -62,7 +62,7 @@ describe('próxima ação: água e desafio da semana', () => {
     const S = { ...blankState(), ans: { goal: 'energia' as const, peso: 70 }, planStart: '2026-11-20', challenge: { area: 'movimento' as const, start: '2026-11-20', done: [] as string[] } };
     const water = nextAction(S, { doses: [true, true], water: 1 }, new Date('2026-11-21T15:00:00'));
     expect(water).toMatchObject({ kind: 'agua', when: 'agora' });
-    expect(water.detail).toMatch(/^Mais \d+ copos? e fica em dia\.$/);
+    expect(water.detail).toMatch(/^Já bebeu \d+ de \d+ copos hoje\. Beba mais \d+ agora para chegar à meta a tempo\.$/);
     const ch = nextAction(S, { doses: [true, true], water: 10 }, new Date('2026-11-21T13:30:00'));
     expect(ch).toMatchObject({ kind: 'desafio', title: '10 minutos de caminhada depois do almoço', when: '13:30, depois do almoço' });
     S.challenge.done = ['2026-11-21'];

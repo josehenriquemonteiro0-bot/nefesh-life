@@ -1,7 +1,7 @@
 import { bestStreak, reorderText, stock, streakBreak } from '../domain/stats';
 import { requestRitual } from './sleep/SleepRitual';
 import { whatsappLink } from '../domain/content';
-import { indexTrend } from '../domain/liveIndex';
+import { indexTrend, todayFeedback } from '../domain/liveIndex';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AREAS, TIPS } from '../domain/content';
 import { daysSince, keyDaysAgo, todayKey } from '../domain/dates';
@@ -79,7 +79,7 @@ export function DayPanel({ go }: { go: Nav }) {
           <div key={r.key} className="lg-row">
             <i style={{ background: r.color }} />
             <span className="lg-txt"><span className="small mute">{r.label}</span><b className="small">{val[r.key]}</b></span>
-            {r.key === 'agua' && <button className="mini-add" aria-label="Mais um copo de água" onClick={() => { updateToday((t) => { t.water = (t.water ?? 0) + 1; }); if (w + 1 === goalW) toast('Meta de água cumprida. 💧'); }}>+1</button>}
+            {r.key === 'agua' && <button className="mini-add" aria-label="Mais um copo de água" onClick={() => { updateToday((t) => { t.water = (t.water ?? 0) + 1; }); if (w + 1 === goalW) toast(`Meta de água cumprida: ${goalW} copos hoje. 💧`); }}>+1</button>}
             {r.key === 'desafio' && ch && !ch.ended && <button className="mini-add" aria-label={chDone ? 'Desmarcar o desafio de hoje' : 'Marcar o desafio de hoje'} onClick={() => update((d) => markChallenge(d))}>{chDone ? '↺' : '✓'}</button>}
           </div>
         ))}
@@ -89,7 +89,22 @@ export function DayPanel({ go }: { go: Nav }) {
         </p>
         {adapt && <p className="small mute lg-foot" style={{ marginTop: 2 }}>🌱 {adapt}</p>}
       </div>
+      <TodayIndexLine go={go} />
     </section>
+  );
+}
+
+/** O que mexe no Índice hoje: o que subiu, o que falta e porquê. */
+function TodayIndexLine({ go }: { go: Nav }) {
+  const { S } = useStore();
+  const f = todayFeedback(S);
+  const next = f.missing[0];
+  const nextTxt = next === 'checkin' ? <>Falta: <button className="link small inline" onClick={() => go('check')}>check-in (30 s)</button></> : next === 'agua' ? <>Falta: {f.waterLeft} {f.waterLeft === 1 ? 'copo' : 'copos'} de água</> : <>Tudo feito hoje ✓</>;
+  return (
+    <p className="small mute day-index">
+      {f.delta > 0 ? <>📈 Índice <b className="ink">+{f.delta}</b> com os registos de hoje. </> : f.delta < 0 ? <>Índice {f.delta} com os registos de hoje. </> : f.waitDays ? <>📊 Os registos de hoje contam para o Índice a partir do 3.º dia com registos ({f.waitDays === 1 ? 'falta 1' : `faltam ${f.waitDays}`}). </> : null}
+      {nextTxt}
+    </p>
   );
 }
 
@@ -111,7 +126,7 @@ export function NextActionCard({ go }: { go: Nav }) {
     else if (na.kind === 'med' && na.med) updateToday((t) => { t.meds = { ...(t.meds ?? {}), [na.med!]: true }; });
     else if (na.kind === 'agua') {
       updateToday((t) => { t.water = (t.water ?? 0) + 1; });
-      if ((l.water ?? 0) + 1 === goalW) toast('Meta de água cumprida. 💧');
+      if ((l.water ?? 0) + 1 === goalW) toast(`Meta de água cumprida: ${goalW} copos hoje. 💧`);
     } else if (na.kind === 'desafio') { update((d) => markChallenge(d)); toast('Desafio de hoje feito. 💪'); }
     else if (na.kind === 'refeicao') go('nutri');
     else if (na.kind === 'checkin') go('check');

@@ -47,5 +47,5 @@ export function sampleState(now = new Date()): AppState {
 }
 
 export function blankState(now = new Date()): AppState {
-  return { sample: false, intro: true, ans: null, planStart: null, reminder: '08:30', stockStart: todayKey(now), stockCaps: CAPS_PER_BOTTLE, logs: {}, evals: [] };
+  return { sample: false, intro: true, ans: null, planStart: null, reminder: '08:30', stockStart: todayKey(now), stockCaps: 0, logs: {}, evals: [] };
 }

@@ -11,7 +11,7 @@ import { MemoryPanel, ProposalCard } from '../components/AssistantParts';
 import { commaDecimals, todayKey } from '../domain/dates';
 import { dailyQuota, TEST_MODE } from '../domain/features';
 import { AI_LIMITS, LIMITS_LINE, coachText } from '../domain/aiLimits';
-import { bonusActive, left, leftText, noteLeft, noteUse } from '../domain/aiUsage';
+import { left, leftText, noteLeft, noteUse } from '../domain/aiUsage';
 import { useAiLeft } from '../components/useAiLeft';
 import { ritualJustDone } from '../state/doses';
 import { useStore } from '../state/store';
@@ -281,7 +281,7 @@ export function Coach({ go }: { go: Nav }) {
         <h1 style={{ margin: 0 }}>Assistente de voz NEFESH</h1>
         <PremiumTag f="coach" />
       </div>
-      {!sim && <p className="small ai-left" style={{ margin: '4px 0 0' }}><b>{leftText('coach', paid)}</b>{bonusActive() ? ' · boas-vindas: mais mensagens nos primeiros dias' : ''}</p>}
+      {!sim && <p className="small ai-left" style={{ margin: '4px 0 0' }}><b>{leftText('coach', paid)}</b></p>}
       {/* transparência (AI Act, art. 50): a pessoa sabe que conversa com uma IA */}
       <p className="small mute ai-note" style={{ margin: '4px 0 0' }}>🤖 Assistente de inteligência artificial. Pode enganar-se: confirme o que for importante e, para decisões de saúde, fale com um profissional.</p>
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', margin: '8px 0 0', flexWrap: 'wrap' }}>

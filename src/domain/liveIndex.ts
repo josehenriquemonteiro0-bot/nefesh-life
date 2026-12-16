@@ -47,3 +47,26 @@ export function indexTrend(S: AppState, now = new Date()) {
   const first = S.evals[0];
   return { from: first ? indexOf(first.sc) : null, now: liveIndex(S, now) };
 }
+
+/**
+ * Retorno do dia no painel: quanto o Índice mexeu com os registos de hoje, o que falta
+ * e, quando ainda não mexe, porquê (cada área só conta a partir do 3.º dia com registos;
+ * a Spirulina não entra no Índice, que mede os hábitos).
+ */
+export function todayFeedback(S: AppState, now = new Date()) {
+  const key = keyDaysAgo(0, now);
+  const l = S.logs[key] ?? {};
+  const without = { ...S, logs: { ...S.logs } };
+  delete without.logs[key];
+  const delta = liveIndex(S, now) - liveIndex(without, now);
+  const goal = S.ans ? planFor(S).water : 8;
+  const days = (f: (x: NonNullable<AppState['logs'][string]>) => boolean) =>
+    Array.from({ length: 14 }, (_, i) => S.logs[keyDaysAgo(i, now)]).filter((x) => x && f(x)).length;
+  const missing: ('checkin' | 'agua')[] = [];
+  if (!l.e) missing.push('checkin');
+  if ((l.water ?? 0) < goal) missing.push('agua');
+  const did = !!l.e || (l.water ?? 0) > 0;
+  // dias com registos (o Índice usa o comportamento a partir de 3)
+  const counted = Math.min(days((x) => !!x.e), days((x) => (x.water ?? 0) > 0));
+  return { delta, missing, did, waitDays: did && delta === 0 && counted < 3 ? 3 - counted : 0, waterLeft: Math.max(0, goal - (l.water ?? 0)) };
+}

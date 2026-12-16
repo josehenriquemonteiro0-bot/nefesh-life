@@ -60,10 +60,26 @@ import { GuidedTour, SHORT_TOUR, TAB_TIPS, TOUR } from './components/GuidedTour'
 import { savePendingCode, takePendingCode, useRedeemBottle } from './components/BottleCode';
 import { HealthConnectSheet } from './components/HealthConnect';
 import { Quiz, type QuizState } from './screens/Quiz';
+import { onLocaleReload } from './i18n/locale';
 import { useStore } from './state/store';
 import { SimBanner } from './components/SimPanel';
 
 export type Tab = 'home' | 'quiz' | 'check' | 'nutri' | 'treino' | 'sono' | 'mente' | 'corpo' | 'cuidados' | 'ciclo' | 'saude' | 'coach' | 'evo' | 'recipes' | 'pros' | 'perfil' | 'conta' | 'social' | 'pro';
+
+const RESUME_KEY = 'nefesh-life-retomar';
+let resumed: { tab?: Tab; quiz?: QuizState | null } | null | undefined;
+/** O que ficou guardado antes de mudar de idioma (lido uma vez e apagado). */
+function resumeAfterLocale() {
+  if (resumed !== undefined) return resumed;
+  try {
+    const v = sessionStorage.getItem(RESUME_KEY);
+    sessionStorage.removeItem(RESUME_KEY);
+    resumed = v ? (JSON.parse(v) as typeof resumed) : null;
+  } catch {
+    resumed = null;
+  }
+  return resumed;
+}
 export type Nav = (t: Tab) => void;
 
 /** 5 separadores (especificação v2, secção 3): o Coach fica ao centro, em destaque. */
@@ -93,10 +109,15 @@ const mealsCount = (S: AppState) => Object.values(S.logs[todayKey()]?.meals ?? {
 
 export function App() {
   const { S, update, replace, toast, toastMsg } = useStore();
-  const [tab, setTab] = useState<Tab>('home');
+  const [tab, setTab] = useState<Tab>(() => resumeAfterLocale()?.tab ?? 'home');
   // avisos de falhas: em que ecrã aconteceu
   useEffect(() => setCrashScreen(tab), [tab]);
-  const [quiz, setQuiz] = useState<QuizState | null>(null);
+  const [quiz, setQuiz] = useState<QuizState | null>(() => resumeAfterLocale()?.quiz ?? null);
+  // ao mudar de idioma a app recarrega: guarda o separador e a avaliação a meio, para voltar ao mesmo sítio
+  useEffect(() => {
+    onLocaleReload(() => { try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ tab, quiz })); } catch { /* sem armazenamento */ } });
+    return () => onLocaleReload(null);
+  }, [tab, quiz]);
   // "deitada", "bem-vinda": o texto segue o género indicado no cadastro
   setFeminine((quiz?.draft.sexo ?? S.ans?.sexo) === 'f');
   // abertura em cada utilização: boas-vindas completas sem plano, abertura curta com escolha com plano
@@ -298,7 +319,7 @@ export function App() {
   };
   // primeira utilização: direto à avaliação (sem ecrãs de boas-vindas; a mensagem vai na 1.ª pergunta)
   useEffect(() => {
-    if (!S.ans && !S.sample) startQuiz(true);
+    if (!S.ans && !S.sample && !quiz) startQuiz(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const resetDemo = () => {
     replace(blankState());

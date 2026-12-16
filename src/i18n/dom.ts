@@ -10,7 +10,6 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
 
 export function startLocale(locale: Locale, root: Node = document.body) {
   document.documentElement.lang = locale;
-  if (locale === 'pt-PT') return () => {};
   // texto que nós próprios escrevemos: evita voltar a converter (e ciclos com o observador)
   const done = new WeakMap<Node, string>();
   const skip = (el: Element | null) => !!el && (SKIP.has(el.tagName) || !!el.closest('[data-raw],[contenteditable="true"]'));

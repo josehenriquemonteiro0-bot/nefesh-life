@@ -124,7 +124,7 @@ export function HealthConnectSheet({ onClose, openAccount, refresh }: { onClose:
         )}
 
         {!isIOS() && (
-          <p className="small">Esta ligação é para iPhone. No Android, a ligação ao Health Connect (Samsung Health, Google Fit, Garmin…) chega com a versão da Play Store. Até lá, escreva os passos no Início.</p>
+          <p className="small">Esta ligação é para iPhone. No Android, a ligação ao Health Connect (Samsung Health, Google Fit, Garmin…) ainda não está disponível. Por agora, escreva os passos no Início.</p>
         )}
 
         {!auth ? (

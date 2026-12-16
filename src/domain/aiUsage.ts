@@ -90,7 +90,14 @@ export function left(k: K, premium: boolean): Left {
 /** "Restam 2 mensagens hoje" / "Restam 3 fotos esta semana". */
 export function leftText(k: K, premium: boolean) {
   const x = left(k, premium);
-  return `Restam ${k === 'coach' ? coachText(x.remaining) : fotoText(x.remaining)} ${x.per}`;
+  const base = `Restam ${k === 'coach' ? coachText(x.remaining) : fotoText(x.remaining)} ${x.per}`;
+  // nos dias com mais folga, diz o que vem a seguir (para não contradizer a tabela do Premium)
+  const tier = snap.tier ?? (!premium && inWelcome() ? 'boasvindas' : undefined);
+  if (tier === 'boasvindas')
+    return `${base} (boas-vindas nos primeiros dias; depois, ${k === 'coach' ? `${coachText(AI_LIMITS.coach.free)} por dia` : `${fotoText(AI_LIMITS.foto.freeWeek)} por semana`})`;
+  if (tier === 'trial')
+    return `${base} (7 dias grátis; depois, ${k === 'coach' ? `${AI_LIMITS.coach.premium} mensagens` : fotoText(AI_LIMITS.foto.premium)} por dia)`;
+  return base;
 }
 /** Está nos primeiros dias com mais folga (boas-vindas) ou nos 7 dias grátis? */
 export const bonusActive = () => snap.tier ? snap.tier === 'boasvindas' || snap.tier === 'trial' : inWelcome();

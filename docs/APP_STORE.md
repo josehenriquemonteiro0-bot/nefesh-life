@@ -250,7 +250,8 @@ Contact: contato@nefeshglobal.com
 
    Em **Subscription Prices**, escolher o Brasil como base com o preço em reais e depois, em **Edit Prices** →
    Portugal, pôr o preço em euro à mão (a Apple propõe uma conversão automática que convém trocar).
-3. Na anual: **Subscription Prices → Introductory Offers → +** → todos os países → **Free Trial** → **1 week**.
+3. Na anual **e na mensal**: **Subscription Prices → Introductory Offers → +** → todos os países → **Free Trial** → **1 week**.
+   (A Apple dá a oferta de introdução uma vez por pessoa em cada grupo: quem já usou os 7 dias numa não os tem na outra.)
 4. Em cada assinatura, **Localization** (Portuguese (Brazil) e Portuguese (Portugal)):
    - Display Name: `Premium Anual` / `Premium Mensal`
    - Description: `Assistente, foto do prato, treino e meditações` (máx. 55 caracteres; os limites
