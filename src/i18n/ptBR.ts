@@ -34,6 +34,11 @@ const PAIRS: [string, string][] = [
   ['ecrã', 'tela'],
   // saúde
   ['infeções', 'infecções'],
+  ['triglicéridos', 'triglicerídeos'],
+  ['triglicérido', 'triglicerídeo'],
+  ['sistema imunitário', 'sistema imunológico'],
+  ['imunitária', 'imunológica'],
+  ['imunitário', 'imunológico'],
   ['infeção', 'infecção'],
   ['hipotiroidismo', 'hipotireoidismo'],
   ['hipertiroidismo', 'hipertireoidismo'],
