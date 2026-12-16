@@ -107,9 +107,10 @@ function PushToggle() {
   );
 }
 
-export function Profile({ startQuiz, replayIntro, openBottle, openReport, printReport, openAccount, syncNow, openHealth, openTour, openPro }: {
+export function Profile({ startQuiz, replayIntro, openBottle, openReport, printReport, openAccount, syncNow, openHealth, openTour, openPro, openPros }: {
   openTour: () => void;
   openHealth: () => void;
+  openPros?: () => void;
   openAccount: () => void;
   syncNow: () => Promise<void>;
   startQuiz: () => void;
@@ -215,6 +216,18 @@ export function Profile({ startQuiz, replayIntro, openBottle, openReport, printR
           <button className="btn ghost sm" onClick={openReport}>Enviar como texto</button>
         </div>
       </section>
+
+      {openPros && (
+        <section className="card">
+          <div className="row">
+            <div style={{ flex: '1 1 200px' }}>
+              <h2 style={{ margin: 0 }}>Profissionais NEFESH</h2>
+              <p className="small mute" style={{ margin: '4px 0 0' }}>Nutricionista, personal e outros profissionais parceiros que podem acompanhar o seu plano.</p>
+            </div>
+            <button className="btn ghost sm" onClick={openPros}>Ver profissionais</button>
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <div className="row">
