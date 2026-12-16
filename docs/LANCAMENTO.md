@@ -78,3 +78,10 @@ Fazer só depois do e-mail "Pronto para distribuição" da Apple e do ok do Jos�
 - [ ] Voz no iPhone: confirmar com mais pessoas a gravação + Whisper (Workers AI da Cloudflare) e o
       custo com o volume real.
 
+
+## Aviso da Apple (ITMS-90725), 16/12/2026
+
+O build 1.2 (32) foi feito com o SDK do iOS 26.2. A partir de abril de 2027 a Apple só aceita
+builds feitos com o SDK do iOS 27 (Xcode 27). Antes de abril de 2027: enviar o TestFlight com
+`inputs[runner]=macos-26` (a máquina com o Xcode mais recente) e mudar a verificação do SDK em
+`.github/workflows/ios-testflight.yml` para exigir `iphoneos27` ou mais novo.
