@@ -12,6 +12,22 @@ Quando o José disser **"vamos lançar"** ou **"vamos transformar em aplicativo"
       para vendas em loja física.
 - [ ] Apagar os códigos e frascos de teste antes de abrir ao público.
 
+## Dia da aprovação da Apple (passos por ordem)
+Fazer só depois do e-mail "Pronto para distribuição" da Apple e do ok do José.
+1. **Frascos de teste:** apagar as linhas de teste das tabelas `bottles` e `bottle_codes` da base
+   `nefesh-social` (D1 de produção), por um workflow à mão como o `admin-comunidade.yml`: primeiro
+   "ver" (só lista), depois "apagar". Não apagar códigos já enviados a clientes reais.
+2. **Ligar o Premium no servidor:** em `worker/wrangler.toml`, `TEST_MODE = "false"` e
+   `PREMIUM_ENFORCED = "true"`. Enviar para a branch da família (corre o `worker.yml`).
+   - A app da App Store já vem com `VITE_TEST_MODE: "false"`; aceita compras reais e de teste (TestFlight).
+   - A versão web (GitHub Pages) continua em modo de teste na app, mas o servidor passa a pedir Premium
+     para foto, voz e leitura do plano. Para a família continuar com tudo, dar Premium de cortesia
+     a essas contas pela página da equipa.
+   - Para voltar atrás: repor os dois valores e enviar de novo.
+3. **Publicar** a versão 1.0 no App Store Connect (lançamento manual).
+4. Confirmar no iPhone, com uma conta sem Premium: o assistente para ao fim de 3 mensagens por dia
+   e a foto do prato pede Premium.
+
 ## Gamificação
 - [ ] Definir os **prémios** dos desafios e das ligas (desconto, amostra…) e as regras:
       só contas sem alertas e com uma parte mínima de pontos verificados.
@@ -36,7 +52,7 @@ Quando o José disser **"vamos lançar"** ou **"vamos transformar em aplicativo"
 ## Conteúdos e legal
 - [ ] Textos de privacidade e dos três consentimentos (personalização, I&D, marketing) revistos
       por um jurista: RGPD (Portugal/UE) e LGPD (Brasil).
-- [ ] Confirmar as 5 referências científicas marcadas "a confirmar".
+- [x] Confirmar as referências científicas (resumos no PubMed, dez. 2026).
 - [ ] Confirmar que o QR do Google Drive corresponde ao lote GCL_26_1372.
 - [ ] Revisão por profissionais (nutricionista, médico) dos textos de dose e segurança.
 

@@ -7,7 +7,7 @@
  * - sem conta, a transação assinada pela Apple que o iPhone envia (verificada e guardada 1 hora).
  *
  * Funções: foto do prato, voz e leitura do plano exigem Premium; o assistente por escrito tem
- * 5 mensagens grátis por dia.
+ * FREE_COACH_DAILY mensagens grátis por dia.
  */
 import { AI_LIMITS } from '../../src/domain/aiLimits';
 import { sessionUser } from './account';
