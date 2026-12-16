@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { canActivate, endFast, ensureSession, fastDays, fastState, fastingReminders, fastingSafety, lowDayToday, mealPlan, proteinPerMeal, startFast, windowOn, type FastingSettings } from './fasting';
 import type { AppState } from './types';
 
-const f168: FastingSettings = { on: true, protocol: '16:8', open: '12:00', since: '2026-11-01', reminders: true };
+const f168: FastingSettings = { on: true, protocol: '16:8', open: '12:00', since: '2026-11-01', activatedAt: '2026-11-01T08:00:00', reminders: true };
 const at = (s: string) => new Date(s);
 const base = (over: Partial<AppState> = {}) => ({ ans: { sexo: 'f', idade: 40, altura: 165, peso: 70 }, logs: {}, fasting: f168, fastSessions: [], ...over }) as unknown as AppState;
 
 describe('jejum intermitente', () => {
+  it('pessoa nova: o jejum não nasce cumprido; pergunta a última refeição', () => {
+    const novo: FastingSettings = { ...f168, open: '10:00', activatedAt: '2026-11-23T19:30:00' }; // 16:8 das 10:00 às 18:00, ativado às 19:30
+    expect(fastState(novo, [], at('2026-11-23T21:00:00')).kind).toBe('inicio');
+    expect(fastState(novo, [], at('2026-11-24T10:30:00')).kind).toBe('inicio');
+    // sem data de ativação e sem jejuns registados também não sabemos
+    expect(fastState({ ...f168, activatedAt: undefined }, [], at('2026-11-23T10:00:00')).kind).toBe('inicio');
+    // ao dizer "comi às 20:00" passa a contar a partir daí
+    const S = base({ fasting: novo });
+    startFast(S, at('2026-11-23T20:00:00'));
+    const st = fastState(novo, S.fastSessions!, at('2026-11-24T10:30:00'));
+    expect(st.kind === 'jejum' && Math.round(st.hours * 10) / 10).toBe(14.5);
+    expect(st.kind === 'jejum' && st.reached).toBe(false);
+    expect(ensureSession(base({ fasting: novo }), at('2026-11-23T21:00:00'))).toBe(false);
+  });
   it('janela de 16:8 a abrir às 12h fecha às 20h; ao fim de semana pode abrir a outra hora', () => {
     const w = windowOn(f168, at('2026-11-23T09:00:00'));
     expect([w.openText, w.closeText]).toEqual(['12:00', '20:00']);

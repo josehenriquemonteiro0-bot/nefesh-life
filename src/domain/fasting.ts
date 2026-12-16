@@ -110,7 +110,9 @@ export function currentWindow(f: FastingSettings, now = new Date()) {
 /** Estado agora: em jejum (desde quando, meta) ou com a janela aberta (até quando). */
 export type FastState =
   | { kind: 'jejum'; since: Date; target: number; hours: number; endsAt: Date; reached: boolean }
-  | { kind: 'janela'; closes: Date; closeText: string; lastFast?: { hours: number; reached: boolean } };
+  | { kind: 'janela'; closes: Date; closeText: string; lastFast?: { hours: number; reached: boolean } }
+  /** ainda por começar: a pessoa ainda não disse quando foi a última refeição (o jejum não nasce cumprido) */
+  | { kind: 'inicio' };
 
 export function fastState(f: FastingSettings, sessions: FastSession[], now = new Date()): FastState {
   const target = protocolOf(f.protocol).fast;
@@ -131,14 +133,22 @@ export function fastState(f: FastingSettings, sessions: FastSession[], now = new
   };
   if (now >= w.close) {
     // depois de a janela fechar: em jejum desde o fecho (ou desde o último petisco registado depois do fecho)
-    return fasting(lastEnd && lastEnd > w.close ? lastEnd : w.close);
+    const since = lastEnd && lastEnd > w.close ? lastEnd : w.close;
+    // sem nenhum jejum registado e ativado depois dessa hora (ou sem data de ativação): não sabemos quando comeu
+    if (!sessions.length && (!f.activatedAt || Date.parse(f.activatedAt) > since.getTime())) return { kind: 'inicio' };
+    return fasting(since);
   }
   // antes ou dentro da janela: se já comeu desde o fecho anterior, a janela está aberta até fechar;
   // se ainda não comeu, o jejum continua (com a meta cumprida) até à primeira refeição
   const prevClose = windowOn(f, new Date(w.open.getTime() - 864e5)).close;
   if (lastEnd && lastEnd > prevClose) return { kind: 'janela', closes: w.close, closeText: w.closeText, lastFast };
   // acabou de ativar (sem dizer a última refeição): o primeiro jejum começa quando a janela fechar, não "nasce cumprido"
-  if (f.activatedAt && Date.parse(f.activatedAt) > prevClose.getTime()) return { kind: 'janela', closes: w.close, closeText: w.closeText, lastFast };
+  if (f.activatedAt && Date.parse(f.activatedAt) > prevClose.getTime()) {
+    // ativado fora da janela (à noite ou de manhã cedo) e ainda sem jejum registado: pergunta a última refeição
+    if (!sessions.length && Date.parse(f.activatedAt) < w.open.getTime()) return { kind: 'inicio' };
+    return { kind: 'janela', closes: w.close, closeText: w.closeText, lastFast };
+  }
+  if (!sessions.length && !f.activatedAt) return { kind: 'inicio' };
   return fasting(prevClose);
 }
 
@@ -276,6 +286,6 @@ export function fastingContext(S: AppState, now = new Date()): string {
   const w = windowOn(f, now);
   const st = fastState(f, S.fastSessions ?? [], now);
   const sm = fastSummary(S, 7, now);
-  const state = st.kind === 'jejum' ? `agora em jejum há ${Math.floor(st.hours)} h ${Math.round((st.hours % 1) * 60)} min (meta ${st.target} h)` : `agora com a janela aberta até às ${st.closeText}`;
+  const state = st.kind === 'jejum' ? `agora em jejum há ${Math.floor(st.hours)} h ${Math.round((st.hours % 1) * 60)} min (meta ${st.target} h)` : st.kind === 'janela' ? `agora com a janela aberta até às ${st.closeText}` : 'o primeiro jejum ainda não começou (falta dizer a hora da última refeição)';
   return `Jejum intermitente ${f.protocol}${f.by ? ` (prescrito por ${f.by})` : ''}: janela das ${w.openText} às ${w.closeText}; ${state}; nos últimos 7 dias ${sm.reached} jejuns cumpridos, média ${String(sm.avg).replace('.', ',')} h. Não incentives jejuns mais longos do que o protocolo; perante tonturas, fraqueza ou mal-estar, a pessoa deve comer e falar com um profissional.`;
 }

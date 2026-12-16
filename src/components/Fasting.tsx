@@ -204,7 +204,7 @@ export function FastingCard() {
           {rx.notes && <p className="small" style={{ marginTop: 0 }}>“{rx.notes}”</p>}
           <div className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
             <button className="btn sm" onClick={() => {
-              update((d) => { d.fasting = { on: true, protocol: rx.protocol, open: rx.open, lowDays: rx.lowDays, by: rx.by, supervised: true, spirulinaInWindow: true, reminders: true, since: todayKey() }; d.fastSessions = (d.fastSessions ?? []).filter((x) => x.end); d.fastingRx = null; });
+              update((d) => { d.fasting = { on: true, protocol: rx.protocol, open: rx.open, lowDays: rx.lowDays, by: rx.by, supervised: true, spirulinaInWindow: true, reminders: true, since: todayKey(), activatedAt: new Date().toISOString() }; d.fastSessions = (d.fastSessions ?? []).filter((x) => x.end); d.fastingRx = null; });
               toast(`Jejum ${rx.protocol} ativado, como indicado por ${rx.by}.`);
             }}>Ativar</button>
             <button className="btn ghost sm" onClick={() => update((d) => { d.fastingRx = null; })}>Agora não</button>
@@ -250,7 +250,26 @@ export function FastingCard() {
   return (
     <section className="card fast-card">
       <div className="row"><h2 style={{ margin: 0 }}>🌙 Jejum {f.protocol}</h2><button className="link small inline" onClick={() => setSetup(true)}>Alterar</button></div>
-      {st.kind === 'jejum' ? (
+      {st.kind === 'inicio' ? (
+        <div style={{ marginTop: 10 }}>
+          <p style={{ margin: 0, font: '600 20px Sora' }}>Quando foi a sua última refeição?</p>
+          <p className="small mute" style={{ margin: '2px 0 8px' }}>O jejum começa a contar a partir daí.</p>
+          <div className="row" style={{ justifyContent: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+            <label className="hin" style={{ width: 150 }}>
+              <span>Comi às</span>
+              <input type="time" onChange={(e) => {
+                const [h, m] = e.target.value.split(':').map(Number);
+                if (Number.isNaN(h)) return;
+                const d = new Date(now); d.setHours(h, m, 0, 0);
+                if (d > now) d.setDate(d.getDate() - 1);
+                update((x) => startFast(x, d));
+                toast(`Jejum a contar desde as ${clock(d)}. 🌙`);
+              }} aria-label="Hora da última refeição" />
+            </label>
+            <button className="btn ghost sm" onClick={() => { update((d) => startFast(d)); toast('Jejum começado. 🌙'); }}>Acabei de comer</button>
+          </div>
+        </div>
+      ) : st.kind === 'jejum' ? (
         <div className="health" style={{ marginTop: 10 }}>
           <FastRing hours={st.hours} target={st.target} />
           <div>
@@ -265,7 +284,7 @@ export function FastingCard() {
           {st.lastFast && <p className="small" style={{ margin: '2px 0 0' }}>{st.lastFast.reached ? `Último jejum: ${hm(st.lastFast.hours)} ✓` : `Último jejum: ${hm(st.lastFast.hours)} — terminou mais cedo, e está tudo bem. O que conta é a semana.`}</p>}
         </div>
       )}
-      <div className="row" style={{ justifyContent: 'flex-start', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+      {st.kind !== 'inicio' && <div className="row" style={{ justifyContent: 'flex-start', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         {st.kind === 'jejum' ? (
           <>
             <button className="btn ghost sm" onClick={() => {
@@ -277,7 +296,7 @@ export function FastingCard() {
         ) : (
           <button className="btn ghost sm" onClick={() => { update((d) => startFast(d)); toast('Jejum começado. 🌙'); }}>Comecei o jejum agora</button>
         )}
-      </div>
+      </div>}
       {adjust && st.kind === 'jejum' && (
         <label className="hin" style={{ width: 170, marginTop: 8 }}>
           <span>Comecei às</span>
@@ -322,7 +341,7 @@ export function FastingMini({ onOpen }: { onOpen: () => void }) {
     text = `Hoje é dia de ${low} kcal (jejum 5:2)`;
   } else {
     const st = fastState(f, S.fastSessions ?? [], now);
-    text = st.kind === 'jejum' ? (st.reached ? `Jejum cumprido: ${hm(st.hours)} ✓` : `Em jejum há ${hm(st.hours)} · meta às ${clock(st.endsAt)}`) : `Janela aberta até às ${st.closeText}`;
+    text = st.kind === 'jejum' ? (st.reached ? `Jejum cumprido: ${hm(st.hours)} ✓` : `Em jejum há ${hm(st.hours)} · meta às ${clock(st.endsAt)}`) : st.kind === 'janela' ? `Janela aberta até às ${st.closeText}` : 'Jejum: diga quando foi a última refeição';
   }
   return (
     <button className="status-strip fast-mini" onClick={onOpen} aria-label="Abrir o jejum na Nutrição">
