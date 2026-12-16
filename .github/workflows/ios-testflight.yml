@@ -15,7 +15,7 @@ on:
       version:
         description: 'Versão que as pessoas veem (ex.: 1.0)'
         required: false
-        default: '1.0'
+        default: '1.2'
 
 permissions:
   contents: read
@@ -129,7 +129,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION="${{ github.event.inputs.version || '1.0' }}" \
+            MARKETING_VERSION="${{ github.event.inputs.version || '1.2' }}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive | tail -40
           APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
@@ -175,7 +175,7 @@ jobs:
           xcrun altool --upload-app --type ios --file "$IPA" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal
           rm -rf ~/.appstoreconnect/private_keys
-          echo "::notice::Versão ${{ github.event.inputs.version || '1.0' }} (${{ github.run_number }}) enviada. Aparece no TestFlight depois do processamento da Apple (10–30 min)."
+          echo "::notice::Versão ${{ github.event.inputs.version || '1.2' }} (${{ github.run_number }}) enviada. Aparece no TestFlight depois do processamento da Apple (10–30 min)."
       - name: Apagar a chave
         if: always()
         run: rm -rf "$RUNNER_TEMP/asc" ~/.appstoreconnect/private_keys

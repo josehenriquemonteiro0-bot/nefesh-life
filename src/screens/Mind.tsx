@@ -4,6 +4,7 @@ import { MOODS, MOOD_LABEL, STRESS_LABEL, TECHNIQUES, gratitudeLog, logBreath, m
 import { BreathSession } from '../components/BreathSession';
 import { useStore } from '../state/store';
 import { MeditationLibrary } from '../components/MeditationLibrary';
+import { AttentionCard } from '../components/Attention';
 import { WellLinkCard } from '../components/WellLink';
 import { ChaveDoDiaCard } from '../components/ChaveDoDiaCard';
 import { HabitsCard } from './Home';
@@ -101,6 +102,8 @@ export function Mind({ go }: { go: Nav }) {
           <button className="btn sm" onClick={() => setRunning(true)}>Começar</button>
         </div>
       </section>
+
+      <AttentionCard />
 
       <section className="card">
         <h2 style={{ marginTop: 0 }}>Diário de gratidão</h2>

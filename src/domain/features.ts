@@ -54,6 +54,7 @@ export const FEATURES = {
   relatorioCompleto: { label: 'Relatório semanal e mensal completo', tier: 'premium', enabled: true, freeNote: 'resumo' },
   planosAdaptativos: { label: 'Planos adaptativos', tier: 'premium', enabled: false },
   timeline: { label: 'Personal Health Timeline', tier: 'premium', enabled: true },
+  atencao: { label: 'Exercícios de atenção: todas as fases', tier: 'premium', enabled: true, freeNote: '10 fases de cada exercício' },
   meditacao: { label: 'Biblioteca de meditação completa', tier: 'premium', enabled: true, freeNote: '6 sessões grátis' },
   descontoConsultas: { label: 'Desconto em consultas de parceiros', tier: 'premium', enabled: false },
 } satisfies Record<string, FeatureConfig>;

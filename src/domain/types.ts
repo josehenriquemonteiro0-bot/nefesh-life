@@ -109,6 +109,9 @@ export interface DayLog {
   nightDump?: { worries?: string; tomorrow?: string };
   /** hábitos do plano de bem-estar feitos neste dia (índices) */
   wellDone?: number[];
+  /** exercícios de atenção: tempo (ms) e fases jogadas neste dia */
+  attnMs?: number;
+  attnN?: number;
 }
 
 export interface Bottle {
@@ -128,6 +131,8 @@ export interface Evaluation {
 }
 
 export interface AppState {
+  /** exercícios de atenção (Mente): estrelas por fase e dificuldade ajustada */
+  attn?: import('./attention').AttnState;
   sample: boolean;
   intro?: boolean;
   health?: boolean;

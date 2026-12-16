@@ -19,7 +19,7 @@ Fazer só depois do e-mail "Pronto para distribuição" da Apple e do ok do Jos�
    "ver" (só lista), depois "apagar". Não apagar códigos já enviados a clientes reais.
 2. **Antes de ligar o Premium:** o servidor de produção tem de ter a regra única dos limites
    (`worker/src/allowance.ts`, commit "Limites da IA numa só regra"). Sem ela, quem paga ficaria com
-   3 mensagens por dia no assistente. É compatível com a app 1.0: pode ir para a produção antes da 1.1.
+   3 mensagens por dia no assistente. É compatível com a app 1.0: pode ir para a produção antes da 1.2.
 3. **Ligar o Premium no servidor:** em `worker/wrangler.toml`, `TEST_MODE = "false"` e
    `PREMIUM_ENFORCED = "true"`. Enviar para a branch da família (corre o `worker.yml`).
    - A app da App Store já vem com `VITE_TEST_MODE: "false"`; aceita compras reais e de teste (TestFlight).
@@ -28,8 +28,11 @@ Fazer só depois do e-mail "Pronto para distribuição" da Apple e do ok do Jos�
      a essas contas pela página da equipa.
    - Para voltar atrás: repor os dois valores e enviar de novo.
 4. **Publicar** a versão 1.0 no App Store Connect (lançamento manual).
-5. Confirmar no iPhone, com uma conta sem Premium: o Assistente mostra "Restam 10 mensagens hoje"
-   (boas-vindas nos 3 primeiros dias; depois 3 por dia) e a foto do prato mostra as fotos que restam.
+5. Confirmar no iPhone (app 1.0), com uma conta sem Premium, que o Assistente e a foto do prato respondem.
+6. **Versão 1.2** (correções + Exercícios de atenção): enviar para o TestFlight com
+   `inputs[version]=1.2`, testar e submeter como atualização. Na 1.2, confirmar com uma conta sem Premium:
+   o Assistente mostra "Restam 10 mensagens hoje" (boas-vindas nos 3 primeiros dias; depois 3 por dia),
+   a foto do prato mostra as fotos que restam e as fases 11 a 30 dos Exercícios de atenção pedem Premium.
 
 ## Gamificação
 - [ ] Definir os **prémios** dos desafios e das ligas (desconto, amostra…) e as regras:
