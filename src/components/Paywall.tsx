@@ -6,7 +6,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { FEATURES, TEST_MODE, canAccess, dailyQuota, premiumOf, type Feature } from '../domain/features';
 import { AI_LIMITS, FAIR_USE_LINE, WELCOME_LINE, coachText, fotoText } from '../domain/aiLimits';
-import { freeLeft } from '../domain/aiUsage';
+import { left } from '../domain/aiUsage';
 import { PLANS, REF_PRICES, annualDeal, money, premiumFromStore, rememberStoreProof, type Plan } from '../domain/premium';
 import { legalUrl } from '../domain/platform';
 import { currentLocale } from '../i18n/locale';
@@ -215,7 +215,7 @@ export function PremiumCard() {
 export function premiumGate(S: Parameters<typeof canAccess>[0], key: Feature) {
   if (canAccess(S, key)) return true;
   // amostra grátis do dia (1 foto do prato), ainda por usar
-  if (key === 'fotoPrato' && dailyQuota(S, key) > 0 && freeLeft('foto') > 0) return true;
+  if (key === 'fotoPrato' && dailyQuota(S, key) > 0 && left('foto', false).remaining > 0) return true;
   openPaywall();
   return false;
 }

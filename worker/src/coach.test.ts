@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COACH_SYSTEM, cleanActions, cleanMessages, coachLimits, handleCoach } from './coach';
+import { COACH_SYSTEM, cleanActions, cleanMessages, handleCoach } from './coach';
+import { coachQuota } from './allowance';
 
 const kv = () => { const m = new Map<string, string>(); return { get: async (k: string) => m.get(k) ?? null, put: async (k: string, v: string) => void m.set(k, v) }; };
 const json = (b: unknown, s: number) => new Response(JSON.stringify(b), { status: s });
@@ -43,7 +44,7 @@ describe('AI Coach', () => {
     const store = kv();
     const calls: { system: { text: string }[] }[] = [];
     const client = fakeClient({ reply: 'Registei.', actions: [{ type: 'agua', value: 2, meal: '', intensity: '', title: '', items: [] }], suggest_professional: false }, calls);
-    const limits = coachLimits({ TEST_MODE: 'false' });
+    const limits = coachQuota('gratis').limits;
     expect(limits.device).toBe(3);
     let r = await handleCoach({ messages: [{ role: 'user', text: 'bebi 2 copos' }], context: 'Objetivo: energia' }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     const b = await r.json();
@@ -53,7 +54,8 @@ describe('AI Coach', () => {
     for (let i = 0; i < 4; i++) await handleCoach({ messages: [{ role: 'user', text: 'oi' }] }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     r = await handleCoach({ messages: [{ role: 'user', text: 'oi' }] }, store, limits, client, 'm', 'dev-12345678', '1.1.1.1', json);
     expect(r.status).toBe(429);
-    // na fase de teste o limite é largo
-    expect(coachLimits({ TEST_MODE: 'true' }).device).toBe(20);
+    // na fase de teste (Premium por ligar) e no Premium o limite é o do Premium
+    expect(coachQuota('aberto').limits.device).toBe(20);
+    expect(coachQuota('premium').limits.device).toBe(20);
   });
 });

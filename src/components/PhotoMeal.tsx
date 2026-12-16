@@ -1,7 +1,8 @@
 import { premiumGate } from './Paywall';
 import { canAccess } from '../domain/features';
-import { AI_LIMITS, fotoText } from '../domain/aiLimits';
-import { freeLeft, freeLimit, noteUse } from '../domain/aiUsage';
+import { AI_LIMITS } from '../domain/aiLimits';
+import { left, leftText, noteLeft, noteUse } from '../domain/aiUsage';
+import { useAiLeft } from './useAiLeft';
 import { useEffect, useRef, useState } from 'react';
 import { fmtNum } from '../domain/dates';
 import { MEALS, type MealKey } from '../domain/foods';
@@ -52,11 +53,13 @@ function PhotoSheet({ onClose }: { onClose: () => void }) {
     try {
       const r = await analyzePhoto(img, hint);
       noteUse('foto');
+      if (r.remaining !== undefined) noteLeft('foto', r.remaining);
       setResult(r);
       setGrams(r.items.map((i) => i.grams));
       setKeep(r.items.map(() => true));
     } catch (e) {
       setError((e as PhotoError).message);
+      if ((e as { status?: number }).status === 429) noteLeft('foto', 0);
     } finally {
       setBusy(false);
     }
@@ -128,7 +131,7 @@ function PhotoSheet({ onClose }: { onClose: () => void }) {
           <>
             <p className="small mute" style={{ margin: '12px 0 8px' }}>
               {result.note}
-              {canAccess(S, 'fotoPrato') ? (result.remaining !== undefined ? ` Restam ${fotoText(result.remaining)} hoje.` : '') : ` Restam ${fotoText(freeLeft('foto'))} grátis ${freeLimit('foto').per}.`}
+              {` ${leftText('foto', canAccess(S, 'fotoPrato'))}.`}
             </p>
             <div className="photo-items">
               {result.items.map((it, i) => {
@@ -197,6 +200,7 @@ let wantPhoto = false;
 export const requestPhoto = () => { wantPhoto = true; };
 
 export function PhotoMealCard() {
+  useAiLeft();
   const [open, setOpen] = useState(() => { const w = wantPhoto; wantPhoto = false; return w; });
   const { S } = useStore();
   if (!PHOTO_API)
@@ -217,7 +221,7 @@ export function PhotoMealCard() {
         <Icon name="recipes" />
         <span>
           <b>Fotografar o prato <PremiumTag f="fotoPrato" /></b>
-          <span className="small mute">Calorias e macros estimadas a partir de uma foto · {canAccess(S, 'fotoPrato') ? `até ${AI_LIMITS.foto.premium} por dia` : freeLeft('foto') ? `${fotoText(freeLeft('foto'))} grátis ${freeLimit('foto').per}` : `as fotos grátis ${freeLimit('foto').per === 'hoje' ? 'de hoje' : 'desta semana'} já foram usadas · Premium: ${AI_LIMITS.foto.premium} por dia`}</span>
+          <span className="small mute">Calorias e macros estimadas a partir de uma foto · {canAccess(S, 'fotoPrato') || left('foto', false).remaining ? leftText('foto', canAccess(S, 'fotoPrato')) : `as fotos grátis ${left('foto', false).per === 'hoje' ? 'de hoje' : 'desta semana'} já foram usadas · Premium: ${AI_LIMITS.foto.premium} por dia`}</span>
         </span>
       </button>
       {open && <PhotoSheet onClose={() => setOpen(false)} />}

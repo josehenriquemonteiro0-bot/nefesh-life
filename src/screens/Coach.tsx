@@ -11,7 +11,8 @@ import { MemoryPanel, ProposalCard } from '../components/AssistantParts';
 import { commaDecimals, todayKey } from '../domain/dates';
 import { dailyQuota, TEST_MODE } from '../domain/features';
 import { AI_LIMITS, LIMITS_LINE, coachText } from '../domain/aiLimits';
-import { freeLeft, freeLimit, noteUse } from '../domain/aiUsage';
+import { bonusActive, left, leftText, noteLeft, noteUse } from '../domain/aiUsage';
+import { useAiLeft } from '../components/useAiLeft';
 import { ritualJustDone } from '../state/doses';
 import { useStore } from '../state/store';
 import { requestBreath, requestMeditation } from '../domain/mind';
@@ -39,10 +40,11 @@ export function Coach({ go }: { go: Nav }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [quota, setQuota] = useState<{ remaining: number; limit: number } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const free = dailyQuota(S, 'coach');
+  const paid = !Number.isFinite(free);
+  useAiLeft();
   const lang = voiceLang(S);
   const [listening, setListening] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -93,7 +95,7 @@ export function Coach({ go }: { go: Nav }) {
     const t = raw.trim();
     if (!t || busy) return;
     // plano grátis: as mensagens do dia acabaram
-    if (Number.isFinite(free) && freeLeft('coach') <= 0) { setErr(`Usou as ${coachText(freeLimit('coach').n)} grátis de hoje. Amanhã há mais, ou assine o Premium para ${AI_LIMITS.coach.premium} por dia.`); openPaywall(); return; }
+    if (!paid && left('coach', false).remaining <= 0) { setErr(`Usou as ${coachText(left('coach', false).limit)} grátis de hoje. Amanhã há mais, ou assine o Premium para ${AI_LIMITS.coach.premium} por dia.`); openPaywall(); return; }
     // escreveu com o microfone ligado: desliga-o
     if (!viaVoice && rec.current) {
       rec.current.abort();
@@ -110,7 +112,7 @@ export function Coach({ go }: { go: Nav }) {
     try {
       const r = await askCoach(S, withUser, { friends: S.community ? (social?.friends ?? []).map((f) => f.nick) : undefined });
       noteUse('coach');
-      if (r.limit !== undefined && r.remaining !== undefined) setQuota({ remaining: r.remaining, limit: r.limit });
+      if (r.remaining !== undefined) noteLeft('coach', r.remaining, r.limit);
       const key = todayKey();
       const before: DayLog | null = S.logs[key] ? structuredClone(S.logs[key]) : null;
       const extra = structuredClone({ memory: S.memory, gymLoadLog: S.gymLoadLog, gymLoads: S.gymLoads, exNames: S.exNames, bodyLog: S.bodyLog, ans: S.ans, fastSessions: S.fastSessions });
@@ -155,7 +157,7 @@ export function Coach({ go }: { go: Nav }) {
     } catch (e) {
       const ce = e as CoachError;
       setErr(ce.message);
-      if (ce.status === 429) setQuota((q) => (q ? { ...q, remaining: 0 } : q));
+      if (ce.status === 429) noteLeft('coach', 0);
     } finally {
       setBusy(false);
     }
@@ -279,6 +281,7 @@ export function Coach({ go }: { go: Nav }) {
         <h1 style={{ margin: 0 }}>Assistente de voz NEFESH</h1>
         <PremiumTag f="coach" />
       </div>
+      {!sim && <p className="small ai-left" style={{ margin: '4px 0 0' }}><b>{leftText('coach', paid)}</b>{bonusActive() ? ' · boas-vindas: mais mensagens nos primeiros dias' : ''}</p>}
       {/* transparência (AI Act, art. 50): a pessoa sabe que conversa com uma IA */}
       <p className="small mute ai-note" style={{ margin: '4px 0 0' }}>🤖 Assistente de inteligência artificial. Pode enganar-se: confirme o que for importante e, para decisões de saúde, fale com um profissional.</p>
       <div className="row" style={{ gap: 8, justifyContent: 'flex-start', margin: '8px 0 0', flexWrap: 'wrap' }}>
@@ -427,7 +430,7 @@ export function Coach({ go }: { go: Nav }) {
         {TEST_MODE
           ? `Fase de teste: aberto a todos. Depois do lançamento: ${LIMITS_LINE.coach}.`
           : Number.isFinite(free)
-            ? `Plano grátis: ${quota ? Math.min(quota.remaining, freeLeft('coach')) : freeLeft('coach')} de ${coachText(freeLimit('coach').n)} hoje${freeLimit('coach').n > AI_LIMITS.coach.free ? ' (boas-vindas: primeiros dias com mais mensagens)' : ''}. Premium: ${AI_LIMITS.coach.premium} por dia.`
+            ? `Plano grátis: ${coachText(left('coach', false).limit)} hoje. Premium: ${AI_LIMITS.coach.premium} por dia.`
             : ''}
       </p>
       <p className="small mute" style={{ margin: '4px 0 0' }}>

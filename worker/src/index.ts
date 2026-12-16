@@ -21,7 +21,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { LIMIT_MESSAGES, check, cleanDeviceId, count, dayKey, type Limits } from './limits';
 import { handlePlan, type PlanBody } from './plan';
 import { handleTip } from './tips';
-import { coachLimits, handleCoach } from './coach';
+import { handleCoach } from './coach';
 import { handleVoice, type AiBinding } from './voice';
 import { handleReport } from './report';
 import { handleDocRead } from './docread';
@@ -46,7 +46,8 @@ import { accessOf, logAccess, purgeAccess, tokenOf } from './accesslog';
 import * as appstore from './appstore';
 import * as crashes from './crashes';
 import { aiClient, purgeUsage, usageSummary } from './aiusage';
-import { FAIR_USE_MESSAGE, FREE_COACH_DAILY, FREE_PHOTO_WEEKLY, PREMIUM_COACH_MONTH, PREMIUM_MESSAGE, PREMIUM_PHOTO_MONTH, TRIAL_COACH_DAILY, TRIAL_PHOTO_DAILY, enforced, grantCourtesy, hasPremium, inTrial, inWelcome } from './premiumGate';
+import { FAIR_USE_MESSAGE, FREE_PHOTO_WEEKLY, PREMIUM_COACH_MONTH, PREMIUM_MESSAGE, PREMIUM_PHOTO_MONTH, enforced, grantCourtesy, hasPremium, inTrial, inWelcome } from './premiumGate';
+import { coachQuota, fotoQuota, tierOf } from './allowance';
 export { originAllowed };
 
 /** Tentativas falhadas de entrar e contas novas, por dia. */
@@ -735,14 +736,24 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     const path = url.pathname;
     // NEFESH Premium confirmado no servidor (só com PREMIUM_ENFORCED = "true")
     // a foto do prato ('/') também abre no grátis, com 1 foto por dia
-    const FREE_PATHS = new Set(['/falha', '/evento', '/rotulo', '/analises', '/receita', '/relatorio', '/dica', '/coach', '/']);
+    const FREE_PATHS = new Set(['/falha', '/evento', '/rotulo', '/analises', '/receita', '/relatorio', '/dica', '/coach', '/', '/restam']);
     const gated = enforced(env);
     const premium = gated ? await hasPremium(env.DB, env.LIMITS as never, body as never) : true;
     if (gated && !premium && !FREE_PATHS.has(path)) return json({ error: PREMIUM_MESSAGE, premium: true }, 402, h);
     // 7 dias grátis: assistente e foto do prato com limites diários mais baixos
-    const trial = gated && premium && (path === '/coach' || path === '/') ? await inTrial(env.LIMITS as never, body as never) : false;
+    const iaPath = path === '/coach' || path === '/' || path === '/restam';
+    const trial = gated && premium && iaPath ? await inTrial(env.LIMITS as never, body as never) : false;
     // boas-vindas: nos primeiros dias, o grátis tem os limites dos 7 dias grátis
-    const welcome = gated && !premium && (path === '/coach' || path === '/') ? await inWelcome(env.LIMITS as never, device) : false;
+    const welcome = gated && !premium && iaPath ? await inWelcome(env.LIMITS as never, device) : false;
+    // o plano desta pessoa decide os limites da IA (o mesmo cálculo para usar e para mostrar "restam X")
+    const tier = tierOf({ gated, premium, trial, welcome });
+    // quantas mensagens e fotos restam (não conta nada): a app mostra-o no Assistente e na foto do prato
+    if (path === '/restam') {
+      const cq = coachQuota(tier);
+      const fq = fotoQuota(tier, limitsOf(env));
+      const [c, f] = await Promise.all([check(env.LIMITS, cq.limits, device, ip, new Date(), cq.scope, cq.period), check(env.LIMITS, fq.limits, device, ip, new Date(), fq.scope, fq.period)]);
+      return json({ tier, coach: { remaining: c.remaining, limit: cq.limits.device, per: 'hoje' }, foto: { remaining: f.remaining, limit: fq.limits.device, per: fq.period === 'semana' ? 'esta semana' : 'hoje' } }, 200, h);
+    }
     // uso justo do Premium: teto mensal (conta cada pedido; os 7 dias grátis já têm limites próprios)
     if (gated && premium && !trial && (path === '/coach' || path === '/')) {
       const scope = path === '/coach' ? 'cm' : 'fm';
@@ -794,7 +805,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
     if (path === '/coach') {
       try {
         const client = aiClient(() => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), env.DB, 'coach', device, ctx);
-        return await handleCoach(body as Record<string, unknown>, env.LIMITS, trial || welcome ? { device: TRIAL_COACH_DAILY, ip: TRIAL_COACH_DAILY * 4, global: 3000 } : premium ? coachLimits(env) : { device: FREE_COACH_DAILY, ip: FREE_COACH_DAILY * 4, global: 3000 }, client, coachModel(env, lastUserText((body as Record<string, unknown>).messages), premium), device, ip, (b, st) => json(b, st, h));
+        return await handleCoach(body as Record<string, unknown>, env.LIMITS, coachQuota(tier).limits, client, coachModel(env, lastUserText((body as Record<string, unknown>).messages), premium), device, ip, (b, st) => json(b, st, h));
       } catch (err) {
         return apiError(err, h);
       }
@@ -817,12 +828,12 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Re
       }
     }
 
-    const base = limitsOf(env);
     // grátis: fotos por semana (nas boas-vindas, por dia como nos 7 dias grátis); Premium e 7 dias grátis: por dia
-    const weekly = gated && !premium && !welcome;
-    const limits = weekly ? { ...base, device: FREE_PHOTO_WEEKLY, ip: FREE_PHOTO_WEEKLY * 4 } : trial || welcome ? { ...base, device: Math.min(base.device, TRIAL_PHOTO_DAILY) } : base;
-    const pScope = weekly ? 'fw' : '';
-    const pPeriod = weekly ? 'semana' : 'dia';
+    const fq = fotoQuota(tier, limitsOf(env));
+    const weekly = fq.period === 'semana';
+    const limits = fq.limits;
+    const pScope = fq.scope;
+    const pPeriod = fq.period;
     const allowed = await check(env.LIMITS, limits, device, ip, new Date(), pScope, pPeriod);
     if (!allowed.ok) return json({ error: weekly && allowed.reason === 'device' ? `Já usou as ${FREE_PHOTO_WEEKLY} fotos grátis desta semana. Na segunda há mais; no Premium são ${AI_LIMITS.foto.premium} por dia. Entretanto, pode adicionar os alimentos pela lista.` : LIMIT_MESSAGES[allowed.reason!], remaining: 0, limit: limits.device }, 429, h);
     const image = String(body.image ?? '');

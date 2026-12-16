@@ -12,14 +12,6 @@ import { GYM } from '../../src/domain/gymData';
 import { MEDITATIONS } from '../../src/domain/meditations';
 import { CYCLE_EVENTS, CYCLE_SYMPTOMS, MUCUS } from '../../src/domain/cycleData';
 import { check, count, type CounterStore, type Limits } from './limits';
-import { dailyQuota } from './features';
-import { AI_LIMITS } from '../../src/domain/aiLimits';
-
-/** Fase de teste: limite largo só contra abusos. Com TEST_MODE desligado, o grátis tem 5 por dia. */
-export function coachLimits(env: { TEST_MODE?: string }): Limits {
-  const q = dailyQuota(env, 'coach', false);
-  return { device: Number.isFinite(q) ? q : AI_LIMITS.coach.premium, ip: Number.isFinite(q) ? q * 4 : AI_LIMITS.coach.premium * 3, global: 3000 };
-}
 
 const ACTION_TYPES = ['agua', 'sono', 'spirulina', 'energia', 'disposicao', 'refeicao', 'plano_refeicao', 'plano_treino', 'treino', 'passos', 'humor', 'stress', 'gratidao', 'respiracao', 'memoria', 'nota', 'lembrete', 'consulta', 'desafio', 'abrir', 'resumo', 'peso', 'meditar', 'ciclo', 'jejum'] as const;
 /** Ecrãs da app que o assistente pode abrir (procura por voz). */
