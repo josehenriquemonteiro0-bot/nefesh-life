@@ -3,7 +3,7 @@ import {
   DAILY_MS, FREE_LEVELS, GAMES, LEVELS, PAUSE_MS, TARGET,
   attnOf, attnSummary, difficulty, focoParams, focoStars, focoStims, leftTodayMin, limitReached, needsPremium,
   nextLevel, paresDeck, paresParams, paresStars, recordResult, seqParams, seqStars, seqSteps, starsOf, streakMs, unlocked,
-  type GameId, type Shape, type Stim,
+  TIERS, tierFor, trackOf, type GameId, type Shape, type Stim, type Tier,
 } from '../domain/attention';
 import { canAccess } from '../domain/features';
 import { notePremiumUse } from '../domain/analytics';
@@ -15,6 +15,8 @@ import { BreathSession } from './BreathSession';
 /** minutos seguidos nesta sessão (em memória: recomeça ao fim de 5 min sem jogar) */
 let streak = { ms: 0, last: 0 };
 let pauseShown = false;
+
+const passed30 = (a: ReturnType<typeof attnOf>, k: ReturnType<typeof trackOf>) => starsOf(a, k, LEVELS) > 0;
 
 const Stars = ({ n }: { n: number }) => (
   <span className="attn-stars" aria-label={`${n} de 3 estrelas`}>{[1, 2, 3].map((i) => <span key={i} className={i <= n ? 'on' : ''}>★</span>)}</span>
@@ -40,7 +42,7 @@ export function AttentionCard() {
             <span className="attn-ic" aria-hidden>{g.icon}</span>
             <div style={{ flex: 1 }}>
               <b>{g.name}</b>
-              <div className="small mute">{g.passed ? `Fase ${Math.min(LEVELS, g.passed + 1)} de ${LEVELS}` : g.trains}</div>
+              <div className="small mute">{g.passed ? `${g.tierName} · fase ${Math.min(LEVELS, g.passed + 1)} de ${LEVELS}` : g.trains}</div>
             </div>
           </div>
         ))}
@@ -59,7 +61,10 @@ type View = { k: 'mapa' } | { k: 'jogo'; level: number; key: number } | { k: 'fi
 export function AttentionHub({ onClose }: { onClose: () => void }) {
   const { S, update, updateToday, todayLog, toast } = useStore();
   const a = attnOf(S);
-  const [game, setGame] = useState<GameId>(() => GAMES.find((g) => nextLevel(a, g.id) > 1 && nextLevel(a, g.id) < LEVELS)?.id ?? 'sequencia');
+  const [game, setGame] = useState<GameId>(() => GAMES.find((g) => nextLevel(a, trackOf(g.id, tierFor(a, g.id))) > 1)?.id ?? 'sequencia');
+  const tier = tierFor(a, game);
+  const k = trackOf(game, tier);
+  const setTier = (t: Tier) => update((d) => { const x = attnOf(d); d.attn = { ...x, tier: { ...(x.tier ?? {}), [game]: t } }; });
   const [view, setView] = useState<View>(() => (limitReached(todayLog) ? { k: 'limite' } : { k: 'mapa' }));
   const started = useRef<number | null>(null);
   const full = canAccess(S, 'atencao');
@@ -81,16 +86,16 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
 
   const play = (level: number) => {
     if (limitReached(todayLog)) return setView({ k: 'limite' });
-    if (!unlocked(a, game, level)) return toast(`Passe a fase ${level - 1} para abrir esta.`);
-    if (needsPremium(level) && !full) return openPaywall();
-    if (needsPremium(level)) notePremiumUse('atencao');
+    if (!unlocked(a, k, level)) return toast(`Passe a fase ${level - 1} para abrir esta.`);
+    if (needsPremium(level, tier) && !full) return openPaywall();
+    if (needsPremium(level, tier)) notePremiumUse('atencao');
     started.current = Date.now();
     setView({ k: 'jogo', level, key: Date.now() });
   };
 
   const end = (level: number, stars: number) => {
     const ms = addTime();
-    update((d) => { d.attn = recordResult(attnOf(d), game, level, stars); });
+    update((d) => { d.attn = recordResult(attnOf(d), k, level, stars); });
     const used = (todayLog.attnMs ?? 0) + ms;
     if (used >= DAILY_MS) return setView({ k: 'limite' });
     if (streak.ms >= PAUSE_MS && !pauseShown) {
@@ -119,32 +124,40 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
               <button key={g.id} role="tab" aria-selected={game === g.id} className={`chip ${game === g.id ? 'on' : ''}`} onClick={() => setGame(g.id)}>{g.icon} {g.name}</button>
             ))}
           </div>
+          <div className="attn-tiers" role="group" aria-label="Nível">
+            {TIERS.map((t) => (
+              <button key={t.id} className={`chip sm ${tier === t.id ? 'on' : ''}`} aria-pressed={tier === t.id} onClick={() => setTier(t.id)}>
+                {t.name}{!full && t.id !== 'iniciante' ? ' · Premium' : ''}
+              </button>
+            ))}
+          </div>
           <p className="small" style={{ margin: '10px 0 2px' }}>{info.how}</p>
           <p className="small mute" style={{ margin: '0 0 12px' }}>Treina a {info.trains}. Cada fase leva 1 a 2 minutos.</p>
           <div className="attn-map">
             {Array.from({ length: LEVELS }, (_, i) => i + 1).map((l) => {
-              const st = starsOf(a, game, l);
-              const open = unlocked(a, game, l);
-              const prem = needsPremium(l) && !full;
+              const st = starsOf(a, k, l);
+              const open = unlocked(a, k, l);
+              const prem = needsPremium(l, tier) && !full;
               return (
-                <button key={l} className={`attn-lv ${st ? 'done' : ''} ${open ? '' : 'locked'} ${l === nextLevel(a, game) && open ? 'next' : ''}`} onClick={() => play(l)} aria-label={`Fase ${l}${st ? `, ${st} estrelas` : open ? '' : ', fechada'}${prem ? ', Premium' : ''}`}>
+                <button key={l} className={`attn-lv ${st ? 'done' : ''} ${open ? '' : 'locked'} ${l === nextLevel(a, k) && open ? 'next' : ''}`} onClick={() => play(l)} aria-label={`Fase ${l}${st ? `, ${st} estrelas` : open ? '' : ', fechada'}${prem ? ', Premium' : ''}`}>
                   <b>{open ? l : '🔒'}</b>
                   {st > 0 ? <Stars n={st} /> : prem && open ? <span className="attn-prem">Premium</span> : null}
                 </button>
               );
             })}
           </div>
-          {!full && <p className="small mute" style={{ marginTop: 10 }}>As primeiras {FREE_LEVELS} fases de cada exercício são grátis; as seguintes fazem parte do Premium.</p>}
+          {passed30(a, k) && tier !== 'dificil' && <p className="small" style={{ marginTop: 10 }}>Concluiu as {LEVELS} fases do nível {TIERS.find((t) => t.id === tier)!.name}. <button className="link small inline" onClick={() => setTier(tier === 'iniciante' ? 'medio' : 'dificil')}>Passar ao {tier === 'iniciante' ? 'Médio' : 'Difícil'}</button></p>}
+          {!full && <p className="small mute" style={{ marginTop: 10 }}>As primeiras {FREE_LEVELS} fases do nível Iniciante são grátis; as seguintes e os níveis Médio e Difícil fazem parte do Premium.</p>}
           <p className="small mute" style={{ marginTop: 10 }}>Para o cérebro, o que mais conta é dormir bem, mexer-se, comer bem e conviver: estes exercícios são um complemento.</p>
         </>
       )}
 
       {view.k === 'jogo' && (
         <>
-          <p className="small mute" style={{ margin: '4px 0 0' }}>{info.icon} {info.name} · Fase {view.level}</p>
-          {game === 'sequencia' && <SeqGame key={view.key} d={difficulty(a, game, view.level)} onEnd={(s) => end(view.level, s)} />}
-          {game === 'pares' && <ParesGame key={view.key} d={difficulty(a, game, view.level)} onEnd={(s) => end(view.level, s)} />}
-          {game === 'foco' && <FocoGame key={view.key} d={difficulty(a, game, view.level)} onEnd={(s) => end(view.level, s)} />}
+          <p className="small mute" style={{ margin: '4px 0 0' }}>{info.icon} {info.name} · {TIERS.find((t) => t.id === tier)!.name} · fase {view.level}</p>
+          {game === 'sequencia' && <SeqGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
+          {game === 'pares' && <ParesGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
+          {game === 'foco' && <FocoGame key={view.key} t={tier} d={difficulty(a, k, view.level)} onEnd={(s) => end(view.level, s)} />}
         </>
       )}
 
@@ -193,9 +206,9 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
 
 // ---------- Sequência ----------
 
-function SeqGame({ d, onEnd }: { d: number; onEnd: (stars: number) => void }) {
-  const p = seqParams(d);
-  const [steps] = useState(() => seqSteps(d));
+function SeqGame({ d, t, onEnd }: { d: number; t: Tier; onEnd: (stars: number) => void }) {
+  const p = seqParams(d, t);
+  const [steps] = useState(() => seqSteps(d, Math.random, t));
   const [attempt, setAttempt] = useState(1);
   const [phase, setPhase] = useState<'ver' | 'repetir' | 'fim'>('ver');
   const [lit, setLit] = useState<number | null>(null);
@@ -245,9 +258,9 @@ function SeqGame({ d, onEnd }: { d: number; onEnd: (stars: number) => void }) {
 
 // ---------- Pares ----------
 
-function ParesGame({ d, onEnd }: { d: number; onEnd: (stars: number) => void }) {
-  const p = paresParams(d);
-  const [deck] = useState(() => paresDeck(d));
+function ParesGame({ d, t, onEnd }: { d: number; t: Tier; onEnd: (stars: number) => void }) {
+  const p = paresParams(d, t);
+  const [deck] = useState(() => paresDeck(d, Math.random, t));
   const [preview, setPreview] = useState(true);
   const [up, setUp] = useState<number[]>([]);
   const [found, setFound] = useState<Set<number>>(new Set());
@@ -303,9 +316,9 @@ function ShapeSvg({ shape, color, size = 120 }: { shape: Shape; color: string; s
   );
 }
 
-function FocoGame({ d, onEnd }: { d: number; onEnd: (stars: number) => void }) {
-  const p = focoParams(d);
-  const [stims] = useState<Stim[]>(() => focoStims(d));
+function FocoGame({ d, t, onEnd }: { d: number; t: Tier; onEnd: (stars: number) => void }) {
+  const p = focoParams(d, t);
+  const [stims] = useState<Stim[]>(() => focoStims(d, Math.random, t));
   const [started, setStarted] = useState(false);
   const [i, setI] = useState(-1);
   const [visible, setVisible] = useState(false);

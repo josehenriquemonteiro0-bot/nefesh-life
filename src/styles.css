@@ -1046,3 +1046,4 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .attn-stage{width:min(300px,80vw);aspect-ratio:1;border-radius:24px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .attn-stage.ok{border-color:var(--neon)}
 .attn-stage.bad{border-color:#ff6b6b}
+.attn-tiers{display:flex;gap:6px;margin-top:10px}

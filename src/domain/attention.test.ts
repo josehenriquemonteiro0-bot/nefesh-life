@@ -4,6 +4,7 @@ import {
   needsPremium, nextLevel, paresDeck, paresParams, paresStars, recordResult, seqParams, seqStars, seqSteps, streakMs, unlocked,
 } from './attention';
 import { FEATURES, canAccess } from './features';
+import { TIERS, attnSummary, tierFor, trackOf, type Tier } from './attention';
 
 const rng = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -104,5 +105,55 @@ describe('Premium e limite de tempo', () => {
     expect(s.ms).toBe(120_000);
     s = streakMs(s, s.last + BREAK_MS + 1, 30_000);
     expect(s.ms).toBe(30_000);
+  });
+});
+
+describe('níveis Iniciante, Médio e Difícil', () => {
+  const tiers = TIERS.map((t) => t.id) as Tier[];
+  it('cada nível começa mais difícil do que o anterior e cresce nas 30 fases', () => {
+    for (let i = 1; i < tiers.length; i++) {
+      const [a, b] = [tiers[i - 1], tiers[i]];
+      expect(seqParams(1, b).length).toBeGreaterThan(seqParams(1, a).length);
+      expect(paresParams(1, b).pairs).toBeGreaterThan(paresParams(1, a).pairs);
+      expect(focoParams(1, b).showMs).toBeLessThan(focoParams(1, a).showMs);
+      expect(seqParams(LEVELS, b).length).toBeGreaterThan(seqParams(LEVELS, a).length);
+    }
+    for (const t of tiers) for (let d = 2; d <= LEVELS; d++) {
+      expect(seqParams(d, t).length).toBeGreaterThanOrEqual(seqParams(d - 1, t).length);
+      expect(paresParams(d, t).pairs).toBeGreaterThanOrEqual(paresParams(d - 1, t).pairs);
+      expect(focoParams(d, t).showMs).toBeLessThanOrEqual(focoParams(d - 1, t).showMs);
+    }
+  });
+
+  it('sorteios válidos em todos os níveis', () => {
+    const r = rng(3);
+    for (const t of tiers) for (let d = 1; d <= LEVELS; d++) {
+      const { size, length } = seqParams(d, t);
+      const s = seqSteps(d, r, t);
+      expect(s).toHaveLength(length);
+      s.forEach((c) => expect(c).toBeLessThan(size * size));
+      const deck = paresDeck(d, r, t);
+      expect(deck).toHaveLength(paresParams(d, t).pairs * 2);
+      expect(new Set(deck).size).toBe(paresParams(d, t).pairs);
+      expect(focoStims(d, r, t)).toHaveLength(focoParams(d, t).count);
+    }
+  });
+
+  it('progresso separado por nível; o Iniciante mantém o que já estava guardado', () => {
+    expect(trackOf('pares', 'iniciante')).toBe('pares');
+    expect(trackOf('pares', 'medio')).toBe('pares:medio');
+    let a = recordResult({ stars: { pares: [3, 3] } }, 'pares:medio', 1, 2);
+    expect(a.stars.pares).toEqual([3, 3]);
+    expect(a.stars['pares:medio']).toEqual([2]);
+    expect(tierFor(a, 'pares')).toBe('medio');
+    a = { ...a, tier: { pares: 'iniciante' } };
+    expect(tierFor(recordResult(a, 'pares', 3, 1), 'pares')).toBe('iniciante');
+    expect(attnSummary(a).games.find((g) => g.id === 'pares')?.passed).toBe(2);
+  });
+
+  it('grátis só as 10 primeiras fases do Iniciante', () => {
+    expect(needsPremium(10, 'iniciante')).toBe(false);
+    expect(needsPremium(1, 'medio')).toBe(true);
+    expect(needsPremium(1, 'dificil')).toBe(true);
   });
 });
