@@ -102,15 +102,21 @@ function RecipeDetail({ r, onBack }: { r: Recipe; onBack: () => void }) {
   );
 }
 
+/** Procura sem acentos nem maiúsculas ("panqueca" encontra "Panquecas"). */
+const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const matches = (r: Recipe, query: string) => norm([r.title, ...r.ingredients, ...(r.diet ?? [])].join(' ')).includes(query);
+
 export function Recipes() {
   const { S } = useStore();
   const [open, setOpen] = useState<Recipe | null>(null);
   const [filter, setFilter] = useState<RecipeSection | 'todas'>('todas');
+  const [q, setQ] = useState('');
 
   if (open) return <RecipeDetail r={open} onBack={() => { setOpen(null); window.scrollTo(0, 0); }} />;
 
   const goal = S.ans?.goal;
-  const list = RECIPES_BOOK.filter((r) => filter === 'todas' || r.kind === filter).sort(
+  const query = norm(q.trim());
+  const list = RECIPES_BOOK.filter((r) => (query ? matches(r, query) : filter === 'todas' || r.kind === filter)).sort(
     (a, b) => Number(!!goal && b.goals.includes(goal)) - Number(!!goal && a.goals.includes(goal)),
   );
 
@@ -131,12 +137,17 @@ export function Recipes() {
           </button>
         );
       })()}
-      <div className="chips" style={{ margin: '4px 0 16px' }}>
+      <label className="recipe-search">
+        <span className="sr-only">Procurar receita</span>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar receita ou ingrediente (ex.: panqueca)" aria-label="Procurar receita ou ingrediente" />
+      </label>
+      {!query && <div className="chips" style={{ margin: '4px 0 16px' }}>
         <button className={`chip ${filter === 'todas' ? 'on' : ''}`} aria-pressed={filter === 'todas'} onClick={() => setFilter('todas')}>Todas</button>
         {SECTIONS.map(([id, name]) => (
           <button key={id} className={`chip ${filter === id ? 'on' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)} data-raw>{name}</button>
         ))}
-      </div>
+      </div>}
+      {query && <p className="small mute" style={{ margin: '0 0 12px' }}>{list.length ? `${list.length} ${list.length === 1 ? 'receita' : 'receitas'} com «${q.trim()}»` : `Nenhuma receita com «${q.trim()}». Experimente outro ingrediente.`}</p>}
       <div className="rgrid">
         {list.map((r) => (
           <button key={r.id} className="rcard" onClick={() => { setOpen(r); window.scrollTo(0, 0); }}>

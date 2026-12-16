@@ -104,6 +104,25 @@ function More({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
+/** Quem escolheu "Dormir melhor": um plano de sono explícito no resultado (não só o número no radar). */
+function SleepPlanCard({ isNew, onOpen }: { isNew?: boolean; onOpen: () => void }) {
+  return (
+    <section className="card sleep-plan">
+      <h3>🌙 O seu plano de sono</h3>
+      <p className="small" style={{ margin: '0 0 8px' }}>Para dormir melhor, comece por estes hábitos, todos grátis na app:</p>
+      <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
+        <li>Acordar sempre à mesma hora, também ao fim de semana.</li>
+        <li>10 minutos de luz natural logo de manhã.</li>
+        <li>A última cafeína 8 horas antes de deitar.</li>
+        <li>Ritual da noite: 60 minutos antes de deitar, luz baixa e sem ecrãs.</li>
+        <li>De manhã, o diário do sono (30 segundos), para ver o que muda.</li>
+      </ol>
+      <p className="small mute" style={{ margin: '8px 0 0' }}>A app pode lembrar estas horas, se quiser. Para ir mais longe, o programa "Dormir melhor em 14 dias" (Premium) guia um passo por dia.</p>
+      {isNew ? <p className="small mute" style={{ margin: '6px 0 0' }}>Fica tudo em Saúde → Sono depois de começar o ritual.</p> : <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={onOpen}>Abrir o Sono</button>}
+    </section>
+  );
+}
+
 export function Plan({ answers: a, isNew, go, onAdopt, onCancel, onReassess, openScience }: Props) {
   const { S } = useStore();
   if (!a)
@@ -171,6 +190,7 @@ export function Plan({ answers: a, isNew, go, onAdopt, onCancel, onReassess, ope
         <p className="small" style={{ margin: 0 }}><b>Desafio da semana:</b> {MICRO[weak[0]].title}. {MICRO[weak[0]].text}</p>
         <p className="small mute" style={{ margin: '6px 0 0' }}>{isNew ? 'Começa hoje: no Início marca cada dia em que fez. No fim da semana, a app mostra se este pilar melhorou.' : ADVICE[weak[0]]}</p>
       </section>
+      {(a.extras ?? []).includes('sono') && <SleepPlanCard isNew={isNew} onOpen={() => go('sono')} />}
     </>
   );
 

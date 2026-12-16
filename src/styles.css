@@ -1013,3 +1013,7 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 
 .legal-update{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .legal-update .link{flex-shrink:0}
+
+/* receitas: procurar */
+.recipe-search{display:block;margin:4px 0 10px}.recipe-search input{width:100%;box-sizing:border-box;font:inherit;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
