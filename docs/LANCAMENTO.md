@@ -17,16 +17,19 @@ Fazer só depois do e-mail "Pronto para distribuição" da Apple e do ok do Jos�
 1. **Frascos de teste:** apagar as linhas de teste das tabelas `bottles` e `bottle_codes` da base
    `nefesh-social` (D1 de produção), por um workflow à mão como o `admin-comunidade.yml`: primeiro
    "ver" (só lista), depois "apagar". Não apagar códigos já enviados a clientes reais.
-2. **Ligar o Premium no servidor:** em `worker/wrangler.toml`, `TEST_MODE = "false"` e
+2. **Antes de ligar o Premium:** o servidor de produção tem de ter a regra única dos limites
+   (`worker/src/allowance.ts`, commit "Limites da IA numa só regra"). Sem ela, quem paga ficaria com
+   3 mensagens por dia no assistente. É compatível com a app 1.0: pode ir para a produção antes da 1.1.
+3. **Ligar o Premium no servidor:** em `worker/wrangler.toml`, `TEST_MODE = "false"` e
    `PREMIUM_ENFORCED = "true"`. Enviar para a branch da família (corre o `worker.yml`).
    - A app da App Store já vem com `VITE_TEST_MODE: "false"`; aceita compras reais e de teste (TestFlight).
    - A versão web (GitHub Pages) continua em modo de teste na app, mas o servidor passa a pedir Premium
      para foto, voz e leitura do plano. Para a família continuar com tudo, dar Premium de cortesia
      a essas contas pela página da equipa.
    - Para voltar atrás: repor os dois valores e enviar de novo.
-3. **Publicar** a versão 1.0 no App Store Connect (lançamento manual).
-4. Confirmar no iPhone, com uma conta sem Premium: o assistente para ao fim de 3 mensagens por dia
-   e a foto do prato pede Premium.
+4. **Publicar** a versão 1.0 no App Store Connect (lançamento manual).
+5. Confirmar no iPhone, com uma conta sem Premium: o Assistente mostra "Restam 10 mensagens hoje"
+   (boas-vindas nos 3 primeiros dias; depois 3 por dia) e a foto do prato mostra as fotos que restam.
 
 ## Gamificação
 - [ ] Definir os **prémios** dos desafios e das ligas (desconto, amostra…) e as regras:
