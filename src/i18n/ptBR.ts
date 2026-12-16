@@ -355,6 +355,28 @@ const PAIRS: [string, string][] = [
   ['acompanha-o', 'acompanha você'], ['envia-lhe', 'envia para você'], ['por defeito', 'por padrão'], ['controlo', 'controle'],
   ['não perceber', 'não entender'], ['num sítio', 'num lugar'], ['sítio', 'lugar'], ['mão-cheia', 'punhado'],
   ['registe', 'registre'], ['facto de', 'fato de'], ['óptimo', 'ótimo'],
+  // guardar comida: no Brasil também se "guarda na geladeira" (não se "salva")
+  ['guarde no frigorífico', 'guarde na geladeira'], ['guardar no frigorífico', 'guardar na geladeira'],
+  ['guarde na geladeira', 'guarde na geladeira'], ['guardar na geladeira', 'guardar na geladeira'],
+  ['chá gelado', 'chá gelado'], ['café gelado', 'café gelado'], ['bem gelado', 'bem gelado'],
+  // plurais que no Brasil ficam no singular, com o artigo
+  ['os espinafres', 'o espinafre'], ['dos espinafres', 'do espinafre'], ['nos espinafres', 'no espinafre'], ['aos espinafres', 'ao espinafre'],
+  ['as pipocas', 'a pipoca'], ['das pipocas', 'da pipoca'], ['milho para pipocas', 'milho de pipoca'],
+  ['arrefeçam', 'esfriem'], ['arrefecer', 'esfriar'], ['arrefecido', 'frio'],
+  ['citrinos são aliados', 'frutas cítricas são aliadas'], ['os citrinos', 'as frutas cítricas'], ['citrinos', 'frutas cítricas'],
+  // revisão de 16/12
+  ['um défice', 'um déficit'], ['défices', 'déficits'], ['défice', 'déficit'],
+  ['repete esta', 'repita esta'], ['pôr uma foto', 'colocar uma foto'],
+  ['encomendar pelo', 'pedir pelo'], ['quero encomendar', 'quero comprar'], ['encomende com tempo', 'faça o pedido com antecedência'],
+  ['encomende já', 'peça já'], ['encomendar', 'comprar'], ['encomende', 'peça'],
+  ['a encomenda', 'o pedido'], ['da encomenda', 'do pedido'], ['encomendas', 'pedidos'], ['encomenda', 'pedido'],
+  ['num só separador', 'numa só aba'], ['este separador', 'esta aba'], ['neste separador', 'nesta aba'], ['o separador', 'a aba'],
+  ['no separador', 'na aba'], ['do separador', 'da aba'], ['os separadores', 'as abas'], ['separadores', 'abas'], ['separador', 'aba'],
+  ['investigação e desenvolvimento', 'pesquisa e desenvolvimento'], ['de investigação', 'de pesquisa'], ['para investigação', 'para pesquisa'],
+  ['a investigar e desenvolver', 'a pesquisar e desenvolver'],
+  ['stressado', 'estressado'], ['stressada', 'estressada'], ['ajuda-me', 'me ajuda'], ['ajude-me', 'me ajude'],
+  ['nefesh em palhinha (nibs)', 'NEFESH Nibs'], ['em palhinha (nibs)', 'Nibs'], ['em palhinha / nibs', 'Nibs'], ['palhinha', 'Nibs'],
+  ['deixei-lhe', 'deixei para você'], ['deixo-lhe', 'deixo para você'], ['preparei-lhe', 'preparei para você'], ['mostro-lhe', 'mostro para você'], ['envio-lhe', 'envio para você'],
 ];
 
 /** Textos sozinhos (um botão) que mudam no Brasil. */
@@ -365,6 +387,7 @@ const FEM: [string, string][] = [
   ['Bem-vindo', 'Bem-vinda'], ['bem-vindo', 'bem-vinda'], ['deitado', 'deitada'], ['sentado', 'sentada'], ['cansado', 'cansada'],
   ['preparado', 'preparada'], ['motivado', 'motivada'], ['pronto para', 'pronta para'], ['sozinho', 'sozinha'], ['acordado', 'acordada'],
   ['descansado', 'descansada'], ['concentrado', 'concentrada'], ['relaxado', 'relaxada'], ['ligado a', 'ligada a'], ['convidado', 'convidada'],
+  ['Não, obrigado', 'Não, obrigada'], ['estressado', 'estressada'],
 ];
 let feminine = false;
 /** A app indica o género da pessoa (para "deitada", "bem-vinda"…). */
@@ -420,7 +443,7 @@ const STATUS = new RegExp(`^(\\s*)A\\s+([a-zà-ÿ]+(?:ar|er|ir))(?![${L}-])(?=[^
 
 /** Converte um texto de português de Portugal para português do Brasil. */
 /** Textos que, sozinhos (um botão ou um título), têm outra tradução. */
-const WHOLE: Record<string, string> = { Partilha: 'Compartilhamento', Partilhar: 'Compartilhar' };
+const WHOLE: Record<string, string> = { Partilha: 'Compartilhamento', Partilhar: 'Compartilhar', 'Toma anticoagulantes ou imunossupressores': 'Você toma anticoagulantes ou imunossupressores' };
 
 export function toBR(text: string): string {
   if (!text || !/[A-Za-zÀ-ÿ]/.test(text)) return text;
