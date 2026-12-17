@@ -198,9 +198,10 @@ export async function savePremium(db: DB, uid: string, list: unknown, now = Date
   }
   if (best) {
     const at = new Date(now).toISOString();
+    // uma cortesia mais longa nunca é substituída por uma assinatura que acaba antes (ex.: compra de teste no TestFlight)
     await db.prepare('DELETE FROM premium WHERE otid = ? AND uid <> ?').bind(String(best.originalTransactionId), uid).run();
     await db
-      .prepare('INSERT INTO premium (uid, product, otid, expires, env, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET product = excluded.product, otid = excluded.otid, expires = excluded.expires, env = excluded.env, updated = excluded.updated')
+      .prepare('INSERT INTO premium (uid, product, otid, expires, env, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET product = excluded.product, otid = excluded.otid, expires = excluded.expires, env = excluded.env, updated = excluded.updated WHERE premium.product <> \'cortesia\' OR premium.expires < excluded.expires')
       .bind(uid, best.productId, String(best.originalTransactionId), new Date(best.expiresDate!).toISOString(), best.environment === 'Production' ? 'producao' : 'teste', at)
       .run();
     // teste grátis: limites de IA mais baixos até ao fim do teste (marca na KV, apaga-se sozinha)

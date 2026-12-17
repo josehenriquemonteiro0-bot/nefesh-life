@@ -87,4 +87,17 @@ describe('Premium confirmado no servidor', () => {
     expect(await pg.inTrial(store as never, { token: TOKEN })).toBe(false);
     expect(as.isTrialTx({ offerType: 1, offerDiscountType: 'PAY_AS_YOU_GO' })).toBe(false);
   });
+
+  it('uma compra de teste (que acaba em minutos) não apaga a cortesia mais longa', async () => {
+    const db = memoryDB();
+    await pg.grantCourtesy(db, 'u-cort', '2027-03-31', new Date(NOW));
+    const tx = { bundleId: as.BUNDLE_ID, productId: 'com.nefesh.life.premium.mensal', transactionId: '9', originalTransactionId: '9', expiresDate: NOW + 5 * 60_000, signedDate: NOW, environment: 'Sandbox' };
+    await as.savePremium(db, 'u-cort', [await sign(tx)], NOW, fx.rootSha256);
+    const row = await db.prepare('SELECT product, expires FROM premium WHERE uid = ?').bind('u-cort').first<{ product: string; expires: string }>();
+    expect(row).toMatchObject({ product: 'cortesia', expires: '2027-03-31T23:59:59.000Z' });
+    // depois da cortesia, a assinatura que acaba mais tarde passa a valer
+    const longer = await sign({ ...tx, transactionId: '10', expiresDate: Date.parse('2027-06-01T00:00:00Z') });
+    await as.savePremium(db, 'u-cort', [longer], NOW, fx.rootSha256);
+    expect((await db.prepare('SELECT product FROM premium WHERE uid = ?').bind('u-cort').first<{ product: string }>())?.product).toBe('com.nefesh.life.premium.mensal');
+  });
 });
