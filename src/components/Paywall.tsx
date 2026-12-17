@@ -133,7 +133,7 @@ function Paywall({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="modal show" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal show paywall-modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet paywall" role="dialog" aria-modal="true" aria-label="NEFESH Premium">
         <button className="close" onClick={onClose} aria-label="Fechar">×</button>
         <p className="small gold" style={{ margin: 0, fontWeight: 700 }}>NEFESH Premium</p>

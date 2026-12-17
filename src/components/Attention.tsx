@@ -179,8 +179,11 @@ export function AttentionHub({ onClose }: { onClose: () => void }) {
           )}
           <div className="row" style={{ justifyContent: 'center', gap: 8 }}>
             <button className={`btn ${view.stars ? 'ghost' : ''}`} onClick={() => play(view.level)}>{view.stars ? 'Repetir' : 'Tentar de novo'}</button>
-            {view.stars > 0 && view.level < LEVELS && <button className="btn" onClick={() => play(view.level + 1)}>Próxima fase</button>}
+            {view.stars > 0 && view.level < LEVELS && <button className="btn" onClick={() => play(view.level + 1)}>{needsPremium(view.level + 1, tier) && !full ? 'Próxima fase · Premium' : 'Próxima fase'}</button>}
           </div>
+          {view.stars > 0 && view.level === FREE_LEVELS && tier === 'iniciante' && !full && (
+            <p className="small mute" style={{ maxWidth: 320 }}>Concluiu as {FREE_LEVELS} fases grátis deste exercício. As fases seguintes e os níveis Médio e Difícil fazem parte do Premium; pode continuar a repetir as fases grátis ou experimentar os outros exercícios.</p>
+          )}
         </div>
       )}
 
