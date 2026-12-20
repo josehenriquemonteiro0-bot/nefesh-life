@@ -13,6 +13,15 @@ export interface ShareCard {
   link: string;
 }
 
+/** Código de convite do link (?amigo=…), para mostrar na imagem em vez do endereço. */
+export function shareCode(link: string): string | null {
+  try {
+    return new URL(link).searchParams.get('amigo');
+  } catch {
+    return null;
+  }
+}
+
 const W = 1080;
 const H = 1350;
 const NEON = '#00FE8A';
@@ -139,12 +148,13 @@ export async function drawShareCard(c: ShareCard): Promise<Blob> {
   ctx.fillStyle = GOLD;
   ctx.font = font(500, 30);
   ctx.fillText('Viva a sua melhor versão · NEFESH Life', 90, H - 68);
-  ctx.fillStyle = 'rgba(238,243,240,.55)';
-  ctx.font = font(400, 26);
-  // a imagem não é clicável: endereço curto e o código de convite
-  const u = (() => { try { return new URL(c.link); } catch { return null; } })();
-  const code = u?.searchParams.get('amigo');
-  ctx.fillText(`${u ? u.host + u.pathname.replace(/\/$/, '') : c.link}${code ? ` · convite ${code}` : ''}`, 90, H - 30);
+  // sem endereço na imagem (o link vai na legenda); nos convites, só o código
+  const code = shareCode(c.link);
+  if (code) {
+    ctx.fillStyle = 'rgba(238,243,240,.55)';
+    ctx.font = font(400, 26);
+    ctx.fillText(`Código de convite: ${code}`, 90, H - 30);
+  }
 
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('sem imagem'))), 'image/png'));
 }
