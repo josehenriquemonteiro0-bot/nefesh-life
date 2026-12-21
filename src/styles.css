@@ -1062,3 +1062,10 @@ textarea.field{font-family:inherit;width:100%;box-sizing:border-box}
 .ws-typed b{font-size:18px;letter-spacing:.08em;color:var(--neon)}
 /* a assinatura abre por cima de tudo (por exemplo, dos Exercícios de atenção, que ocupam o ecrã inteiro) */
 .modal.paywall-modal{z-index:90}
+/* cronómetro por volta (treino em casa) */
+.rtimer{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.rtimer-round{font:600 18px Sora,sans-serif}
+.rtimer-dots{display:flex;gap:6px}.rtimer-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.rtimer-dots i.on{border-color:var(--neon)}.rtimer-dots i.done{background:var(--neon);border-color:var(--neon)}
+.rtimer-clock{display:flex;align-items:baseline;gap:12px;margin:4px 0 8px}.rtimer-clock span{font:700 34px/1.1 Sora,sans-serif;font-variant-numeric:tabular-nums;color:var(--neon)}
+.rtimer-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}.rtimer-btns .btn{padding:0 10px}

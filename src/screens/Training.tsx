@@ -27,6 +27,7 @@ import { homeDose, recordProgress, type Feel } from '../domain/progression';
 import { todayKey } from '../domain/dates';
 import { OutdoorCard } from '../components/RunTracker';
 import { ProCodeCard } from '../components/ProCode';
+import { RoundTimer } from '../components/RoundTimer';
 
 const KIND_ICON = { forca: 'flame', caminhada: 'steps', intervalos: 'evo', mobilidade: 'wind', descanso: 'moon' } as const;
 const INTENSITY: Record<Session['kind'], number> = { forca: 2, intervalos: 3, caminhada: 1, mobilidade: 1, descanso: 0 };
@@ -95,7 +96,15 @@ function SessionView({ s, level, onBack }: { s: Session; level: Level; onBack: (
       {s.exercises.length > 0 && (
         <section className="card">
           <div className="row"><h2 style={{ margin: 0 }}>Circuito</h2>{s.rounds && s.rounds > 1 && <span className="small mute">{s.rounds} voltas</span>}</div>
-          <p className="small mute">Toque num exercício para ver como se faz. Comece com 5 minutos de aquecimento: marcha no lugar e rodar os braços.{progressive ? ' No fim de cada exercício diga como correu: a app ajusta a dose da próxima vez.' : ''}</p>
+          <p className="small mute">Toque num exercício para ver como se faz. Comece com 5 minutos de aquecimento: marcha no lugar e rodar os braços.{s.rounds && s.rounds > 1 ? ` Depois faça os ${s.exercises.length} exercícios seguidos e repita ${s.rounds} vezes: use o cronómetro para saber em que volta está.` : ''}{progressive ? ' No fim de cada exercício diga como correu: a app ajusta a dose da próxima vez.' : ''}</p>
+          {s.rounds && s.rounds > 1 && (
+            <RoundTimer
+              rounds={s.rounds}
+              allDone={s.exercises.every((id) => done[id])}
+              onNextRound={() => setDone({})}
+              onFinish={(m) => setMinutes(m)}
+            />
+          )}
           <div className="exlist">
             {s.exercises.map((id) => (
               <ExerciseItem
