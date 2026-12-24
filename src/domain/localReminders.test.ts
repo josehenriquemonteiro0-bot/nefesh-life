@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LOCAL, localReminders, stableId } from './localReminders';
 import type { AppState } from './types';
+import { sampleState } from './sample';
+import { stock } from './stats';
 
 const base = (extra: Partial<AppState> = {}) => ({ logs: {}, reminder: '08:30', ...extra }) as unknown as AppState;
 
@@ -32,5 +34,18 @@ describe('lembretes no telemóvel (app nativa)', () => {
     expect(stableId('spirulina')).toBe(stableId('spirulina'));
     expect(stableId('spirulina')).toBeGreaterThan(0);
     expect(stableId('spirulina')).toBeLessThan(2 ** 31);
+  });
+  it('reposição: avisa 7 dias antes e no dia em que acaba; o ritual tem botões', () => {
+    const now = new Date(2026, 10, 23, 9, 0);
+    const S = sampleState(now);
+    S.sample = false;
+    const ends = stock(S, now).ends;
+    const r = localReminders(S, now);
+    expect(r.find((x) => x.daily === S.reminder)?.actions).toBe('dose');
+    const st = r.filter((x) => /Spirulina acaba/.test(x.title));
+    const [y, m, d] = ends.split('-').map(Number);
+    const want = [new Date(y, m - 1, d - 7, 10, 30), new Date(y, m - 1, d, 10, 30)].filter((t) => t > now && t.getTime() - now.getTime() <= 30 * 864e5);
+    expect(st.map((x) => x.at!.getTime())).toEqual(want.map((t) => t.getTime()));
+    expect(localReminders({ ...S, stockCaps: 0 }, now).some((x) => /Spirulina acaba/.test(x.title))).toBe(false);
   });
 });

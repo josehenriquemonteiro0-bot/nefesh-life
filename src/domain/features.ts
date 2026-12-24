@@ -51,7 +51,7 @@ export const FEATURES = {
   treinoCompleto: { label: 'Treino completo (séries, cargas, histórico)', tier: 'premium', enabled: true, freeNote: 'básico' },
   sonoTendencias: { label: 'Sono e recuperação (tendências)', tier: 'premium', enabled: true, freeNote: 'básico' },
   sonoPrograma: { label: 'Programa "Dormir melhor em 14 dias" e padrões do sono', tier: 'premium', enabled: true },
-  relatorioCompleto: { label: 'Relatório semanal e mensal completo', tier: 'premium', enabled: true, freeNote: 'resumo' },
+  relatorioCompleto: { label: 'Relatório semanal completo', tier: 'premium', enabled: true, freeNote: 'resumo' },
   planosAdaptativos: { label: 'Planos adaptativos', tier: 'premium', enabled: false },
   timeline: { label: 'Personal Health Timeline', tier: 'premium', enabled: true },
   atencao: { label: 'Exercícios de atenção: todas as fases', tier: 'premium', enabled: true, freeNote: '10 fases de cada exercício' },

@@ -84,6 +84,9 @@ export interface DayLog {
   steps?: number;
   /** horas de sono na noite anterior */
   sleepH?: number;
+  /** coração em repouso (bpm) e variabilidade cardíaca (ms), lidos do app Saúde */
+  rhr?: number;
+  hrv?: number;
   /** tomas feitas através de uma receita (índices), que não gastam cápsulas */
   viaRecipe?: Record<number, string>;
   /** relatos guardados pelo assistente (ex.: "dificuldade em recuperar dos treinos") */
@@ -282,6 +285,8 @@ export interface AppState {
     /** outros dados do relatório (dobras, RCQ, densidade…), pelo nome do documento */
     extra?: Record<string, { v: number; u: string }>;
     fonte?: 'manual' | 'relatorio'; por?: string;
+    /** peso trazido do app Saúde (uma balança ou outra app) */
+    saude?: boolean;
   }[];
   /** fotos de progresso (só neste telemóvel, na base de ficheiros local) */
   progressPhotos?: { id: string; date: string; pose: 'frente' | 'lado' | 'costas' }[];

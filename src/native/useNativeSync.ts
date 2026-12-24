@@ -9,7 +9,10 @@ import { localReminders } from '../domain/localReminders';
 import { isNative } from '../domain/platform';
 import type { AppState } from '../domain/types';
 import { readNativeHealth } from './health';
-import { syncNativeReminders } from './notify';
+import { onDoseAction, snoozeDose, syncNativeReminders } from './notify';
+import { applyDose } from '../domain/doses';
+import { slotsFor } from '../domain/plan';
+import { todayKey } from '../domain/dates';
 
 export function useNativeSync(S: AppState, update: (fn: (d: AppState) => void) => void) {
   const native = isNative();
@@ -40,6 +43,22 @@ export function useNativeSync(S: AppState, update: (fn: (d: AppState) => void) =
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, [healthOn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // botões da notificação da Spirulina: «Tomei» marca a próxima toma de hoje; «Em 15 min» lembra outra vez
+  useEffect(() => {
+    if (!native) return;
+    return onDoseAction((action, n) => {
+      if (action === 'depois') {
+        snoozeDose(n.title ?? 'Hora do seu ritual NEFESH 🌿', n.body ?? 'Está na hora da sua Spirulina de hoje.');
+        return;
+      }
+      update((d) => {
+        const t = (d.logs[todayKey()] ??= {});
+        const i = slotsFor(d).findIndex((_, k) => !t.doses?.[k]);
+        if (i >= 0) applyDose(d, t, i, true);
+      });
+    });
+  }, [native]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const items = native && S.notifications && !S.sample ? localReminders(S) : [];
   const key = native ? JSON.stringify(items) : '';

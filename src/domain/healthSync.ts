@@ -4,11 +4,16 @@
  */
 import type { AppState, DataSource } from './types';
 import { setSource } from './sources';
+import { keyDaysAgo } from './dates';
 
 export interface HealthDay {
   steps?: number;
   sleepH?: number;
   exMin?: number;
+  /** coração em repouso (bpm, média do dia), variabilidade cardíaca (ms, média do dia) e peso (kg, última pesagem) */
+  rhr?: number;
+  hrv?: number;
+  kg?: number;
   at: string;
 }
 
@@ -32,8 +37,8 @@ export function applyHealthDays(S: AppState, days: Record<string, HealthDay>, so
       setSource(l, 'steps', source);
       changed = true;
     }
-    if (h.sleepH !== undefined && l.sleepH === undefined) {
-      // o sono escrito no check-in tem prioridade
+    // o sono escrito pela pessoa tem prioridade; o medido atualiza-se (o relógio pode só terminar de gravar a noite mais tarde)
+    if (h.sleepH !== undefined && (l.sleepH === undefined || (l.src?.sleepH !== undefined && l.sleepH !== h.sleepH))) {
       l.sleepH = h.sleepH;
       setSource(l, 'sleepH', source);
       changed = true;
@@ -51,9 +56,47 @@ export function applyHealthDays(S: AppState, days: Record<string, HealthDay>, so
         changed = true;
       }
     }
+    for (const f of ['rhr', 'hrv'] as const) {
+      if (h[f] !== undefined && l[f] !== h[f]) {
+        l[f] = h[f];
+        changed = true;
+      }
+    }
+    if (h.kg !== undefined && addHealthWeight(S, date, h.kg)) changed = true;
     if (Object.keys(l).length === 0) delete S.logs[date];
   }
   return changed;
+}
+
+/** Peso do app Saúde: entra no registo do corpo se nesse dia ainda não houver peso escrito. */
+function addHealthWeight(S: AppState, date: string, kg: number): boolean {
+  if (!(kg >= 25 && kg <= 350)) return false;
+  const log = (S.bodyLog = S.bodyLog ?? []);
+  const e = log.find((x) => x.date === date);
+  if (e?.peso !== undefined && !e.saude) return false;
+  const v = Math.round(kg * 10) / 10;
+  if (e) {
+    if (e.peso === v) return false;
+    e.peso = v;
+    e.saude = true;
+  } else {
+    log.push({ date, peso: v, saude: true });
+    log.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  return true;
+}
+
+/** Médias dos últimos n dias do coração em repouso e da variabilidade (só dias medidos). */
+export function heartAverages(S: AppState, n = 7, now = new Date()) {
+  const avg = (f: 'rhr' | 'hrv') => {
+    const v: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const x = S.logs[keyDaysAgo(i, now)]?.[f];
+      if (x !== undefined) v.push(x);
+    }
+    return v.length ? { value: Math.round(v.reduce((a, b) => a + b, 0) / v.length), days: v.length } : null;
+  };
+  return { rhr: avg('rhr'), hrv: avg('hrv') };
 }
 
 /** Data da última receção, para mostrar "últimos dados: …". */

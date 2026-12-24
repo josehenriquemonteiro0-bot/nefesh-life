@@ -32,7 +32,7 @@ export const COMPARE: [string, string, string][] = [
   ['Sono', 'diário do sono', 'tendências, programa de 14 dias e Yoga Nidra'],
   ['Meditações', FEATURES.meditacao.freeNote ?? 'algumas', 'todas'],
   ['Exercícios de atenção', FEATURES.atencao.freeNote ?? 'algumas fases', 'as 30 fases de cada'],
-  ['Relatórios', 'resumo da semana', 'semanal e mensal completos e linha do tempo'],
+  ['Relatórios', 'resumo da semana', 'semanal completo e linha do tempo'],
   ['Leitura com IA do plano do nutricionista ou personal', '—', '✓'],
 ];
 

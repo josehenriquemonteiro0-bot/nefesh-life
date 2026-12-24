@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { healthKey, syncedLabel, useAuth } from '../domain/account';
-import { HEALTH_SHORTCUT_URL, applyHealthDays } from '../domain/healthSync';
+import { HEALTH_SHORTCUT_URL, applyHealthDays, heartAverages } from '../domain/healthSync';
 import { isNative } from '../domain/platform';
 import { connectNativeHealth, readNativeHealth } from '../native/health';
 import { PHOTO_API } from '../domain/photo';
@@ -56,6 +56,7 @@ export function HealthConnectSheet({ onClose, openAccount, refresh }: { onClose:
   // app nativa do iPhone: lê o Apple Health diretamente (sem atalho e sem conta)
   if (isNative()) {
     const on = !!S.health2?.native;
+    const heart = heartAverages(S);
     const connect = async () => {
       setBusy(true);
       const err = await connectNativeHealth();
@@ -86,12 +87,17 @@ export function HealthConnectSheet({ onClose, openAccount, refresh }: { onClose:
         <div className="sheet" role="dialog" aria-modal="true" aria-label="Ligar ao Apple Health">
           <h2>Ligar ao Apple Health</h2>
           <p className="small mute" style={{ marginTop: 0 }}>
-            A NEFESH Life lê do Apple Health os <b>passos</b>, o <b>sono</b> e os <b>minutos de exercício</b>, sempre que abre a app. Vale para o iPhone, o <b>Apple Watch</b> e os relógios cuja app escreve no Apple Health (Garmin, Samsung, Xiaomi, Fitbit, Polar, entre outros).
+            A NEFESH Life lê do Apple Health os <b>passos</b>, o <b>sono</b> e os <b>minutos de exercício</b>, sempre que abre a app. Se autorizar, lê também o <b>coração em repouso</b>, a <b>variabilidade cardíaca</b> e o <b>peso</b>, para o seu acompanhamento. Vale para o iPhone, o <b>Apple Watch</b> e os relógios cuja app escreve no Apple Health (Garmin, Samsung, Xiaomi, Fitbit, Polar, entre outros).
           </p>
           {on ? (
             <div className="ok-box small">
               Ligado desde {S.health2!.since.split('-').reverse().join('/')}. Últimos dados: {syncedLabel(S.health2!.lastAt)}.
               <button className="link small inline" style={{ marginLeft: 8 }} disabled={busy} onClick={refreshNow}>atualizar agora</button>
+              {(heart.rhr || heart.hrv) && (
+                <span style={{ display: 'block', marginTop: 6 }}>
+                  Média dos últimos 7 dias:{heart.rhr ? ` coração em repouso ${heart.rhr.value} bpm` : ''}{heart.rhr && heart.hrv ? ' ·' : ''}{heart.hrv ? ` variabilidade ${heart.hrv.value} ms` : ''}.
+                </span>
+              )}
             </div>
           ) : (
             <button className="btn full" disabled={busy} onClick={connect}>{busy ? 'A ligar…' : '❤️ Ligar ao Apple Health'}</button>

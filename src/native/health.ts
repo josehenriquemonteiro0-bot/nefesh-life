@@ -67,6 +67,20 @@ export async function readNativeHealth(days = 14, now = new Date()): Promise<Rec
   };
   for (const s of await sum('steps')) if (s.value > 0) day(dayKey(new Date(s.startDate))).steps = Math.round(s.value);
   for (const s of await sum('exerciseTime')) if (s.value > 0) day(dayKey(new Date(s.startDate))).exMin = Math.round(s.value);
+  // coração em repouso e variabilidade: média de cada dia; peso: a última pesagem de cada dia
+  const samples = async (dataType: 'restingHeartRate' | 'heartRateVariability' | 'weight') => {
+    try {
+      return (await Health.readSamples({ dataType, ...range, limit: 1000, ascending: true })).samples;
+    } catch {
+      return [];
+    }
+  };
+  for (const [f, t] of [['rhr', 'restingHeartRate'], ['hrv', 'heartRateVariability']] as const) {
+    const byDay: Record<string, number[]> = {};
+    for (const s of await samples(t)) if (s.value > 0) (byDay[dayKey(new Date(s.startDate))] ??= []).push(s.value);
+    for (const [k, v] of Object.entries(byDay)) day(k)[f] = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
+  }
+  for (const s of await samples('weight')) if (s.value > 0) day(dayKey(new Date(s.startDate))).kg = s.value;
   try {
     // sono: desde as 18h da véspera do primeiro dia
     const from = new Date(start.getTime() - 6 * 3600e3).toISOString();
