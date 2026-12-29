@@ -41,3 +41,10 @@ A análise das fotos corre num Cloudflare Worker (`worker/`), que guarda a chave
 - Acesso: só com o código `PHOTO_ACCESS_CODE`, que os testadores escrevem uma vez na app.
 - Publicação automática (`.github/workflows/worker.yml`) quando existem os segredos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ANTHROPIC_API_KEY` e `PHOTO_ACCESS_CODE`.
 - Depois de publicado, guardar o endereço do Worker na variável `PHOTO_API_URL` do repositório e voltar a publicar a app.
+
+## Equipa de agentes (vendas 2027)
+Onze agentes do Claude Code em `.claude/agents/`: `ceo`, `cmo`, `espiao`, `modelador-ofertas`, `copywriter`, `revisor`,
+`editor-video`, `gestor-trafego`, `suporte`, `especialista-marketing` e `captador-investimento`.
+- Regras comuns e percurso de uma campanha: `.claude/equipa-nefesh.md`.
+- Como chamar: numa sessão nova, "usa o agente cmo para…". Nada público sai sem passar pelo `revisor` e por uma pessoa.
+- Os números do negócio estão num documento privado, nunca neste repositório, que é público.
